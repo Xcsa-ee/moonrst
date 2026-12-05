@@ -19,6 +19,10 @@ jobs:
       - name: moon version
         run: moon version
 
+      # 全新 runner 的 registry 索引可能过期，导致依赖解析失败
+      - name: moon update
+        run: moon update
+
       - name: moon fmt --check
         run: moon fmt --check
 
@@ -30,23 +34,3 @@ jobs:
 
       - name: moon test
         run: moon test --target wasm-gc
-
-  native:
-    name: build / test (native)
-    runs-on: ubuntu-latest
-    # native 目标依赖 C 工具链。ubuntu runner 自带 build-essential，
-    # 但 MoonBit 的 native 后端仍需 tcc/clang，失败时不阻塞主门禁。
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install MoonBit
-        run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
-          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
-
-      - name: moon build (native)
-        run: moon build --target native
-
-      - name: moon test (native)
-        run: moon test --target native

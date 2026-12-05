@@ -1,0 +1,9 @@
+_build/
+.mooncakes/
+.moon-lock/
+target/
+examples/output/
+__pycache__/
+*.pyc
+pkg.generated.mbti
+.DS_Store

@@ -1,0 +1,206 @@
+///|
+/// 行内节点。渲染层与变换层共用；不可变数组，变换返回新节点。
+pub enum Inline {
+  Text(String)
+  Emph(Array[Inline])
+  Strong(Array[Inline])
+  Literal(String)
+  TitleRef(String)
+  Code(String)
+  MathText(String)
+  Subscript(String)
+  Superscript(String)
+  Abbrev(String, String?)
+  Raw(String)
+  // 未解析引用：显示内容, 目标名
+  NamedRef(Array[Inline], String)
+  // 匿名引用：显示内容（配对后绑定 href）
+  AnonRef(Array[Inline])
+  // 内联 URL 引用
+  UriRef(Array[Inline], String)
+  // 变换后：显示内容, href
+  Ref(Array[Inline], String)
+  // 替换引用：名字
+  SubstRef(String)
+  // 脚注/引文引用：标签原文, 类型, 名字
+  FootRef(String, FootKind, String)
+  // 变换后：href, 显示标签, 引用节点 id
+  FnRef(String, String, String)
+  CiteRef(String, String, String)
+  // 替换引用展开后的图片（行内）
+  ImageInline(ImageData)
+  // 未能解析的标记：原文, 诊断信息
+  SectNum(String)
+  Problematic(String, String)
+}
+
+///|
+#derive(Eq)
+pub enum FootKind {
+  Numeric
+  Auto
+  Symbol
+  AutoNamed
+  Citation
+}
+
+///|
+pub extend FootKind with Eq::{not_equal, equal}
+
+///|
+pub struct DefItem {
+  term : Array[Inline]
+  classifier : Array[Inline]?
+  body : Array[RstBlock]
+}
+
+///|
+pub struct Field {
+  name : Array[Inline]
+  body : Array[RstBlock]
+}
+
+///|
+/// F2.8 选项列表项：options 为 (选项名, 参数) 序列，参数为空表示无参数。
+pub struct OptionItem {
+  options : Array[(String, String)]
+  body : Array[RstBlock]
+}
+
+///|
+pub struct LineItem {
+  text : Array[Inline]
+  children : Array[LineItem]
+}
+
+///|
+pub struct TableCell {
+  colspan : Int32
+  rowspan : Int32
+  is_head : Bool
+  body : Array[RstBlock]
+}
+
+///|
+pub struct TableRow {
+  cells : Array[TableCell]
+}
+
+///|
+pub struct TableNode {
+  caption : Array[Inline]?
+  head : Array[TableRow]
+  body : Array[TableRow]
+}
+
+///|
+pub struct ImageData {
+  uri : String
+  alt : String?
+  width : String?
+  height : String?
+  scale : String?
+  align : String?
+  classes : Array[String]
+  target : String?
+}
+
+///|
+/// 块级节点。Section 保存层级、id、标题行内内容与子节点。
+pub enum RstBlock {
+  Section(Int32, String, Array[Inline], Array[RstBlock])
+  Paragraph(Array[Inline], String?)
+  BulletList(Array[Array[RstBlock]], Bool)
+  EnumList(Array[Array[RstBlock]], String, Bool)
+  DefList(Array[DefItem], Bool)
+  FieldList(Array[Field], Bool)
+  OptionList(Array[OptionItem])
+  BlockQuote(Array[RstBlock], Array[String])
+  LineBlock(Array[LineItem])
+  LiteralBlock(String, Array[String])
+  ParsedLiteral(Array[Array[Inline]])
+  Doctest(String)
+  Transition
+  Table(TableNode)
+  // kind, 标题, 正文, 附加 class
+  Admonition(String, Array[Inline], Array[RstBlock], Array[String])
+  Image(ImageData)
+  Figure(ImageData, Array[RstBlock], Array[RstBlock])
+  Topic(Array[Inline], Array[RstBlock])
+  Sidebar(Array[Inline], Array[RstBlock])
+  Rubric(Array[Inline])
+  Container(Array[RstBlock], Array[String])
+  Compound(Array[RstBlock])
+  // id, 显示标签, 回链 id, 正文
+  Footnote(String, String, String?, Array[RstBlock])
+  // id, 显示标签, 回链 id, 正文
+  Citation(String, String, String?, Array[RstBlock])
+  // id, uri
+  Target(String, String?)
+  SystemMessage(String)
+  Comment
+  // format, 原样内容：`.. raw::` 的原文，渲染期按格式决定是否直出
+  RawBlock(String, String)
+  // `.. target-notes::` 占位：变换期在原位置替换为脚注列表
+  TargetNotesPlaceholder
+  // 目录 / 节编号指令占位，变换期替换
+  ContentsPlaceholder(Int32, Bool, String)
+  SectnumPlaceholder(Int32, String, String)
+  ContentsNav(Array[ContentsEntry], String)
+}
+
+///|
+pub struct ContentsEntry {
+  id : String
+  title : Array[Inline]
+  children : Array[ContentsEntry]
+}
+
+///|
+/// 文档：title 为提升后的文档标题，body 为正文块。
+pub struct Document {
+  title : Array[Inline]?
+  body : Array[RstBlock]
+  messages : Array[String]
+}
+
+///|
+pub fn inline_text(items : Array[Inline]) -> String {
+  let buf = StringBuilder()
+  inline_text_into(items, buf)
+  buf.to_string()
+}
+
+///|
+fn inline_text_into(items : Array[Inline], buf : StringBuilder) -> Unit {
+  for item in items {
+    match item {
+      Text(s) | Literal(s) | TitleRef(s) | Code(s) | MathText(s) | Raw(s) =>
+        buf.write_string(s)
+      Subscript(s) | Superscript(s) => buf.write_string(s)
+      Abbrev(s, _) => buf.write_string(s)
+      Emph(kids)
+      | Strong(kids)
+      | Ref(kids, _)
+      | NamedRef(kids, _)
+      | AnonRef(kids)
+      | UriRef(kids, _) => inline_text_into(kids, buf)
+      FnRef(_, label, _) | CiteRef(_, label, _) => buf.write_string(label)
+      FootRef(label, _, _) => buf.write_string(label)
+      SubstRef(name) => buf.write_string(name)
+      ImageInline(img) => buf.write_string(img.alt.unwrap_or(img.uri))
+      SectNum(s) => buf.write_string(s)
+      Problematic(s, _) => buf.write_string(s)
+    }
+  }
+}
+
+///|
+/// 单行行内内容（用于指令标题等）便捷构造。
+pub fn plain_inline(s : String) -> Array[Inline] {
+  if s.is_empty() {
+    []
+  } else {
+    [Text(s)]
+  }
+}

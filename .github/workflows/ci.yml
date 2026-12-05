@@ -1,0 +1,52 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  wasm-gc:
+    name: check / build / test (wasm-gc)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: moon version
+        run: moon version
+
+      - name: moon fmt --check
+        run: moon fmt --check
+
+      - name: moon check --deny-warn
+        run: moon check --target wasm-gc --deny-warn
+
+      - name: moon build
+        run: moon build --target wasm-gc
+
+      - name: moon test
+        run: moon test --target wasm-gc
+
+  native:
+    name: build / test (native)
+    runs-on: ubuntu-latest
+    # native 目标依赖 C 工具链。ubuntu runner 自带 build-essential，
+    # 但 MoonBit 的 native 后端仍需 tcc/clang，失败时不阻塞主门禁。
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: moon build (native)
+        run: moon build --target native
+
+      - name: moon test (native)
+        run: moon test --target native

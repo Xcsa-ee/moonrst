@@ -138,6 +138,18 @@ test "P2-5 date 指令正文上下文报错" {
 }
 
 ///|
+/// P1-3：替换定义里的 `date` 需要系统时钟，本项目（wasm-gc）取不到时间。
+/// 明确不支持：不回显格式串假当日期，而是给出诊断并替换为空文本。
+test "P1-3 替换定义 date 明确不支持" {
+  let doc = parse(".. |d| date:: %Y-%m-%d\n\nToday: |d|\n")
+  assert_true(doc.messages.length() > 0)
+  assert_true(doc.messages[0].contains("\"date\" directive"))
+  let html = render_document(doc, standalone=false)
+  assert_false(html.contains("%Y-%m-%d"))
+  assert_true(html.contains("Today:"))
+}
+
+///|
 /// P3-6：未注册角色保留原始写法，作为 problematic 呈现。
 test "P3-6 uri-reference 角色保留原文" {
   let html = frag(":uri-reference:`http://e.com/y`\n")

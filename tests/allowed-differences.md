@@ -42,6 +42,7 @@
 | 18 | `<main>` 属性 | docutils 输出 `<main id="doc-title">`；本项目输出 `<main>`（标题 id 未回填到容器） |
 | 19 | `class` 的挂载点 | 段落与项目符号列表合并到元素自身标签；其它元素退化为 `<div class="…">` 包裹。docutils 一律挂元素自身 |
 | 20 | 错误路径的可见性 | docutils 在 `report_level=5` 下连 `system-message` 都不输出、未注册角色退化为纯文本；本项目始终产出诊断节点与 `problematic`，便于定位问题。`15-date`、`19-roles-unknown` 因此不参与自动对拍 |
+| 21 | 替换定义里的 `date` | docutils 用系统时钟 + strftime 渲染当天日期；本项目运行在 wasm-gc，`moonbitlang/core` 与 `moonbitlang/x` 均无 `now()`，取不到时间。**决定明确不支持**：产出诊断并以空文本替换，不回显 `%Y-%m-%d` 冒充结果（见 README「已知不支持项」） |
 
 ## 三、复跑方式
 

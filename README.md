@@ -129,7 +129,7 @@ python tests/engineering_check.py          # F7.1–F7.6 工程项自检
 - **不做本地化**：仅英文；指令名/角色名不接受本地化别名。
 - **不做非 HTML writer**：LaTeX/ODT/man 等不实现。
 - **未实现 `role` / `default-role` / `meta` / `unicode` 指令**（清单 F3.9 列表中的其余项）：按 F3.2 规则产出 `system_message` 并保留原文。
-- **`date` 只在正文报错**：与 docutils 一致，正文里的 `.. date::` 是非法上下文，产出 `Invalid context` 诊断；替换定义里的 `.. |d| date::` 尚未实现（需要时钟与 strftime，本项目没有）。
+- **`date` 不支持**：正文里的 `.. date::` 是非法上下文，产出 `Invalid context` 诊断（与 docutils 一致）。替换定义里的 `.. |d| date::` 需要系统时钟 + strftime，而 wasm-gc 侧 `moonbitlang/core` 与 `moonbitlang/x` 都没有 `now()`，因此**明确不支持**：产出诊断、替换为空文本，不回显格式串冒充日期（见 `tests/allowed-differences.md` 第 21 条）。
 - **`class` 只合并到段落与列表标签**：段落、项目符号列表能落到 `<p class>` / `<ul class>`；其它元素退化为 `<div class>` 包裹（docutils 是挂到元素自身）。
 - **`title` 的优先级**：`.. title::` 只在没有可提升的节标题时生效（与 docutils 的"节标题优先"一致）。
 - **`target-notes` 只处理外部目标**：仅把"被引用过且有 URI"的命名目标转成脚注；内部目标（无 URI）不转，与 docutils 一致。同一目标被多次登记时只生成一条。

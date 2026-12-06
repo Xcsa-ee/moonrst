@@ -131,6 +131,13 @@ fn parse_substitution_def(
             SubstValue::SubImage(image_from_opts(arg, opts))
           } else if dir == "unicode" {
             SubstValue::SubText(unicode_escape(trim_start(arg)))
+          } else if dir == "date" {
+            // P1-3：docutils 在替换定义里渲染当天日期，需要系统时钟；
+            // wasm-gc 没有可用的时间源（core/x 都没有 now()），因此明确不支持：
+            // 给诊断 + 空文本，不回显格式串冒充日期。
+            let msg = "The \"date\" directive requires a system clock, which this implementation does not have; substituted an empty string."
+            p.msgs.push(msg)
+            SubstValue::SubText("")
           } else {
             SubstValue::SubText(full)
           }

@@ -1,6 +1,7 @@
 ///|
 /// 对外入口：解析 reStructuredText 源码为文档树。
 pub fn parse(source : String) -> Document {
+  reset_roles()
   let lines = preprocess(source)
   let p = Parser::new(lines)
   let raw_body = parse_sequence(p, None)

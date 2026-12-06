@@ -220,6 +220,77 @@ fn parse_directive(
         RstBlock::LiteralBlock(join_raw(lines), ["literal-block"]),
       ])
     }
+    // P1-4：`.. line-block::`（与 `| line` 行块语法是两回事）
+    "line-block" => {
+      // body 首尾的空行只是指令与正文的分隔，不参与渲染；内部空行渲染成 <br />
+      let texts : Array[String] = []
+      for l in body {
+        texts.push(trim_start(l.text))
+      }
+      let mut start = 0
+      while start < texts.length() && texts[start].is_empty() {
+        start = start + 1
+      }
+      let mut stop = texts.length()
+      while stop > start && texts[stop - 1].is_empty() {
+        stop = stop - 1
+      }
+      let items : Array[LineItem] = []
+      for i in start..<stop {
+        let text = texts[i]
+        items.push({
+          text: if text.is_empty() {
+            []
+          } else {
+            parse_inline(text, p.msgs)
+          },
+          children: [],
+        })
+      }
+      if items.is_empty() {
+        RstBlock::Comment
+      } else {
+        RstBlock::LineBlock(items)
+      }
+    }
+    // P1-4：默认解释文本角色
+    "default-role" => {
+      let name = trim_start(arg)
+      if name.is_empty() {
+        default_role.val = ""
+        RstBlock::Comment
+      } else if !role_known(name) {
+        let msg = "Unknown interpreted text role \"" + name + "\"."
+        p.msgs.push(msg)
+        RstBlock::SystemMessage(msg)
+      } else {
+        default_role.val = name
+        RstBlock::Comment
+      }
+    }
+    // P1-4：自定义角色 `.. role:: name(base)`，选项里的 :class: 挂到元素自身
+    "role" => {
+      let (opts, _) = split_options(body)
+      let spec = trim_start(arg)
+      match parse_role_spec(spec) {
+        None => {
+          let msg = "The \"role\" directive arguments not valid role names: \"" +
+            spec +
+            "\"."
+          p.msgs.push(msg)
+          RstBlock::SystemMessage(msg)
+        }
+        Some((rname, base)) => {
+          let before = p.msgs.length()
+          define_role(rname, base, class_list(opts), p.msgs)
+          if p.msgs.length() > before {
+            RstBlock::SystemMessage(p.msgs[p.msgs.length() - 1])
+          } else {
+            RstBlock::Comment
+          }
+        }
+      }
+    }
     "replace" =>
       // 独立使用无意义：保留文本为段落
       RstBlock::Paragraph(parse_inline(trim_start(arg), p.msgs), None)
@@ -270,6 +341,33 @@ fn parse_directive(
         RstBlock::LiteralBlock(join_raw(lines), ["literal-block"]),
       ])
     }
+  }
+}
+
+///|
+/// P1-4：解析 `name(base)` 形式的角色规格；返回 (角色名, 基角色名)。
+fn parse_role_spec(spec : String) -> (String, String)? {
+  match spec.rev_find("(") {
+    None => {
+      let name = trim_end(spec)
+      if name.is_empty() {
+        None
+      } else {
+        Some((name, ""))
+      }
+    }
+    Some(open) =>
+      if !spec.has_suffix(")") {
+        None
+      } else {
+        let name = trim_end(sub(spec, 0, open))
+        let base = trim_start(sub(spec, open + 1, spec.length() - 1))
+        if name.is_empty() || base.is_empty() {
+          None
+        } else {
+          Some((name, base))
+        }
+      }
   }
 }
 

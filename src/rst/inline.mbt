@@ -256,6 +256,13 @@ fn Inliner::interpreted_text(self : Inliner) -> Bool {
         self.i = after + 1
         return true
       }
+      // P1-4：`.. default-role::` 生效时，裸反引号按默认角色解析
+      if !default_role.val.is_empty() {
+        let raw = sub(self.s, self.i, j + 1)
+        self.emit(apply_role(default_role.val, content, raw, self.msgs))
+        self.i = j + 1
+        return true
+      }
       self.emit(TitleRef(content))
       self.i = j + 1
       true

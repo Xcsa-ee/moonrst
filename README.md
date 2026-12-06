@@ -29,6 +29,7 @@ src/rst/
   explicit.mbt / directives.mbt       L2 显式标记与指令
   directives_options.mbt             指令选项白名单与工具
   inline.mbt / inline_roles.mbt       L2 行内解析（角色拆分）
+  roles_state.mbt                     L2 角色注册表（default-role / role）
   table.mbt / table_csv.mbt           表格（csv/list-table 拆分）
   transform.mbt / transform_foot.mbt  L3 变换（脚注拆分）
   toc.mbt                             L3 目录与节编号
@@ -101,7 +102,7 @@ python tests/engineering_check.py          # F7.1–F7.6 工程项自检
 
 - `src/rst/f1_f2_wbtest.mbt`、`f3_f4_wbtest.mbt`、`f5_f6_wbtest.mbt`：按 F 编号一一对应的单元测试。
 - `src/rst/fix_wbtest.mbt`：缺陷回归测试（间接目标、多行 replace、副标题、五个指令、未注册角色）。
-- `tests/fixtures/*.rst`：19 个对拍用例，覆盖节、列表、定义/字段/选项列表、行内、块与指令、表格、提示块与图片、目录与编号、间接目标、多行替换、副标题与新指令。其中 `15-date`、`19-roles-unknown` 是错误路径，按 `tests/diff.py` 的 `SKIP` 表跳过（原因写在脚本里）。
+- `tests/fixtures/*.rst`：22 个对拍用例，覆盖节、列表、定义/字段/选项列表、行内、块与指令、表格、提示块与图片、目录与编号、间接目标、多行替换、副标题与新指令。其中 `15-date`、`19-roles-unknown` 是错误路径，按 `tests/diff.py` 的 `SKIP` 表跳过（原因写在脚本里）；`13-header-footer`、`14-title`、`16-subtitle` 含文档级内容，走 standalone 对拍（fragment 下这些内容不渲染，会被误判为通过）。
 - 对拍脚本通过环境变量 `MOON_CLI` 指定 CLI 前缀，例如
   `$env:MOON_CLI="moon run cmd/rst2html --target wasm-gc --"`。
 
@@ -114,7 +115,7 @@ python tests/engineering_check.py          # F7.1–F7.6 工程项自检
 | L1 | 行切分、尾随空白、制表符 8 列展开、`\r\n`/`\r` 归一、BOM、公共缩进剥离、空行归一 |
 | L2 块级 | 节与标题（含上下装饰线、层级冲突检测）、段落、项目符号/枚举/定义/字段/选项列表、块引用、行块、字面块、引用式字面块、doctest、过渡线、网格表、简单表 |
 | L2 显式 | 注释/空注释、超链接目标（含续行 URI）、脚注与引文、替换定义、指令分派与整体回退 |
-| 指令 | 9 种提示块 + `admonition`、`image`、`figure`、`code`/`code-block`、`parsed-literal`、`math`、`rubric`、`topic`、`sidebar`、`epigraph`/`pull-quote`/`highlights`、`container`、`compound`、`contents`、`sectnum`、`table`、`csv-table`、`list-table`、`replace`、`target-notes`、`raw`（html 格式）、`class`、`header`、`footer`、`title`、`date`（仅报上下文错误，见下） |
+| 指令 | 9 种提示块 + `admonition`、`image`、`figure`、`code`/`code-block`、`parsed-literal`、`math`、`rubric`、`topic`、`sidebar`、`epigraph`/`pull-quote`/`highlights`、`container`、`compound`、`contents`、`sectnum`、`table`、`csv-table`、`list-table`、`replace`、`target-notes`、`raw`（html 格式）、`class`、`header`、`footer`、`title`、`line-block`、`default-role`、`role`、`date`（仅报上下文错误，见下） |
 | L2 行内 | 强调/加粗、行内字面、解释文本与两种角色词序、命名/匿名/内联引用、脚注与引文引用、替换引用、上下标、缩写、行内数学/代码/原文、转义、未闭合恢复 |
 | L3 | 替换展开（深度上限 8）、引用解析（命名 / 匿名 FIFO / 内联）、脚注编号与符号序列、目录生成、节编号、`target-notes` 反向脚注（只对"被引用过且有 URI"的目标生成，插在指令位置） |
 | L4 | 元素→标签映射、`& < >` 转义（属性另加引号）、standalone/fragment、class/id、表格 `thead/tbody` + `colspan/rowspan`、诊断渲染 |
@@ -128,7 +129,8 @@ python tests/engineering_check.py          # F7.1–F7.6 工程项自检
 - **不做 Sphinx 扩展**：`:ref:`、`:doc:`、toctree、domain 等均不在范围（清单 F4.10 明确第一版不做 `ref`）。
 - **不做本地化**：仅英文；指令名/角色名不接受本地化别名。
 - **不做非 HTML writer**：LaTeX/ODT/man 等不实现。
-- **未实现 `role` / `default-role` / `meta` / `unicode` 指令**（清单 F3.9 列表中的其余项）：按 F3.2 规则产出 `system_message` 并保留原文。
+- **未实现 `meta` / `unicode` 指令**（清单 F3.9 列表中的其余项）：按 F3.2 规则产出 `system_message` 并保留原文。`role` / `default-role` 已实现：自定义角色的 class 挂到元素自身，`default-role` 影响裸反引号解释文本，未知基角色报错。
+- **角色表是解析器级全局状态**：`.. role::` 与 `.. default-role::` 的生效范围是整个文档（docutils 的 roles 表同样是进程级注册，差异只在于它按文档顺序注册、影响后续文本；本项目在 `parse()` 入口重置，不做跨文档保留）。
 - **`date` 不支持**：正文里的 `.. date::` 是非法上下文，产出 `Invalid context` 诊断（与 docutils 一致）。替换定义里的 `.. |d| date::` 需要系统时钟 + strftime，而 wasm-gc 侧 `moonbitlang/core` 与 `moonbitlang/x` 都没有 `now()`，因此**明确不支持**：产出诊断、替换为空文本，不回显格式串冒充日期（见 `tests/allowed-differences.md` 第 21 条）。
 - **`class` 只合并到段落与列表标签**：段落、项目符号列表能落到 `<p class>` / `<ul class>`；其它元素退化为 `<div class>` 包裹（docutils 是挂到元素自身）。
 - **`title` 的优先级**：`.. title::` 只在没有可提升的节标题时生效（与 docutils 的"节标题优先"一致）。

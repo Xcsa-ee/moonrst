@@ -209,6 +209,10 @@ pub fn HtmlWriter::render_block(self : HtmlWriter, b : RstBlock) -> Unit {
       self.w("<div class=\"line-block\">\n")
       for it in items {
         self.w("<div class=\"line\">")
+        if it.text.is_empty() && it.children.length() == 0 {
+          // P1-4：line-block 的空行渲染成 <br />
+          self.w("<br />")
+        }
         self.render_inlines(it.text)
         self.w("</div>\n")
         if it.children.length() > 0 {

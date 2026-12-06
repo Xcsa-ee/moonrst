@@ -46,6 +46,9 @@ fn allowed_options(name : String) -> Array[String]? {
     "class" => Some([])
     "header" | "footer" => Some(["class", "name"])
     "title" | "date" => Some([])
+    "line-block" => Some(["class", "name"])
+    "default-role" => Some([])
+    "role" => Some(["class"])
     "target-notes" => Some(["class", "name"])
     "raw" => Some(["file", "url", "encoding", "class", "name"])
     _ => None

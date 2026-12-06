@@ -281,6 +281,23 @@ pub fn HtmlWriter::render_inline(self : HtmlWriter, it : Inline) -> Unit {
     Literal(t) =>
       self.w("<span class=\"docutils literal\">" + esc(t) + "</span>")
     TitleRef(t) => self.w("<cite>" + esc(t) + "</cite>")
+    RoleEl(tag, t, classes) =>
+      // P1-4：自定义角色的 class 挂在元素自身（docutils 语义）
+      if classes.is_empty() {
+        self.w("<" + tag + ">" + esc(t) + "</" + tag + ">")
+      } else {
+        self.w(
+          "<" +
+          tag +
+          " class=\"" +
+          esc_attr(classes.join(" ")) +
+          "\">" +
+          esc(t) +
+          "</" +
+          tag +
+          ">",
+        )
+      }
     Code(t) => self.w("<code>" + esc(t) + "</code>")
     MathText(t) => self.w("<span class=\"math\">" + esc(t) + "</span>")
     Subscript(t) => self.w("<sub>" + esc(t) + "</sub>")

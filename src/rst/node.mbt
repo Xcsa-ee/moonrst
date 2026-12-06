@@ -32,6 +32,8 @@ pub enum Inline {
   // 未能解析的标记：原文, 诊断信息
   SectNum(String)
   Problematic(String, String)
+  // P1-4：`.. role::` 定义的自定义角色：标签, 纯文本内容, class 列表
+  RoleEl(String, String, Array[String])
 }
 
 ///|
@@ -200,6 +202,7 @@ fn inline_text_into(items : Array[Inline], buf : StringBuilder) -> Unit {
       ImageInline(img) => buf.write_string(img.alt.unwrap_or(img.uri))
       SectNum(s) => buf.write_string(s)
       Problematic(s, _) => buf.write_string(s)
+      RoleEl(_, t, _) => buf.write_string(t)
     }
   }
 }

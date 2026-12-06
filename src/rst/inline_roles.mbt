@@ -69,6 +69,20 @@ fn apply_role(
   raw : String,
   msgs : Array[String],
 ) -> Inline {
+  // P1-4：`.. role::` 定义的角色优先（docutils 也允许覆盖内置名）
+  match custom_roles.get(role) {
+    Some(def) => RoleEl(def.tag, content, def.classes)
+    None => apply_builtin_role(role, content, raw, msgs)
+  }
+}
+
+///|
+fn apply_builtin_role(
+  role : String,
+  content : String,
+  raw : String,
+  msgs : Array[String],
+) -> Inline {
   match role {
     "emphasis" => Emph(parse_inline(content, msgs))
     "strong" => Strong(parse_inline(content, msgs))

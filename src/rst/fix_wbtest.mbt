@@ -150,6 +150,57 @@ test "P1-3 替换定义 date 明确不支持" {
 }
 
 ///|
+/// P1-4：`.. line-block::` 与 `| line` 行块语法是两回事，这里是指令版本。
+test "P1-4 line-block 指令" {
+  let html = frag(".. line-block::\n\n   first line\n   second *emph* line\n")
+  assert_true(html.contains("<div class=\"line-block\">"))
+  assert_true(html.contains("<div class=\"line\">first line</div>"))
+  assert_true(
+    html.contains("<div class=\"line\">second <em>emph</em> line</div>"),
+  )
+}
+
+///|
+/// P1-4：line-block 里的空行产出 `<div class="line"><br /></div>`。
+test "P1-4 line-block 空行输出 br" {
+  let html = frag(".. line-block::\n\n   first\n\n   third\n")
+  assert_true(html.contains("<div class=\"line\"><br /></div>"))
+}
+
+///|
+/// P1-4：`default-role` 之后单个反引号按指定角色解析。
+test "P1-4 default-role 生效" {
+  let html = frag(".. default-role:: emphasis\n\nplain `emph text` here\n")
+  assert_true(html.contains("<em>emph text</em>"))
+  assert_false(html.contains("<cite>"))
+}
+
+///|
+/// P1-4：`role` 定义的自定义角色把角色名加成 class。
+test "P1-4 role 自定义角色" {
+  let html = frag(".. role:: hi(strong)\n\n:hi:`hello` tail\n")
+  assert_true(html.contains("<strong class=\"hi\">hello</strong>"))
+  assert_false(html.contains(":hi:"))
+}
+
+///|
+/// P1-4：`role` 带 `:class:` 时以选项 class 为准，不再叠加角色名。
+test "P1-4 role 带 class 选项" {
+  let html = frag(".. role:: eh(emphasis)\n   :class: warn\n\n:eh:`x` y\n")
+  assert_true(html.contains("<em class=\"warn\">x</em>"))
+}
+
+///|
+/// P1-4：未知基角色应报错且不定义该角色。
+test "P1-4 role 未知基角色报错" {
+  let doc = parse(".. role:: zz(nosuchbase)\n\n:zz:`q`\n")
+  assert_true(doc.messages.length() > 0)
+  assert_true(doc.messages[0].contains("Unknown interpreted text role"))
+  let html = render_document(doc, standalone=false)
+  assert_true(html.contains(":zz:"))
+}
+
+///|
 /// P3-6：未注册角色保留原始写法，作为 problematic 呈现。
 test "P3-6 uri-reference 角色保留原文" {
   let html = frag(":uri-reference:`http://e.com/y`\n")

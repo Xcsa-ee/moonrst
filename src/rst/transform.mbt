@@ -245,6 +245,7 @@ fn resolve_inline(it : Inline, ctx : TransformCtx, out : Array[Inline]) -> Unit 
     | Problematic(_, _)
     | ImageInline(_)
     | SectNum(_) => out.push(it)
+    RoleEl(_, _, _) => out.push(it)
     Emph(kids) => out.push(Emph(resolve_inlines(kids, ctx)))
     Strong(kids) => out.push(Strong(resolve_inlines(kids, ctx)))
     Ref(_, _) | FnRef(_, _, _) | CiteRef(_, _, _) => out.push(it)

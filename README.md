@@ -44,12 +44,12 @@ src/rst/
 ```bash
 moon version          # 确认可用
 moon install          # 拉取依赖 moonbitlang/x@0.5.7
-moon build            # 默认目标 native
-moon build --target wasm-gc   # 无本地 C 工具链时用 wasm-gc
+moon build                    # 默认目标 wasm-gc
+moon build --target native    # 需 C 工具链（Windows 需 MSVC Build Tools）
 ```
 
-`moon.mod` 的 `preferred_target = "native"`；本机若无 MSVC/clang，请显式加 `--target wasm-gc`，
-所有命令（`check`/`test`/`run`）都支持该参数。
+`moon.mod` 的 `preferred_target = "wasm-gc"`；本机与 CI 主门禁默认使用 wasm-gc。
+native 目标需 C 工具链，由 CI 的 native job 显式验证。
 
 ## 用法
 

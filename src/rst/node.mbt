@@ -139,6 +139,8 @@ pub enum RstBlock {
   Target(String, String?)
   SystemMessage(String)
   Comment
+  // P2-5：`.. class::` 给下一个元素加的 class；渲染期尽量合并到元素自身标签
+  Classed(Array[String], RstBlock)
   // format, 原样内容：`.. raw::` 的原文，渲染期按格式决定是否直出
   RawBlock(String, String)
   // `.. target-notes::` 占位：变换期在原位置替换为脚注列表
@@ -157,10 +159,17 @@ pub struct ContentsEntry {
 }
 
 ///|
-/// 文档：title 为提升后的文档标题，body 为正文块。
+/// 文档：title 为提升后的文档标题，subtitle 为紧随其后的副标题，body 为正文块。
 pub struct Document {
   title : Array[Inline]?
+  // P0-1：标题是否来自节标题提升；`.. title::` 来的只进 <title>，不占 <h1>
+  title_promoted : Bool
+  // 副标题：(section id, 行内内容)
+  subtitle : (String, Array[Inline])?
   body : Array[RstBlock]
+  // P2-5：文档级页眉/页脚（每项为一个段落）
+  header : Array[Array[Inline]]
+  footer : Array[Array[Inline]]
   messages : Array[String]
 }
 

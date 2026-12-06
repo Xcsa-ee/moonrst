@@ -50,7 +50,8 @@ fn Inliner::role_prefix(self : Inliner) -> Bool {
         None => false
         Some(j) => {
           let content = sub(self.s, next + 1, j)
-          self.emit(apply_role(role, content, self.msgs))
+          let raw = sub(self.s, self.i, j + 1)
+          self.emit(apply_role(role, content, raw, self.msgs))
           self.i = j + 1
           true
         }
@@ -60,8 +61,14 @@ fn Inliner::role_prefix(self : Inliner) -> Bool {
 }
 
 ///|
-/// F4.3：角色 → 行内节点。未实现角色保留文本并记录 system_message。
-fn apply_role(role : String, content : String, msgs : Array[String]) -> Inline {
+/// F4.3：角色 → 行内节点。未注册角色保留**完整原文**（含 `:role:` 前缀与反引号），
+/// 与 docutils 一致：正文里看不出被解析过，只有 system_message 记录错误。
+fn apply_role(
+  role : String,
+  content : String,
+  raw : String,
+  msgs : Array[String],
+) -> Inline {
   match role {
     "emphasis" => Emph(parse_inline(content, msgs))
     "strong" => Strong(parse_inline(content, msgs))
@@ -80,7 +87,7 @@ fn apply_role(role : String, content : String, msgs : Array[String]) -> Inline {
     "raw" => Raw(content)
     _ => {
       msgs.push("Unknown interpreted text role \"" + role + "\".")
-      Problematic(content, "Unknown interpreted text role")
+      Problematic(raw, "Unknown interpreted text role")
     }
   }
 }

@@ -102,6 +102,8 @@ fn transform_block(b : RstBlock, ctx : TransformCtx) -> RstBlock {
         transform_blocks(kids, ctx),
       )
     Paragraph(inlines, cls) => Paragraph(resolve_inlines(inlines, ctx), cls)
+    // P2-5：class:: 包裹的节点要递归进去
+    Classed(classes, inner) => Classed(classes, transform_block(inner, ctx))
     BulletList(items, simple) => {
       let out : Array[Array[RstBlock]] = []
       for it in items {
@@ -291,6 +293,28 @@ fn expand_substitution(
 }
 
 ///|
+/// P0-1 间接目标：`.. _a: b_` 里的 URI 若指向另一个目标名，继续解析。
+/// depth 为跳数上限，防止 `a_ → b_ → a_` 之类循环引用。
+fn deref_uri(uri : String, ctx : TransformCtx, depth : Int32) -> String {
+  if depth >= 8 || uri.length() < 2 {
+    return uri
+  }
+  if uri.at(uri.length() - 1).to_int() != 95 {
+    return uri
+  }
+  let name = normalize_name(sub(uri, 0, uri.length() - 1))
+  for t in ctx.targets {
+    if t.name == name {
+      match t.uri {
+        Some(next) => return deref_uri(next, ctx, depth + 1)
+        None => return "#" + t.id
+      }
+    }
+  }
+  uri
+}
+
+///|
 /// F5.2 命名引用解析。
 fn resolve_named(
   kids : Array[Inline],
@@ -303,7 +327,8 @@ fn resolve_named(
       // F5.6：记录被引用过的目标，供 target-notes 收集
       ctx.used_targets.push(key)
       match t.uri {
-        Some(uri) => return Ref(resolve_inlines(kids, ctx), uri)
+        Some(uri) =>
+          return Ref(resolve_inlines(kids, ctx), deref_uri(uri, ctx, 0))
         None => return Ref(resolve_inlines(kids, ctx), "#" + t.id)
       }
     }

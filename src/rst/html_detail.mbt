@@ -71,8 +71,17 @@ fn HtmlWriter::render_list_open(
   tag : String,
   kind : String,
   simple : Bool,
+  classes~ : Array[String] = [],
 ) -> Unit {
   let mut cls = kind
+  // P2-5：class:: 加的类排在最前，simple 在后（对齐 docutils 的 class 顺序）
+  if !classes.is_empty() {
+    cls = if cls.is_empty() {
+      join_classes(classes)
+    } else {
+      join_classes(classes) + " " + cls
+    }
+  }
   if simple && !self.in_simple {
     cls = if cls.is_empty() { "simple" } else { cls + " simple" }
   }

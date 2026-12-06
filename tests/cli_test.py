@@ -82,12 +82,37 @@ def main() -> int:
             got.stderr + got.stdout,
         )
 
-        # 5) 无参数 → 打印用法
+        # 5) 无参数 → 打印用法，且属于用法错误（非 0）
         got = run([])
         ok &= check(
-            "F6.7 无参数打印 usage",
-            "usage" in (got.stdout + got.stderr).lower(),
-            got.stdout + got.stderr,
+            "F6.7 无参数打印 usage 且非零退出",
+            got.returncode != 0 and "usage" in (got.stdout + got.stderr).lower(),
+            f"rc={got.returncode}\n" + got.stdout + got.stderr,
+        )
+
+        # 6) P0-2 未知选项不能被当成输入文件名
+        got = run(["--bogus", str(src)])
+        ok &= check(
+            "P0-2 未知选项非零退出",
+            got.returncode != 0 and "unknown option" in (got.stdout + got.stderr),
+            f"rc={got.returncode}\n" + got.stdout + got.stderr,
+        )
+
+        # 7) P0-2 写失败必须非零退出
+        bad_out = Path(tmp) / "no-such-dir" / "out.html"
+        got = run([str(src), "-o", str(bad_out)])
+        ok &= check(
+            "P0-2 写失败非零退出",
+            got.returncode != 0 and "cannot write" in (got.stdout + got.stderr),
+            f"rc={got.returncode}\n" + got.stdout + got.stderr,
+        )
+
+        # 8) P0-2 多余的位置参数按用法错误处理
+        got = run([str(src), str(src)])
+        ok &= check(
+            "P0-2 多余参数非零退出",
+            got.returncode != 0,
+            f"rc={got.returncode}\n" + got.stdout + got.stderr,
         )
 
     print()

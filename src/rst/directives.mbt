@@ -172,6 +172,54 @@ fn parse_directive(
     }
     "csv-table" => parse_csv_table(p, arg, body)
     "list-table" => parse_list_table(p, arg, body)
+    // P2-5：给下一个元素加 class（累积到挂起表，由 parse_block_into 消费）
+    "class" => {
+      for c in trim_start(arg).split(" ") {
+        let name = c.to_owned()
+        if !name.is_empty() && !p.pending_classes.contains(name) {
+          p.pending_classes.push(name)
+        }
+      }
+      RstBlock::Comment
+    }
+    // P2-5：文档级页眉/页脚，片段输出里不出现
+    "header" => {
+      if !trim_start(arg).is_empty() {
+        p.header.push(parse_inline(trim_start(arg), p.msgs))
+      }
+      RstBlock::Comment
+    }
+    "footer" => {
+      if !trim_start(arg).is_empty() {
+        p.footer.push(parse_inline(trim_start(arg), p.msgs))
+      }
+      RstBlock::Comment
+    }
+    // P2-5：显式设置文档标题（不产生正文节点）
+    "title" => {
+      let text = trim_start(arg)
+      if text.is_empty() {
+        let msg = "The \"title\" directive requires an argument."
+        p.msgs.push(msg)
+        RstBlock::SystemMessage(msg)
+      } else {
+        p.doc_title = Some(parse_inline(text, p.msgs))
+        RstBlock::Comment
+      }
+    }
+    // P2-5：date 只能在替换定义里用，正文里按 docutils 报 Invalid context
+    "date" => {
+      let msg = "Invalid context: the \"date\" directive can only be used within a substitution definition."
+      p.msgs.push(msg)
+      let lines : Array[SrcLine] = [{ indent: 0, text: ".. date:: " + arg, }]
+      for l in body {
+        lines.push(l)
+      }
+      RstBlock::Compound([
+        RstBlock::SystemMessage(msg),
+        RstBlock::LiteralBlock(join_raw(lines), ["literal-block"]),
+      ])
+    }
     "replace" =>
       // 独立使用无意义：保留文本为段落
       RstBlock::Paragraph(parse_inline(trim_start(arg), p.msgs), None)
@@ -227,151 +275,3 @@ fn parse_directive(
 
 ///|
 /// F3.10 各指令允许的选项名；返回 None 表示未知指令。
-fn allowed_options(name : String) -> Array[String]? {
-  let common = ["class", "name"]
-  match name {
-    "note"
-    | "attention"
-    | "caution"
-    | "danger"
-    | "error"
-    | "hint"
-    | "important"
-    | "tip"
-    | "warning"
-    | "admonition"
-    | "topic"
-    | "epigraph"
-    | "pull-quote"
-    | "highlights"
-    | "compound"
-    | "parsed-literal"
-    | "rubric"
-    | "math" => Some(common)
-    "sidebar" => Some(["class", "name", "subtitle"])
-    "image" =>
-      Some([
-        "alt", "height", "width", "scale", "align", "target", "class", "name",
-      ])
-    "figure" =>
-      Some([
-        "alt", "height", "width", "scale", "align", "target", "class", "name", "figwidth",
-        "figclass",
-      ])
-    "code" | "code-block" => Some(["class", "name", "number-lines"])
-    "container" => Some(["class", "name"])
-    "contents" => Some(["depth", "local", "backlinks", "class", "name"])
-    "sectnum" => Some(["depth", "prefix", "suffix", "start", "class", "name"])
-    "table" => Some(["class", "name", "align", "widths", "width"])
-    "csv-table" =>
-      Some([
-        "header", "header-rows", "stub-columns", "widths", "class", "name", "align",
-        "delim", "quote", "escape",
-      ])
-    "list-table" =>
-      Some(["header-rows", "stub-columns", "widths", "class", "name", "align"])
-    "replace" => Some([])
-    "target-notes" => Some(["class", "name"])
-    "raw" => Some(["file", "url", "encoding", "class", "name"])
-    _ => None
-  }
-}
-
-///|
-fn capitalize(s : String) -> String {
-  if s.is_empty() {
-    return s
-  }
-  let head = s[0:1].to_owned().to_upper()
-  head + sub_from(s, 1)
-}
-
-///|
-fn class_list(opts : Array[(String, String)]) -> Array[String] {
-  let out : Array[String] = []
-  match option_value(opts, "class") {
-    None => ()
-    Some(v) =>
-      for part in v.split(" ") {
-        let cls = trim_start(part.to_owned())
-        if !cls.is_empty() {
-          out.push(cls)
-        }
-      }
-  }
-  out
-}
-
-///|
-fn int_option(
-  opts : Array[(String, String)],
-  key : String,
-  fallback : Int32,
-) -> Int32 {
-  match option_value(opts, key) {
-    None => fallback
-    Some(v) =>
-      match parse_dec(v) {
-        Some(n) => n
-        None => fallback
-      }
-  }
-}
-
-///|
-fn bool_option(opts : Array[(String, String)], key : String) -> Bool {
-  match option_value(opts, key) {
-    None => false
-    Some(_) => true
-  }
-}
-
-///|
-fn join_raw(lines : Array[SrcLine]) -> String {
-  let texts : Array[String] = []
-  let mut q = -1
-  for l in lines {
-    if !l.is_blank() && (q < 0 || l.indent < q) {
-      q = l.indent
-    }
-  }
-  let base = if q < 0 { 0 } else { q }
-  for l in lines {
-    if l.is_blank() {
-      texts.push("")
-    } else {
-      let pad = if l.indent > base { l.indent - base } else { 0 }
-      texts.push(" ".repeat(pad) + l.text)
-    }
-  }
-  while texts.length() > 0 && texts[texts.length() - 1].is_empty() {
-    let _ = texts.pop()
-  }
-  while texts.length() > 0 && texts[0].is_empty() {
-    let _ = texts.remove(0)
-  }
-  join_lines(texts)
-}
-
-///|
-/// F3.6 图：图 + 题注（首段）+ 图例（余下块）
-fn parse_figure(p : Parser, arg : String, body : Array[SrcLine]) -> RstBlock {
-  let (opts, content) = split_options(body)
-  let image = image_from_opts(arg, opts)
-  let blocks = parse_sequence(p.sub(content), None)
-  let caption : Array[RstBlock] = []
-  let legend : Array[RstBlock] = []
-  let mut i = 0
-  for b in blocks {
-    if i == 0 {
-      match b {
-        Paragraph(_, _) => caption.push(b)
-        _ => legend.push(b)
-      }
-    } else {
-      legend.push(b)
-    }
-    i = i + 1
-  }
-  RstBlock::Figure(image, caption, legend)
-}

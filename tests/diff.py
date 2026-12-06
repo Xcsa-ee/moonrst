@@ -35,34 +35,64 @@ ALLOWED_STRIP = [
 # 需要跨行匹配的规则（MathML 多行）
 ALLOWED_STRIP_FLAGS = [re.S] * len(ALLOWED_STRIP)
 
+# 不参与自动对拍的用例：错误路径。docutils 在 report_level=5 下不输出
+# system-message 节点，而我们仍会产出诊断文本（见 allowed-differences.md 第 8 条），
+# 结构必然不同。这些用例的正确性由 src/rst/fix_wbtest.mbt 的单元测试覆盖。
+SKIP = {
+    "15-date": "错误路径：docutils 在 report_level=5 下不输出 system-message",
+    "19-roles-unknown": "错误路径：未注册角色，docutils 静默文本 / 本项目 problematic span",
+}
+
+# 文档级内容（<header>/<footer>/文档标题/副标题）只在 standalone 输出，
+# fragment 里根本没有，拿 fragment 比会得到"两边都是空壳"的无效 PASS。
+STANDALONE_FIXTURES = {"13-header-footer", "14-title", "16-subtitle"}
+
+_META = dict(
+    report_level=5,
+    halt_level=6,
+    output_encoding="unicode",
+    # 固定关闭 pygments 语法高亮：本项目不实现高亮，而 docutils 是否高亮
+    # 取决于当前 Python 有没有装 pygments，不固定会让对拍结果随环境漂移。
+    syntax_highlight="none",
+)
+
 
 def docutils_body(src: str) -> str:
     from docutils.core import publish_parts
 
-    parts = publish_parts(
-        src,
-        writer_name="html5",
-        settings_overrides={
-            "report_level": 5,
-            "halt_level": 6,
-            "output_encoding": "unicode",
-            # 固定关闭 pygments 语法高亮：本项目不实现高亮，而 docutils 是否高亮
-            # 取决于当前 Python 有没有装 pygments，不固定会让对拍结果随环境漂移。
-            "syntax_highlight": "none",
-        },
-    )
-    return parts["body"]
+    return publish_parts(src, writer_name="html5", settings_overrides=_META)["body"]
 
 
-def moon_body(path: Path) -> str:
+def docutils_standalone(src: str) -> str:
+    """docutils 侧拼出"文档级内容 + 正文"的顺序：header → 标题 → 副标题 → body → footer。"""
+    from docutils.core import publish_parts
+
+    parts = publish_parts(src, writer_name="html5", settings_overrides=_META)
+    return "".join(parts.get(k, "") for k in ("header", "html_title", "html_subtitle", "body", "footer"))
+
+
+def _run_cli(path: Path, standalone: bool) -> str:
     cli = os.environ.get("MOON_CLI", "moon run cmd/rst2html --target wasm-gc --")
-    cmd = cli.split() + [str(path), "--fragment"]
+    cmd = cli.split() + [str(path)]
+    if not standalone:
+        cmd.append("--fragment")
     proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True,
                           encoding="utf-8", errors="replace")
     if proc.returncode != 0:
         lines = [ln for ln in proc.stderr.splitlines() if ln.startswith("Error")]
         raise RuntimeError("CLI 失败: " + ("\n".join(lines[:5]) or proc.stderr[-800:]))
     return proc.stdout
+
+
+def moon_body(path: Path) -> str:
+    return _run_cli(path, standalone=False)
+
+
+def body_inner(html: str) -> str:
+    """取 <body> 内文并去掉 <main> 包装（两侧的容器写法本来就不同）。"""
+    m = re.search(r"<body[^>]*>(.*)</body>", html, re.S)
+    inner = m.group(1) if m else html
+    return re.sub(r"</?main[^>]*>\n?", "", inner)
 
 
 def tokens(html: str):
@@ -96,11 +126,18 @@ def strip_allowed(html: str) -> str:
 def compare(name: str, verbose: bool) -> bool:
     path = FIXTURES / (name + ".rst")
     src = path.read_text(encoding="utf-8")
-    ref = tokens(strip_allowed(docutils_body(src)))
-    got = tokens(strip_allowed(moon_body(path)))
+    standalone = name in STANDALONE_FIXTURES
+    if standalone:
+        ref_html = docutils_standalone(src)
+        got_html = body_inner(_run_cli(path, standalone=True))
+    else:
+        ref_html = docutils_body(src)
+        got_html = moon_body(path)
+    ref = tokens(strip_allowed(ref_html))
+    got = tokens(strip_allowed(got_html))
     if ref == got:
         return True
-    print(f"FAIL {name}")
+    print(f"FAIL {name}{' (standalone)' if standalone else ''}")
     limit = min(len(ref), len(got))
     for i in range(limit):
         if ref[i] != got[i]:
@@ -127,8 +164,12 @@ def main() -> int:
     names = sorted(p.stem for p in FIXTURES.glob("*.rst"))
     if filters:
         names = [n for n in names if any(f in n for f in filters)]
-    passed = failed = 0
+    passed = failed = skipped = 0
     for name in names:
+        if name in SKIP:
+            print(f"SKIP {name}: {SKIP[name]}")
+            skipped += 1
+            continue
         try:
             ok = compare(name, verbose)
         except Exception as exc:  # noqa: BLE001
@@ -139,7 +180,7 @@ def main() -> int:
             print(f"PASS {name}")
         else:
             failed += 1
-    print(f"\n{passed} passed, {failed} failed, {len(names)} total")
+    print(f"\n{passed} passed, {failed} failed, {skipped} skipped, {len(names)} total")
     return 0 if failed == 0 else 1
 
 

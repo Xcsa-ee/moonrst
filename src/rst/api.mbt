@@ -4,7 +4,20 @@ pub fn parse(source : String) -> Document {
   let lines = preprocess(source)
   let p = Parser::new(lines)
   let raw_body = parse_sequence(p, None)
-  let (title, body) = promote_title(raw_body)
+  // P2-5：文档结束时仍有挂起的 class，说明后面没有可作用的元素
+  if p.pending_classes.length() > 0 {
+    let msg = "No suitable element following \"class\" directive"
+    p.msgs.push(msg)
+    raw_body.push(RstBlock::SystemMessage(msg))
+    p.pending_classes.clear()
+  }
+  let (promoted, subtitle, body) = promote_title(raw_body)
+  // P2-5：`.. title::` 只在没有提升标题时生效（对齐 docutils：节标题优先）
+  let title_promoted = promoted is Some(_)
+  let title = match promoted {
+    Some(_) => promoted
+    None => p.doc_title
+  }
   let ctx = TransformCtx::new(p.targets, p.anon_uris, p.substs, p.foots, p.msgs)
   for pair in compute_labels(p.foots) {
     ctx.labels.push(pair)
@@ -34,14 +47,25 @@ pub fn parse(source : String) -> Document {
     },
   )
   blocks = attach_targets(blocks)
-  { title, body: blocks, messages: p.msgs, }
+  {
+    title,
+    title_promoted,
+    subtitle,
+    body: blocks,
+    header: p.header,
+    footer: p.footer,
+    messages: p.msgs,
+  }
 }
 
 ///|
 /// 文档标题提升：首个节为唯一顶层节时提升为 title，子节层级整体上移。
-fn promote_title(body : Array[RstBlock]) -> (Array[Inline]?, Array[RstBlock]) {
+/// P2-4：若该节的唯一子节紧接标题、前面没有正文，则该子节提升为副标题。
+fn promote_title(
+  body : Array[RstBlock],
+) -> (Array[Inline]?, (String, Array[Inline])?, Array[RstBlock]) {
   if body.length() == 0 {
-    return (None, body)
+    return (None, None, body)
   }
   let mut top_sections = 0
   for b in body {
@@ -56,10 +80,22 @@ fn promote_title(body : Array[RstBlock]) -> (Array[Inline]?, Array[RstBlock]) {
   match body[0] {
     Section(1, _, title, kids) => {
       if top_sections != 1 {
-        return (None, body)
+        return (None, None, body)
+      }
+      // 副标题：唯一子节（层级 2）且节内没有其他内容
+      let mut subtitle : (String, Array[Inline])? = None
+      let mut inner = kids
+      if kids.length() == 1 {
+        match kids[0] {
+          Section(2, sub_id, sub_title, sub_kids) => {
+            subtitle = Some((sub_id, sub_title))
+            inner = sub_kids
+          }
+          _ => ()
+        }
       }
       let rest : Array[RstBlock] = []
-      let shifted = shift_levels(kids, 1)
+      let shifted = shift_levels(inner, 1)
       for s in shifted {
         rest.push(s)
       }
@@ -68,9 +104,9 @@ fn promote_title(body : Array[RstBlock]) -> (Array[Inline]?, Array[RstBlock]) {
         rest.push(shift_levels([body[i]], 1)[0])
         i = i + 1
       }
-      (Some(title), rest)
+      (Some(title), subtitle, rest)
     }
-    _ => (None, body)
+    _ => (None, None, body)
   }
 }
 
@@ -117,6 +153,14 @@ fn attach_targets(blocks : Array[RstBlock]) -> Array[RstBlock] {
 }
 
 ///|
+/// 行内内容渲染为 HTML 片段（无外层标签）。
+fn inlines_html(items : Array[Inline]) -> String {
+  let writer = HtmlWriter::new(1)
+  writer.render_inlines(items)
+  writer.finish()
+}
+
+///|
 /// F6.3：standalone 输出完整文档，否则只输出 body 片段。
 pub fn render_document(doc : Document, standalone~ : Bool = true) -> String {
   // docutils html5 writer：顶层小节恒为 h2，文档标题不参与标题层级
@@ -135,9 +179,46 @@ pub fn render_document(doc : Document, standalone~ : Bool = true) -> String {
     "<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\" />\n<title>",
   )
   buf.write_string(esc(doc_title))
-  buf.write_string("</title>\n</head>\n<body>\n<main>\n")
+  buf.write_string("</title>\n</head>\n<body>\n")
+  // P2-5：页眉在 main 之前、页脚在 main 之后（对齐 docutils html5）
+  if doc.header.length() > 0 {
+    buf.write_string("<header>\n")
+    for para in doc.header {
+      buf.write_string("<p>" + inlines_html(para) + "</p>\n")
+    }
+    buf.write_string("</header>\n")
+  }
+  buf.write_string("<main>\n")
+  // P2-4：标题与副标题属于文档头，只在 standalone 中渲染
+  // P0-1：只有从节标题提升来的标题才占 <h1 class="title">，`.. title::` 只进 <title>
+  if doc.title_promoted {
+    match doc.title {
+      Some(t) => {
+        buf.write_string("<h1 class=\"title\">")
+        buf.write_string(inlines_html(t))
+        buf.write_string("</h1>\n")
+      }
+      None => ()
+    }
+  }
+  match doc.subtitle {
+    Some((id, sub)) => {
+      buf.write_string("<p class=\"subtitle\" id=\"" + esc_attr(id) + "\">")
+      buf.write_string(inlines_html(sub))
+      buf.write_string("</p>\n")
+    }
+    None => ()
+  }
   buf.write_string(inner)
-  buf.write_string("</main>\n</body>\n</html>\n")
+  buf.write_string("</main>\n")
+  if doc.footer.length() > 0 {
+    buf.write_string("<footer>\n")
+    for para in doc.footer {
+      buf.write_string("<p>" + inlines_html(para) + "</p>\n")
+    }
+    buf.write_string("</footer>\n")
+  }
+  buf.write_string("</body>\n</html>\n")
   buf.to_string()
 }
 

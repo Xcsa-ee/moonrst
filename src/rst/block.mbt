@@ -53,90 +53,6 @@ pub struct SectnumSpec {
 ///|
 /// 解析状态机（L2）：docutils 的 Body/Explicit/Text 三态在实现上体现为
 /// 块分派（Body/Explicit）与段落行收集（Text）。
-struct Parser {
-  lines : Array[SrcLine]
-  n : Int32
-  mut pos : Int32
-  msgs : Array[String]
-  targets : Array[TargetDef]
-  anon_uris : Array[String]
-  substs : Array[SubstDef]
-  foots : Array[FootDef]
-  used_ids : Array[String]
-  styles : Array[SectionStyle]
-  contents : Array[ContentsSpec]
-  sectnum : Array[SectnumSpec]
-  // 共享可写标记：子解析器与父解析器共用一个数组，写入才能被 api 读到
-  target_notes : Array[Bool]
-}
-
-///|
-fn Parser::new(lines : Array[SrcLine]) -> Parser {
-  {
-    lines,
-    n: lines.length(),
-    pos: 0,
-    msgs: [],
-    targets: [],
-    anon_uris: [],
-    substs: [],
-    foots: [],
-    used_ids: [],
-    styles: [],
-    contents: [],
-    target_notes: [],
-    sectnum: [],
-  }
-}
-
-///|
-/// 子解析器：共享收集状态（数组为引用类型），行内容独立。
-fn Parser::sub(self : Parser, lines : Array[SrcLine]) -> Parser {
-  {
-    lines,
-    n: lines.length(),
-    pos: 0,
-    msgs: self.msgs,
-    targets: self.targets,
-    anon_uris: self.anon_uris,
-    substs: self.substs,
-    foots: self.foots,
-    used_ids: self.used_ids,
-    styles: self.styles,
-    contents: self.contents,
-    // 子解析器必须继承 target_notes 标记：指令常出现在嵌套块里
-    target_notes: self.target_notes,
-    sectnum: self.sectnum,
-  }
-}
-
-///|
-fn Parser::skip_blanks(self : Parser) -> Unit {
-  while self.pos < self.n && self.lines[self.pos].is_blank() {
-    self.pos = self.pos + 1
-  }
-}
-
-///|
-fn Parser::peek(self : Parser) -> SrcLine? {
-  if self.pos < self.n {
-    Some(self.lines[self.pos])
-  } else {
-    None
-  }
-}
-
-///|
-fn Parser::line_at(self : Parser, i : Int32) -> SrcLine? {
-  if i >= 0 && i < self.n {
-    Some(self.lines[i])
-  } else {
-    None
-  }
-}
-
-///|
-/// 块序列解析；stop 为节层级，遇到同级或更高级标题即返回。
 fn parse_sequence(p : Parser, stop : Int32?) -> Array[RstBlock] {
   let out : Array[RstBlock] = []
   while true {
@@ -185,6 +101,27 @@ fn take_indented_run(p : Parser, q : Int32) -> Array[SrcLine] {
 ///|
 /// 单个块级元素的分派；段落/字面块可能产出多个节点。
 fn parse_block_into(p : Parser, out : Array[RstBlock]) -> Unit {
+  let before = out.length()
+  let pending_len = p.pending_classes.length()
+  parse_block_raw(p, out)
+  // P2-5：挂起的 class 应用到紧随其后的元素；class 指令本身不消费它
+  if p.pending_classes.length() > pending_len {
+    return
+  }
+  if p.pending_classes.length() > 0 {
+    let classes = p.pending_classes.copy()
+    p.pending_classes.clear()
+    if out.length() > before {
+      out[before] = Classed(classes, out[before])
+    } else {
+      p.msgs.push("No suitable element following \"class\" directive")
+    }
+  }
+}
+
+///|
+/// 块分派本体：只看当前行，产出节点。
+fn parse_block_raw(p : Parser, out : Array[RstBlock]) -> Unit {
   let text = p.lines[p.pos].text
   // F4.4 匿名目标：`__ uri`
   if text.has_prefix("__ ") {

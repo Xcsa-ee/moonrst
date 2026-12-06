@@ -37,11 +37,17 @@
 | 13 | 上下装饰线冲突 | 同一装饰字符的上下样式冲突时，本项目产出 `system_message` 并继续解析；docutils 在该场景会丢弃整节内容 |
 | 14 | 畸形行内标记 | 如 `:code:`x`` 这类反引号与角色错位写法，两边的边界判定不同 |
 | 15 | 章节层级与 h 标签 | 顶层小节恒为 `h2`（对齐 docutils html5），文档标题走 `<title>`；单顶层节提升为文档标题时子节层级整体上移，均由 `shift_levels` 实现并已被 fixture 01/08 覆盖 |
+| 16 | 嵌套行内标记 | `**bold *emph* bold**`：docutils 把内层 `*emph*` 当普通文本，本项目按嵌套解析（输出 `<strong>bold <em>emph</em> bold</strong>`）。**这是刻意保留的差异**：本项目的行为更符合 Markdown/CommonMark 直觉，不为对齐基准而模仿 docutils 的怪癖 |
+| 17 | `.. title::` | docutils 只把参数存进 `document['title']`，html5 输出里完全看不到；本项目在没有节标题时拿它填 `<title>` |
+| 18 | `<main>` 属性 | docutils 输出 `<main id="doc-title">`；本项目输出 `<main>`（标题 id 未回填到容器） |
+| 19 | `class` 的挂载点 | 段落与项目符号列表合并到元素自身标签；其它元素退化为 `<div class="…">` 包裹。docutils 一律挂元素自身 |
+| 20 | 错误路径的可见性 | docutils 在 `report_level=5` 下连 `system-message` 都不输出、未注册角色退化为纯文本；本项目始终产出诊断节点与 `problematic`，便于定位问题。`15-date`、`19-roles-unknown` 因此不参与自动对拍 |
 
 ## 三、复跑方式
 
+在仓库根目录执行（`cd` 到 `rst-moonbit` 所在目录即可，路径不作硬编码）：
+
 ```powershell
-cd moonrst
 $env:MOON_CLI="moon run cmd/rst2html --target wasm-gc --"
 python tests/diff.py            # 全部用例
 python tests/diff.py 06-tables  # 单用例

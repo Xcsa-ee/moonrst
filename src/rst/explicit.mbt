@@ -118,15 +118,21 @@ fn parse_substitution_def(
       match directive_name(tail) {
         None => RstBlock::Comment
         Some((dir, arg)) => {
+          // P1-3：replace 的正文可能跨行，参数行之后的内容必须拼回去
+          let mut full = arg
+          let extra = join_raw(body)
+          if !extra.is_empty() {
+            full = if full.is_empty() { extra } else { full + "\n" + extra }
+          }
           let value = if dir == "replace" {
-            SubstValue::SubText(arg)
+            SubstValue::SubText(full)
           } else if dir == "image" {
             let (opts, _) = split_options(body)
             SubstValue::SubImage(image_from_opts(arg, opts))
           } else if dir == "unicode" {
             SubstValue::SubText(unicode_escape(trim_start(arg)))
           } else {
-            SubstValue::SubText(arg)
+            SubstValue::SubText(full)
           }
           p.substs.push({ name, value, })
           RstBlock::Comment

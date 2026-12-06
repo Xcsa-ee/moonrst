@@ -23,13 +23,28 @@ fn main {
       i = i + 1
       continue
     }
+    if a.has_prefix("-") && a != "-" {
+      // P0-2：未知选项不能被当成输入文件名
+      println("rst2html: unknown option \"" + a + "\"")
+      usage()
+      @env.exit(2)
+      return
+    }
     if input == "" {
       input = a
+    } else {
+      // P0-2：多给的文件名同样是用法错误
+      println("rst2html: unexpected argument \"" + a + "\"")
+      usage()
+      @env.exit(2)
+      return
     }
     i = i + 1
   }
   if input == "" {
     usage()
+    // P0-2：无参数属于用法错误，退出码非 0
+    @env.exit(2)
     return
   }
   let src = @fs.read_file_to_string(input) catch { _ => "" }
@@ -42,8 +57,14 @@ fn main {
   if output == "" {
     println(html)
   } else {
+    let mut write_ok = true
     @fs.write_string_to_file(output, html) catch {
-      _ => println("rst2html: cannot write \"" + output + "\"")
+      _ => write_ok = false
+    }
+    if !write_ok {
+      // P0-2：写失败必须非 0 退出，否则脚本无法察觉
+      println("rst2html: cannot write \"" + output + "\"")
+      @env.exit(1)
     }
   }
 }

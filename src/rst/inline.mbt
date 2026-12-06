@@ -236,7 +236,8 @@ fn Inliner::interpreted_text(self : Inliner) -> Bool {
       if cu(self.s, after) == 58 {
         match parse_role_name(self.s, after) {
           Some((role, next)) => {
-            self.emit(apply_role(role, content, self.msgs))
+            let raw = sub(self.s, self.i, next)
+            self.emit(apply_role(role, content, raw, self.msgs))
             self.i = next
             return true
           }

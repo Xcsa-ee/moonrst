@@ -1,41 +1,4 @@
 ///|
-/// F6.2 文本转义：& < > 三处替换（属性值再加引号）。
-pub fn esc(text : String) -> String {
-  let buf = StringBuilder()
-  for c in text {
-    if c == '&' {
-      buf.write_string("&amp;")
-    } else if c == '<' {
-      buf.write_string("&lt;")
-    } else if c == '>' {
-      buf.write_string("&gt;")
-    } else {
-      buf.write_string(c.to_string())
-    }
-  }
-  buf.to_string()
-}
-
-///|
-pub fn esc_attr(text : String) -> String {
-  let buf = StringBuilder()
-  for c in text {
-    if c == '&' {
-      buf.write_string("&amp;")
-    } else if c == '<' {
-      buf.write_string("&lt;")
-    } else if c == '>' {
-      buf.write_string("&gt;")
-    } else if c == '"' {
-      buf.write_string("&quot;")
-    } else {
-      buf.write_string(c.to_string())
-    }
-  }
-  buf.to_string()
-}
-
-///|
 /// HTML 渲染上下文（L4）
 pub struct HtmlWriter {
   buf : StringBuilder
@@ -128,6 +91,32 @@ pub fn HtmlWriter::render_block(self : HtmlWriter, b : RstBlock) -> Unit {
       }
       self.render_inlines(inlines)
       self.w("</p>\n")
+    }
+    // P2-5：class:: 尽量合并到元素自身标签；无法合并时退化为 div 包裹
+    Classed(classes, Paragraph(inlines, id)) => {
+      let cls = join_classes(classes)
+      self.w("<p class=\"" + esc_attr(cls) + "\"")
+      match id {
+        Some(pid) => self.w(" id=\"" + esc_attr(pid) + "\"")
+        None => ()
+      }
+      self.w(">")
+      self.render_inlines(inlines)
+      self.w("</p>\n")
+    }
+    Classed(classes, BulletList(items, simple)) => {
+      self.render_list_open("ul", "", simple, classes~)
+      for item in items {
+        self.w("<li>")
+        self.render_blocks(item)
+        self.w("</li>\n")
+      }
+      self.render_list_close("ul")
+    }
+    Classed(classes, inner) => {
+      self.w("<div class=\"" + esc_attr(join_classes(classes)) + "\">\n")
+      self.render_block(inner)
+      self.w("</div>\n")
     }
     BulletList(items, simple) => {
       self.render_list_open("ul", "", simple)
@@ -242,7 +231,10 @@ pub fn HtmlWriter::render_block(self : HtmlWriter, b : RstBlock) -> Unit {
     }
     LiteralBlock(text, classes) => {
       let has_lang = classes.length() > 1
-      let cls = if classes.length() == 0 {
+      // 调用方可能已经带上 literal-block，避免重复类名
+      let cls = if classes.contains("literal-block") {
+        join_classes(classes)
+      } else if classes.length() == 0 {
         "literal-block"
       } else {
         join_classes(classes) + " literal-block"

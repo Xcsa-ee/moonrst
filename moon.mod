@@ -16,6 +16,7 @@ keywords = [ "restructuredtext", "rst", "parser", "html", "docutils" ]
 
 // 默认构建目标：本机与 CI 主门禁都用 wasm-gc。
 // native 依赖 C 工具链（Windows 需 MSVC Build Tools），由 CI 的 native job 显式指定。
+
 preferred_target = "wasm-gc"
 
 description = "纯 MoonBit 实现的 reStructuredText 解析与 HTML5 渲染库（对齐 docutils 0.23.1 行为）"

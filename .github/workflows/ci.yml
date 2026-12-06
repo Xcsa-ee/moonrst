@@ -42,7 +42,7 @@ jobs:
           hits=$(grep -rInE '(Users[\\/][A-Za-z0-9_.-]+)|(/home/[a-z0-9_]+/)' \
                  --include='*.mbt' --include='*.md' --include='*.py' \
                  --include='*.mod' --include='*.yml' --include='*.sh' \
-                 --exclude-dir=_build --exclude-dir=.git . )
+                 --exclude-dir=_build --exclude-dir=.git --exclude-dir=.mooncakes . )
           if [ -n "$hits" ]; then
             echo "::error::发现本机绝对路径"
             echo "$hits"

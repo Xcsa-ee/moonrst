@@ -34,3 +34,39 @@ jobs:
 
       - name: moon test
         run: moon test --target wasm-gc
+
+      # 防止本机绝对路径（用户名 / 项目目录）进入仓库
+      - name: no local absolute paths
+        run: |
+          set +e
+          hits=$(grep -rInE '(Users[\\/][A-Za-z0-9_.-]+)|(/home/[a-z0-9_]+/)' \
+                 --include='*.mbt' --include='*.md' --include='*.py' \
+                 --include='*.mod' --include='*.yml' --include='*.sh' \
+                 --exclude-dir=_build --exclude-dir=.git . )
+          if [ -n "$hits" ]; then
+            echo "::error::发现本机绝对路径"
+            echo "$hits"
+            exit 1
+          fi
+
+  native:
+    name: build / test (native)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: moon update
+        run: moon update
+
+      # Linux native 后端只需 gcc，ubuntu runner 自带；
+      # Windows 则需要 MSVC Build Tools，所以 native 只在 CI 验证。
+      - name: moon build (native)
+        run: moon build --target native
+
+      - name: moon test (native)
+        run: moon test --target native

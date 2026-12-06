@@ -3,24 +3,34 @@ fn HtmlWriter::render_contents(
   self : HtmlWriter,
   entries : Array[ContentsEntry],
   outer : Bool,
+  auto : Bool,
 ) -> Unit {
   if entries.length() == 0 {
     return
   }
-  self.w(
-    if outer {
-      "<ul class=\"auto-toc simple\">\n"
+  // P2-6：auto-toc 只在启用 sectnum 时出现；内层 `simple` 只在外层有
+  let base = if auto { "auto-toc" } else { "" }
+  let cls = if outer {
+    if base.is_empty() {
+      "simple"
     } else {
-      "<ul class=\"auto-toc\">\n"
-    },
-  )
+      base + " simple"
+    }
+  } else {
+    base
+  }
+  if cls.is_empty() {
+    self.w("<ul>\n")
+  } else {
+    self.w("<ul class=\"" + cls + "\">\n")
+  }
   for e in entries {
     self.w(
       "<li><p><a class=\"reference internal\" href=\"#" + esc_attr(e.id) + "\">",
     )
     self.render_inlines(e.title)
     self.w("</a></p>\n")
-    self.render_contents(e.children, false)
+    self.render_contents(e.children, false, auto)
     self.w("</li>\n")
   }
   self.w("</ul>\n")

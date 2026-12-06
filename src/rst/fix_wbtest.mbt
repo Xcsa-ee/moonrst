@@ -201,6 +201,34 @@ test "P1-4 role 未知基角色报错" {
 }
 
 ///|
+/// P2-5 顺带发现：`.. __:` / 注释出现在节标题之前时，docutils 仍然提升文档标题
+/// （目标与注释不阻断提升），本项目原先不提升，导致多套一层 <section>。
+test "P2-5 前置目标不阻断标题提升" {
+  let html = to_html(
+    ".. __: http://a.example\n.. __: http://b.example\n\nTitle Here\n==========\n\nSee one__ here.\n",
+  )
+  assert_true(html.contains("<h1 class=\"title\">Title Here</h1>"))
+  assert_false(html.contains("<h2>Title Here</h2>"))
+}
+
+///|
+/// P2-6：contents 的 `<nav>` id 来自标题（docutils 用标题 slug），不是固定 "contents"。
+test "P2-6 contents nav id 取标题 slug" {
+  let html = frag(".. contents:: Table\n\nOne\n===\n\nText.\n")
+  assert_true(
+    html.contains("<nav class=\"contents\" id=\"table\" role=\"doc-toc\">"),
+  )
+}
+
+///|
+/// P2-6：没有 `sectnum` 时 docutils 不给目录加 auto-toc。
+test "P2-6 无 sectnum 不加 auto-toc" {
+  let html = frag(".. contents:: Table\n\nOne\n===\n\nText.\n")
+  assert_true(html.contains("<ul class=\"simple\">"))
+  assert_false(html.contains("auto-toc"))
+}
+
+///|
 /// P3-6：未注册角色保留原始写法，作为 problematic 呈现。
 test "P3-6 uri-reference 角色保留原文" {
   let html = frag(":uri-reference:`http://e.com/y`\n")

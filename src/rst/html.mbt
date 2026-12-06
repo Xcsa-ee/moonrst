@@ -382,13 +382,16 @@ pub fn HtmlWriter::render_block(self : HtmlWriter, b : RstBlock) -> Unit {
       }
     ContentsPlaceholder(_, _, _) | SectnumPlaceholder(_, _, _) => ()
     TargetNotesPlaceholder => ()
-    ContentsNav(entries, title) => {
+    ContentsNav(entries, title, auto) => {
+      let shown = if title.is_empty() { "Contents" } else { title }
       self.w(
-        "<nav class=\"contents\" id=\"contents\" role=\"doc-toc\">\n<p class=\"topic-title\"><a class=\"reference internal\" href=\"#top\">",
+        "<nav class=\"contents\" id=\"" +
+        esc_attr(make_id(shown)) +
+        "\" role=\"doc-toc\">\n<p class=\"topic-title\"><a class=\"reference internal\" href=\"#top\">",
       )
-      self.w(esc(if title.is_empty() { "Contents" } else { title }))
+      self.w(esc(shown))
       self.w("</a></p>\n")
-      self.render_contents(entries, true)
+      self.render_contents(entries, true, auto)
       self.w("</nav>\n")
     }
   }

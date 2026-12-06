@@ -150,7 +150,7 @@ pub enum RstBlock {
   // 目录 / 节编号指令占位，变换期替换
   ContentsPlaceholder(Int32, Bool, String)
   SectnumPlaceholder(Int32, String, String)
-  ContentsNav(Array[ContentsEntry], String)
+  ContentsNav(Array[ContentsEntry], String, Bool)
 }
 
 ///|

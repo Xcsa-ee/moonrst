@@ -78,7 +78,18 @@ fn promote_title(
       _ => ()
     }
   }
-  match body[0] {
+  // P2-5：目标、注释、诊断出现在节标题之前时不阻断提升（docutils 同样不计入）
+  let mut first = 0
+  while first < body.length() {
+    match body[first] {
+      Target(_, _) | Comment | SystemMessage(_) => first = first + 1
+      _ => break
+    }
+  }
+  if first >= body.length() {
+    return (None, None, body)
+  }
+  match body[first] {
     Section(1, _, title, kids) => {
       if top_sections != 1 {
         return (None, None, body)
@@ -96,11 +107,16 @@ fn promote_title(
         }
       }
       let rest : Array[RstBlock] = []
+      let mut i = 0
+      while i < first {
+        rest.push(body[i])
+        i = i + 1
+      }
       let shifted = shift_levels(inner, 1)
       for s in shifted {
         rest.push(s)
       }
-      let mut i = 1
+      i = first + 1
       while i < body.length() {
         rest.push(shift_levels([body[i]], 1)[0])
         i = i + 1

@@ -33,9 +33,13 @@ test "F5.3 脚注编号" {
 ///|
 /// F5.4 目录生成
 test "F5.4 目录生成" {
+  // P2-6：纯目录（无 sectnum）时 docutils 只给外层加 simple，不加 auto-toc
   let html = frag(".. contents::\n\nOne\n===\n\nbody\n")
-  assert_true(html.contains("<ul class=\"auto-toc simple\">"))
+  assert_true(html.contains("<ul class=\"simple\">"))
   assert_true(html.contains("href=\"#one\""))
+  // 有 sectnum 时才是 auto-toc simple
+  let numbered = frag(".. contents::\n\n.. sectnum::\n\nOne\n===\n\nbody\n")
+  assert_true(numbered.contains("<ul class=\"auto-toc simple\">"))
 }
 
 ///|

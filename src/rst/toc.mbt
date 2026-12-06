@@ -106,12 +106,16 @@ fn apply_placeholders(
   }
   let out : Array[RstBlock] = []
   let mut inserted = false
+  // P2-6：auto-toc 只在启用节编号（sectnum）时出现，与 docutils 一致
+  let auto = sectnum is Some(_)
   for b in numbered {
     match b {
       ContentsPlaceholder(_, _, title) =>
         if !inserted {
           let t = if title.is_empty() { contents_title } else { title }
-          out.push(ContentsNav(build_contents(numbered, contents_depth), t))
+          out.push(
+            ContentsNav(build_contents(numbered, contents_depth), t, auto),
+          )
           inserted = true
         }
       SectnumPlaceholder(_, _, _) => ()
@@ -121,7 +125,11 @@ fn apply_placeholders(
   if has_contents && !inserted {
     out.insert(
       0,
-      ContentsNav(build_contents(numbered, contents_depth), contents_title),
+      ContentsNav(
+        build_contents(numbered, contents_depth),
+        contents_title,
+        auto,
+      ),
     )
   }
   out

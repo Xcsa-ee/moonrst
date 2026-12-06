@@ -233,26 +233,9 @@ pub fn HtmlWriter::render_block(self : HtmlWriter, b : RstBlock) -> Unit {
       }
       self.w("</pre>\n")
     }
-    LiteralBlock(text, classes) => {
-      let has_lang = classes.length() > 1
-      // 调用方可能已经带上 literal-block，避免重复类名
-      let cls = if classes.contains("literal-block") {
-        join_classes(classes)
-      } else if classes.length() == 0 {
-        "literal-block"
-      } else {
-        join_classes(classes) + " literal-block"
-      }
-      self.w("<pre class=\"" + esc_attr(cls) + "\">")
-      if has_lang {
-        self.w("<code>")
-      }
-      self.w(esc(text))
-      if has_lang {
-        self.w("</code>")
-      }
-      self.w("</pre>\n")
-    }
+    LiteralBlock(text, classes) => self.literal_block(text, classes)
+    NumberedCode(classes, lines, start) =>
+      self.numbered_code(classes, lines, start)
     Doctest(text) => {
       self.w("<pre class=\"code python doctest\">")
       self.w(esc(text))
@@ -276,12 +259,18 @@ pub fn HtmlWriter::render_block(self : HtmlWriter, b : RstBlock) -> Unit {
       self.render_img_attrs(img)
       self.w(" />\n")
     }
-    Figure(img, caption, legend) => {
-      // 对齐类挂在 figure 上，img 自身不再带 align 类
+    Figure(img, caption, legend, figwidth) => {
+      // 对齐类挂在 figure 上，img 自身不再带 align 类；缺陷2：:figwidth: 落到 figure 的 style
+      let attrs = StringBuilder()
       match img.align {
-        Some(a) => self.w("<figure class=\"align-" + esc_attr(a) + "\">\n<img")
-        None => self.w("<figure>\n<img")
+        Some(a) => attrs.write_string(" class=\"align-" + esc_attr(a) + "\"")
+        None => ()
       }
+      match figwidth {
+        Some(w) => attrs.write_string(" style=\"width: " + esc_attr(w) + "\"")
+        None => ()
+      }
+      self.w("<figure" + attrs.to_string() + ">\n<img")
       let inner : ImageData = {
         uri: img.uri,
         alt: img.alt,

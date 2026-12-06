@@ -6,8 +6,11 @@ fn parse_csv_table(p : Parser, arg : String, body : Array[SrcLine]) -> RstBlock 
   } else {
     Some(parse_inline(trim_start(arg), p.msgs))
   }
+  // 缺陷1：`:delim:`/`:quote:`/`:escape:` 决定切分方式，缺省是逗号 + 双引号
+  let dialect = CsvDialect::from_options(opts)
+  dialect.check(p)
   let head_cells : Array[String] = match option_value(opts, "header") {
-    Some(h) => split_csv(h)
+    Some(h) => dialect.split(h)
     None => []
   }
   let head : Array[TableRow] = []
@@ -19,46 +22,122 @@ fn parse_csv_table(p : Parser, arg : String, body : Array[SrcLine]) -> RstBlock 
     if line.is_blank() {
       continue
     }
-    let cells = split_csv(line.text)
+    let cells = dialect.split(line.text)
     body_rows.push({ cells: csv_cells(cells, p, false), })
   }
-  RstBlock::Table({ caption, head, body: body_rows, })
+  RstBlock::Table({ caption, head, body: body_rows, widths: col_widths(opts), })
 }
 
 ///|
-fn split_csv(text : String) -> Array[String] {
-  let raw : Array[String] = []
+/// csv-table 的切分规则（对齐 docutils 的 DocutilsDialect）：
+/// 给 `:escape:` 时关闭双写引号转义、改用转义字符；否则 `""` 表示一个引号。
+priv struct CsvDialect {
+  delim : String
+  quote : String
+  escape : String?
+}
+
+///|
+fn CsvDialect::from_options(opts : Array[(String, String)]) -> CsvDialect {
+  let delim = match option_value(opts, "delim") {
+    Some(v) => delimiter_char(v)
+    None => ","
+  }
+  let quote = match option_value(opts, "quote") {
+    Some(v) => v
+    None => "\""
+  }
+  { delim, quote, escape: option_value(opts, "escape"), }
+}
+
+///|
+/// 三个选项都必须是单字符（docutils 同样拒绝多字符，且不产出表格）；
+/// 这里只报诊断、退回默认值，避免整段数据被静默压成一列。
+fn CsvDialect::check(self : CsvDialect, p : Parser) -> Unit {
+  if self.delim.length() != 1 {
+    p.msgs.push(
+      "Error in \"csv-table\" directive: \"delim\" option value must be a single character.",
+    )
+  }
+  if self.quote.length() != 1 {
+    p.msgs.push(
+      "Error in \"csv-table\" directive: \"quote\" option value must be a single character.",
+    )
+  }
+  match self.escape {
+    Some(e) =>
+      if e.length() != 1 {
+        p.msgs.push(
+          "Error in \"csv-table\" directive: \"escape\" option value must be a single character.",
+        )
+      }
+    None => ()
+  }
+}
+
+///|
+/// `:delim:` 支持 `tab` / `space` 之类的关键字（docutils 同名字段）。
+fn delimiter_char(v : String) -> String {
+  match v {
+    "tab" => "\t"
+    "space" => " "
+    _ => v
+  }
+}
+
+///|
+fn CsvDialect::split(self : CsvDialect, text : String) -> Array[String] {
+  let out : Array[String] = []
   let mut cur = ""
   let mut inq = false
+  let mut started = false
   let mut i = 0
   while i < text.length() {
     let ch = text[i:i + 1]
-    if inq {
-      if ch == "\"" {
-        if i + 1 < text.length() && text[i + 1:i + 2] == "\"" {
-          cur = cur + "\""
-          i = i + 1
+    let at_escape = match self.escape {
+      Some(e) => ch == e
+      None => false
+    }
+    if at_escape && i + 1 < text.length() {
+      // 转义字符原样带走下一个字符
+      cur = cur + text[i + 1:i + 2].to_owned()
+      started = true
+      i = i + 2
+    } else if inq {
+      if ch == self.quote {
+        if self.escape is None &&
+          i + 1 < text.length() &&
+          text[i + 1:i + 2] == self.quote {
+          // 双写引号表示一个引号（docutils 的 doublequote）
+          cur = cur + self.quote
+          i = i + 2
         } else {
           inq = false
+          i = i + 1
         }
       } else {
         cur = cur + ch.to_owned()
+        i = i + 1
       }
-    } else if ch == "\"" {
-      inq = true
-    } else if ch == "," {
-      raw.push(cur)
+    } else if ch == self.delim {
+      out.push(cur)
       cur = ""
+      started = false
+      i = i + 1
+    } else if ch == self.quote && !started {
+      inq = true
+      started = true
+      i = i + 1
+    } else if ch == " " && !started {
+      // skipinitialspace：分隔符后的空白忽略，引号内的空白保留
+      i = i + 1
     } else {
       cur = cur + ch.to_owned()
+      started = true
+      i = i + 1
     }
-    i = i + 1
   }
-  raw.push(cur)
-  let out : Array[String] = []
-  for s in raw {
-    out.push(trim_start(s))
-  }
+  out.push(cur)
   out
 }
 
@@ -135,5 +214,5 @@ fn parse_list_table(
       _ => ()
     }
   }
-  RstBlock::Table({ caption, head, body: body_rows, })
+  RstBlock::Table({ caption, head, body: body_rows, widths: col_widths(opts), })
 }

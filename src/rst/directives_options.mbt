@@ -151,5 +151,41 @@ fn parse_figure(p : Parser, arg : String, body : Array[SrcLine]) -> RstBlock {
     }
     i = i + 1
   }
-  RstBlock::Figure(image, caption, legend)
+  RstBlock::Figure(image, caption, legend, option_value(opts, "figwidth"))
+}
+
+///|
+/// 缺陷2：`:widths: 1 2` → ["33.3%", "66.7%"]（docutils 固定一位小数）。
+fn col_widths(opts : Array[(String, String)]) -> Array[String] {
+  let out : Array[String] = []
+  match option_value(opts, "widths") {
+    None => ()
+    Some(v) => {
+      let nums : Array[Int32] = []
+      let mut total = 0
+      for part in v.split(" ") {
+        let token = trim_start(part.to_owned())
+        if token.is_empty() {
+          continue
+        }
+        match parse_dec(token) {
+          Some(n) =>
+            if n > 0 {
+              nums.push(n)
+              total = total + n
+            }
+          None => ()
+        }
+      }
+      if total > 0 && nums.length() > 0 {
+        for n in nums {
+          let tenths = (n * 1000 + total / 2) / total
+          out.push(
+            (tenths / 10).to_string() + "." + (tenths % 10).to_string() + "%",
+          )
+        }
+      }
+    }
+  }
+  out
 }

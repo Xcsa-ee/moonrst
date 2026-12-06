@@ -61,12 +61,7 @@ fn parse_directive(
       RstBlock::Image(image_from_opts(arg, opts))
     }
     "figure" => parse_figure(p, arg, body)
-    "code" | "code-block" => {
-      let (_, content) = split_options(body)
-      let lang = trim_start(arg)
-      let classes = if lang.is_empty() { ["code"] } else { ["code", lang] }
-      RstBlock::LiteralBlock(join_raw(content), classes)
-    }
+    "code" | "code-block" => parse_code_directive(arg, body)
     "parsed-literal" => {
       let (_, content) = split_options(body)
       let lines : Array[Array[Inline]] = []
@@ -151,7 +146,7 @@ fn parse_directive(
       RstBlock::SectnumPlaceholder(spec.depth, spec.prefix, spec.suffix)
     }
     "table" => {
-      let (_, content) = split_options(body)
+      let (opts, content) = split_options(body)
       // 内容即网格/简单表正文：先剥离内容缩进再解析
       let mut min_indent = -1
       for l in content {
@@ -168,7 +163,12 @@ fn parse_directive(
       } else {
         Some(parse_inline(trim_start(arg), p.msgs))
       }
-      RstBlock::Table({ caption, head: node.head, body: node.body, })
+      RstBlock::Table({
+        caption,
+        head: node.head,
+        body: node.body,
+        widths: col_widths(opts),
+      })
     }
     "csv-table" => parse_csv_table(p, arg, body)
     "list-table" => parse_list_table(p, arg, body)

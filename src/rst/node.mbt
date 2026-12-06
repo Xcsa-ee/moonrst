@@ -93,6 +93,8 @@ pub struct TableNode {
   caption : Array[Inline]?
   head : Array[TableRow]
   body : Array[TableRow]
+  // 缺陷2：`:widths:` 换算后的列宽百分比（如 "33.3%"），空数组表示不输出 colgroup
+  widths : Array[String]
 }
 
 ///|
@@ -120,6 +122,8 @@ pub enum RstBlock {
   BlockQuote(Array[RstBlock], Array[String])
   LineBlock(Array[LineItem])
   LiteralBlock(String, Array[String])
+  // 缺陷2：带行号的代码块：classes, 各行文本, 起始行号
+  NumberedCode(Array[String], Array[String], Int32)
   ParsedLiteral(Array[Array[Inline]])
   Doctest(String)
   Transition
@@ -127,7 +131,7 @@ pub enum RstBlock {
   // kind, 标题, 正文, 附加 class
   Admonition(String, Array[Inline], Array[RstBlock], Array[String])
   Image(ImageData)
-  Figure(ImageData, Array[RstBlock], Array[RstBlock])
+  Figure(ImageData, Array[RstBlock], Array[RstBlock], String?)
   Topic(Array[Inline], Array[RstBlock])
   Sidebar(Array[Inline], Array[RstBlock])
   Rubric(Array[Inline])

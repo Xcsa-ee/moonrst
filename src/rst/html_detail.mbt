@@ -232,6 +232,7 @@ fn HtmlWriter::render_table(self : HtmlWriter, node : TableNode) -> Unit {
     }
     None => ()
   }
+  self.render_colgroup(node)
   if node.head.length() > 0 {
     self.w("<thead>\n")
     for row in node.head {

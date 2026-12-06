@@ -25,7 +25,7 @@ fn parse_grid_table(p : Parser) -> TableNode {
     }
   }
   if raw.length() < 2 {
-    return { caption: None, head: [], body: [], }
+    return { caption: None, head: [], body: [], widths: [], }
   }
   let cols = plus_positions(raw[0])
   // 行与分隔线
@@ -118,7 +118,7 @@ fn parse_grid_table(p : Parser) -> TableNode {
     }
     idx = idx + 1
   }
-  { caption: None, head, body, }
+  { caption: None, head, body, widths: [], }
 }
 
 ///|
@@ -311,7 +311,7 @@ fn parse_simple_table(p : Parser) -> TableNode {
     }
     gi = gi + 1
   }
-  { caption: None, head, body, }
+  { caption: None, head, body, widths: [], }
 }
 
 ///|

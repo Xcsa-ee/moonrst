@@ -102,7 +102,7 @@ python tests/engineering_check.py          # F7.1–F7.6 工程项自检
 
 - `src/rst/f1_f2_wbtest.mbt`、`f3_f4_wbtest.mbt`、`f5_f6_wbtest.mbt`：按 F 编号一一对应的单元测试。
 - `src/rst/fix_wbtest.mbt`：缺陷回归测试（间接目标、多行 replace、副标题、五个指令、未注册角色）。
-- `tests/fixtures/*.rst`：25 个对拍用例，覆盖节、列表、定义/字段/选项列表、行内、块与指令、表格、提示块与图片、目录与编号、间接目标、多行替换、副标题、新指令（line-block/default-role/role）、contents 深度与匿名引用。其中 `15-date`、`19-roles-unknown` 是错误路径，按 `tests/diff.py` 的 `SKIP` 表跳过（原因写在脚本里）；`13-header-footer`、`14-title`、`16-subtitle` 含文档级内容，走 standalone 对拍（fragment 下这些内容不渲染，会被误判为通过）。
+- `tests/fixtures/*.rst`：27 个对拍用例，覆盖节、列表、定义/字段/选项列表、行内、块与指令、表格、提示块与图片、目录与编号、间接目标、多行替换、副标题、新指令（line-block/default-role/role）、contents 深度与匿名引用、csv-table 的 `delim/quote/escape`、`number-lines/widths/figwidth` 选项。其中 `15-date`、`19-roles-unknown` 是错误路径，按 `tests/diff.py` 的 `SKIP` 表跳过（原因写在脚本里）；`13-header-footer`、`14-title`、`16-subtitle` 含文档级内容，走 standalone 对拍（fragment 下这些内容不渲染，会被误判为通过）。
 - 对拍脚本通过环境变量 `MOON_CLI` 指定 CLI 前缀，例如
   `$env:MOON_CLI="moon run cmd/rst2html --target wasm-gc --"`。
 
@@ -129,7 +129,7 @@ python tests/engineering_check.py          # F7.1–F7.6 工程项自检
 - **不做 Sphinx 扩展**：`:ref:`、`:doc:`、toctree、domain 等均不在范围（清单 F4.10 明确第一版不做 `ref`）。
 - **不做本地化**：仅英文；指令名/角色名不接受本地化别名。
 - **不做非 HTML writer**：LaTeX/ODT/man 等不实现。
-- **未实现 `meta` / `unicode` 指令**（清单 F3.9 列表中的其余项）：按 F3.2 规则产出 `system_message` 并保留原文。`role` / `default-role` 已实现：自定义角色的 class 挂到元素自身，`default-role` 影响裸反引号解释文本，未知基角色报错。
+- **未实现 `meta` 指令**（清单 F3.9 列表中的其余项）：按 F3.2 规则产出 `system_message` 并保留原文。`unicode` **已实现**（替换定义里的 `.. |u| unicode:: 0xA9` → `©`，支持十六进制/十进制码位）；`role` / `default-role` 也已实现：自定义角色的 class 挂到元素自身，`default-role` 影响裸反引号解释文本，未知基角色报错。
 - **角色表是解析器级全局状态**：`.. role::` 与 `.. default-role::` 的生效范围是整个文档（docutils 的 roles 表同样是进程级注册，差异只在于它按文档顺序注册、影响后续文本；本项目在 `parse()` 入口重置，不做跨文档保留）。
 - **`date` 不支持**：正文里的 `.. date::` 是非法上下文，产出 `Invalid context` 诊断（与 docutils 一致）。替换定义里的 `.. |d| date::` 需要系统时钟 + strftime，而 wasm-gc 侧 `moonbitlang/core` 与 `moonbitlang/x` 都没有 `now()`，因此**明确不支持**：产出诊断、替换为空文本，不回显格式串冒充日期（见 `tests/allowed-differences.md` 第 21 条）。
 - **`class` 只合并到段落与列表标签**：段落、项目符号列表能落到 `<p class>` / `<ul class>`；其它元素退化为 `<div class>` 包裹（docutils 是挂到元素自身）。

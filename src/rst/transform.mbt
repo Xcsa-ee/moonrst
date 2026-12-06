@@ -159,6 +159,7 @@ fn transform_block(b : RstBlock, ctx : TransformCtx) -> RstBlock {
         },
         head: transform_rows(node.head, ctx),
         body: transform_rows(node.body, ctx),
+        widths: node.widths,
       })
     Admonition(kind, title, kids, classes) =>
       Admonition(
@@ -167,8 +168,13 @@ fn transform_block(b : RstBlock, ctx : TransformCtx) -> RstBlock {
         transform_blocks(kids, ctx),
         classes,
       )
-    Figure(img, caption, legend) =>
-      Figure(img, transform_blocks(caption, ctx), transform_blocks(legend, ctx))
+    Figure(img, caption, legend, figwidth) =>
+      Figure(
+        img,
+        transform_blocks(caption, ctx),
+        transform_blocks(legend, ctx),
+        figwidth,
+      )
     Topic(title, kids) =>
       Topic(resolve_inlines(title, ctx), transform_blocks(kids, ctx))
     Sidebar(title, kids) =>

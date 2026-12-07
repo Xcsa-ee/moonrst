@@ -18,7 +18,7 @@
 | # | 差异 | docutils 输出 | 本项目输出 | 原因 |
 |---|---|---|---|---|
 | 1 | 目录条目 id | `<a ... id="toc-entry-1">` | 无该 id | 未实现 `toc-backref` 双向锚点 |
-| 2 | 节标题回链 | `<a class="toc-backref" href="#toc-entry-1" role="doc-backlink">…</a>` 包裹标题 | 标题直接输出 | 同上 |
+| 2 | 节标题回链 | `<a class="toc-backref" href="#toc-entry-1" role="doc-backlink">…</a>` 包裹标题 | 标题直接输出 | 同上。因回链未实现，`contents :backlinks:` 只做取值校验（top/entry/none），三种取值输出一致 |
 | 3 | 脚注引用 id | `id="footnote-reference-1"` | 有，但编号可能不同 | 编号按引用出现顺序而非 docutils 的文档级计数器 |
 | 4 | 引文引用 id | `id="citation-reference-1"` | 有，但编号可能不同 | 同上 |
 | 5 | 节编号 span | `<span class="sectnum">1 </span>` | 相同 | 两侧都抹掉，避免与标题文本 token 合并方式不一致 |

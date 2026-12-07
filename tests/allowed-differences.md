@@ -45,6 +45,8 @@
 | 21 | 替换定义里的 `date` | docutils 用系统时钟 + strftime 渲染当天日期；本项目运行在 wasm-gc，`moonbitlang/core` 与 `moonbitlang/x` 均无 `now()`，取不到时间。**决定明确不支持**：产出诊断并以空文本替换，不回显 `%Y-%m-%d` 冒充结果（见 README「已知不支持项」） |
 | 22 | `uri-reference` 不是角色 | 复核结论：docutils 0.23.1 的 `roles.py` 未注册 `uri-reference`，`:uri-reference:`x`` 两侧都不是角色——docutils 静默输出原文，本项目输出 `problematic` span（即第 20 条的表现），**无独立差异**，不需单独登记处理。`target__` 匿名引用在目标数量匹配时两侧输出完全一致（fixture 24/25 覆盖），不匹配时同样落到第 20 条 |
 | 23 | 语法高亮不参与对拍 | `tests/diff.py` 固定 `settings_overrides["syntax_highlight"] = "none"`。本项目不实现语法高亮（`code` 只输出 `<pre class="code …">` + `<code>`），而 docutils 的高亮结果依赖 Pygments 版本与词法表，纳入对拍会让结果随环境漂移。**这是设计选择，不是漏测**：`code` 指令的结构（类名、`literal-block`、`:number-lines:` 行号）由 fixture 27 覆盖，高亮交互明确不在覆盖范围 |
+| 24 | `:stub-columns:` 超过列数 / `:header-rows:` 超过行数 | docutils 丢弃整张表（正文为空）；本项目保留表格并产出 `system_message` 诊断 | 刻意选择不丢数据：非法参数下仍渲染已解析出的表格，避免用户内容整段消失。错误路径未纳入自动对拍 |
+| 25 | `contents :local:` 嵌在 blockquote/compound 内 | docutils 按真实父链推断容器层级，只列当前容器的直接子节；本项目 `:local:` 只递归 `section`，目录嵌在非 section 容器（blockquote/compound）内时层级推断退回 0 | 该场景无 fixture，属已知盲区；常规节内 `:local:` 由 fixture 29 覆盖 |
 
 ## 三、复跑方式
 

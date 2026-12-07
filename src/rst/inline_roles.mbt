@@ -348,3 +348,30 @@ pub fn normalize_name(name : String) -> String {
   }
   trim_end(out)
 }
+
+///|
+/// P1-4：解析 `name(base)` 形式的角色规格；返回 (角色名, 基角色名)。
+fn parse_role_spec(spec : String) -> (String, String)? {
+  match spec.rev_find("(") {
+    None => {
+      let name = trim_end(spec)
+      if name.is_empty() {
+        None
+      } else {
+        Some((name, ""))
+      }
+    }
+    Some(open) =>
+      if !spec.has_suffix(")") {
+        None
+      } else {
+        let name = trim_end(sub(spec, 0, open))
+        let base = trim_start(sub(spec, open + 1, spec.length() - 1))
+        if name.is_empty() || base.is_empty() {
+          None
+        } else {
+          Some((name, base))
+        }
+      }
+  }
+}

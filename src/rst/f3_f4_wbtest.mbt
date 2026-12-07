@@ -105,8 +105,9 @@ test "F3.8 目录与编号指令" {
   assert_true(
     toc.contains("<nav class=\"contents\" id=\"contents\" role=\"doc-toc\">"),
   )
-  let num = frag(".. sectnum::\n\nAlpha\n=====\n\nbody\n")
-  assert_true(num.contains("<span class=\"sectnum\">1 </span>"))
+  // docutils：`.. sectnum::` 在单个顶层节前不阻断标题提升，编号只对多节文档可见
+  let num = frag(".. sectnum::\n\nOne\n===\n\nTwo\n===\n")
+  assert_true(num.contains("<span class=\"sectnum\">1 </span>One"))
 }
 
 ///|

@@ -79,10 +79,13 @@ fn promote_title(
     }
   }
   // P2-5：目标、注释、诊断出现在节标题之前时不阻断提升（docutils 同样不计入）
+  // P2：`.. sectnum::` 的占位块不阻断（docutils 的 pending 属 PreBibliographic）；
+  // 但 `.. contents::` 会生成 topic，属于普通节点，仍阻断提升（docutils 同）。
   let mut first = 0
   while first < body.length() {
     match body[first] {
-      Target(_, _) | Comment | SystemMessage(_) => first = first + 1
+      Target(_, _) | Comment | SystemMessage(_) | SectnumPlaceholder(_, _, _) =>
+        first = first + 1
       _ => break
     }
   }

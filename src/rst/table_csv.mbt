@@ -13,19 +13,93 @@ fn parse_csv_table(p : Parser, arg : String, body : Array[SrcLine]) -> RstBlock 
     Some(h) => dialect.split(h)
     None => []
   }
+  let rows : Array[Array[String]] = []
+  for line in content {
+    if line.is_blank() {
+      continue
+    }
+    rows.push(dialect.split(line.text))
+  }
+  // P1：`:header-rows:` 把正文前 N 行升级为表头
+  let want_head = int_option(opts, "header-rows", 0)
+  let head_rows = if want_head > rows.length() {
+    p.msgs.push(
+      want_head.to_string() +
+      " header row(s) specified but only " +
+      rows.length().to_string() +
+      " row(s) of data supplied (\"csv-table\" directive).",
+    )
+    rows.length()
+  } else if want_head < 0 {
+    0
+  } else {
+    want_head
+  }
   let head : Array[TableRow] = []
   if head_cells.length() > 0 {
     head.push({ cells: csv_cells(head_cells, p, true), })
   }
   let body_rows : Array[TableRow] = []
-  for line in content {
-    if line.is_blank() {
-      continue
+  let mut i = 0
+  for r in rows {
+    let row : TableRow = { cells: csv_cells(r, p, i < head_rows), }
+    if i < head_rows {
+      head.push(row)
+    } else {
+      body_rows.push(row)
     }
-    let cells = dialect.split(line.text)
-    body_rows.push({ cells: csv_cells(cells, p, false), })
+    i = i + 1
   }
-  RstBlock::Table({ caption, head, body: body_rows, widths: col_widths(opts), })
+  // P1：`:stub-columns:` 把每行前 N 个单元格标成行首（<th class="stub">）
+  let cols = max_columns([head, body_rows])
+  let stub = stub_columns(opts, cols, "csv-table", p)
+  RstBlock::Table({
+    caption,
+    head: mark_stub_rows(head, stub),
+    body: mark_stub_rows(body_rows, stub),
+    widths: col_widths(opts),
+    align: table_align(opts),
+    width: table_width(opts),
+  })
+}
+
+///|
+/// P1：一组表格行的最大列数。
+fn max_columns(groups : Array[Array[TableRow]]) -> Int32 {
+  let mut cols = 0
+  for rows in groups {
+    for row in rows {
+      if row.cells.length() > cols {
+        cols = row.cells.length()
+      }
+    }
+  }
+  cols
+}
+
+///|
+/// P1：给每行前 n 个单元格打 stub 标记（n 为 0 时原样返回）。
+fn mark_stub_rows(rows : Array[TableRow], n : Int32) -> Array[TableRow] {
+  if n <= 0 {
+    return rows
+  }
+  let out : Array[TableRow] = []
+  for row in rows {
+    let cells : Array[TableCell] = []
+    let mut i = 0
+    for c in row.cells {
+      cells.push({
+        colspan: c.colspan,
+        rowspan: c.rowspan,
+        is_head: c.is_head,
+        is_stub: i < n,
+        body: c.body,
+      })
+      i = i + 1
+    }
+    out.push({ cells, })
+  }
+  out
 }
 
 ///|
@@ -154,7 +228,7 @@ fn csv_cells(
     } else {
       parse_sequence(p.sub([{ indent: 0, text: c, }]), None)
     }
-    out.push({ colspan: 1, rowspan: 1, is_head, body: blocks, })
+    out.push({ colspan: 1, rowspan: 1, is_head, is_stub: false, body: blocks, })
   }
   out
 }
@@ -190,6 +264,7 @@ fn parse_list_table(
                     colspan: 1,
                     rowspan: 1,
                     is_head: row_index < header_rows,
+                    is_stub: false,
                     body: ci,
                   })
                 }
@@ -198,6 +273,7 @@ fn parse_list_table(
                   colspan: 1,
                   rowspan: 1,
                   is_head: row_index < header_rows,
+                  is_stub: false,
                   body: [RstBlock::Paragraph(inlines, None)],
                 })
               _ => ()
@@ -214,5 +290,15 @@ fn parse_list_table(
       _ => ()
     }
   }
-  RstBlock::Table({ caption, head, body: body_rows, widths: col_widths(opts), })
+  // P1：`:stub-columns:`（list-table 与 csv-table 同规则）
+  let cols = max_columns([head, body_rows])
+  let stub = stub_columns(opts, cols, "list-table", p)
+  RstBlock::Table({
+    caption,
+    head: mark_stub_rows(head, stub),
+    body: mark_stub_rows(body_rows, stub),
+    widths: col_widths(opts),
+    align: table_align(opts),
+    width: table_width(opts),
+  })
 }

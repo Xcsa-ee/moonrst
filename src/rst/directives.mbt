@@ -7,11 +7,15 @@ fn parse_directive(
   body : Array[SrcLine],
 ) -> RstBlock {
   // F3.10 选项校验：未知选项 → system_message
+  let (opts_all, _) = split_options(body)
+  let allows_name = match allowed_options(name) {
+    Some(allowed) => allowed.contains("name")
+    None => false
+  }
   match allowed_options(name) {
     None => ()
-    Some(allowed) => {
-      let (opts0, _) = split_options(body)
-      for (k, _) in opts0 {
+    Some(allowed) =>
+      for (k, _) in opts_all {
         if !allowed.contains(k) {
           p.msgs.push(
             "Error in \"" +
@@ -22,9 +26,8 @@ fn parse_directive(
           )
         }
       }
-    }
   }
-  match name {
+  let block = match name {
     "note"
     | "attention"
     | "caution"
@@ -132,8 +135,18 @@ fn parse_directive(
       let depth = int_option(opts, "depth", 0)
       let lo = bool_option(opts, "local")
       let title = trim_start(arg)
+      // P2：`:backlinks:` 取值校验（渲染层不实现 toc-backref，见允许差异第 1/2 条）
+      match option_value(opts, "backlinks") {
+        Some(v) =>
+          if v != "top" && v != "entry" && v != "none" {
+            p.msgs.push(
+              "Error in \"contents\" directive: \"backlinks\" must be one of \"top\", \"entry\", or \"none\".",
+            )
+          }
+        None => ()
+      }
       p.contents.push({ depth, local_only: lo, title, })
-      RstBlock::ContentsPlaceholder(depth, lo, title)
+      RstBlock::ContentsPlaceholder(depth, lo, title, class_list(opts))
     }
     "sectnum" => {
       let (opts, _) = split_options(body)
@@ -141,6 +154,7 @@ fn parse_directive(
         prefix: option_value(opts, "prefix").unwrap_or(""),
         suffix: option_value(opts, "suffix").unwrap_or(""),
         depth: int_option(opts, "depth", 0),
+        start: int_option(opts, "start", 1),
       }
       p.sectnum.push(spec)
       RstBlock::SectnumPlaceholder(spec.depth, spec.prefix, spec.suffix)
@@ -168,6 +182,8 @@ fn parse_directive(
         head: node.head,
         body: node.body,
         widths: col_widths(opts),
+        align: table_align(opts),
+        width: table_width(opts),
       })
     }
     "csv-table" => parse_csv_table(p, arg, body)
@@ -342,32 +358,33 @@ fn parse_directive(
       ])
     }
   }
+  // P3：`:name:` 为元素指定显式 id（docutils 语义）；同时登记为可解析的目标
+  if allows_name && wrappable_name(block) {
+    match option_value(opts_all, "name") {
+      Some(raw) => {
+        let nm = trim_start(raw)
+        if !nm.is_empty() {
+          let id = unique_id(nm, p.used_ids)
+          let key = normalize_name(nm)
+          if !key.is_empty() {
+            p.targets.push({ name: key, id, uri: None, })
+          }
+          return RstBlock::Named(id, block)
+        }
+      }
+      None => ()
+    }
+  }
+  block
 }
 
 ///|
-/// P1-4：解析 `name(base)` 形式的角色规格；返回 (角色名, 基角色名)。
-fn parse_role_spec(spec : String) -> (String, String)? {
-  match spec.rev_find("(") {
-    None => {
-      let name = trim_end(spec)
-      if name.is_empty() {
-        None
-      } else {
-        Some((name, ""))
-      }
-    }
-    Some(open) =>
-      if !spec.has_suffix(")") {
-        None
-      } else {
-        let name = trim_end(sub(spec, 0, open))
-        let base = trim_start(sub(spec, open + 1, spec.length() - 1))
-        if name.is_empty() || base.is_empty() {
-          None
-        } else {
-          Some((name, base))
-        }
-      }
+/// P3：`:name:` 只对可见块有效；注释/占位类节点没有可挂锚点的元素。
+fn wrappable_name(block : RstBlock) -> Bool {
+  match block {
+    Comment | SystemMessage(_) | TargetNotesPlaceholder => false
+    ContentsPlaceholder(_, _, _, _) | SectnumPlaceholder(_, _, _) => false
+    _ => true
   }
 }
 

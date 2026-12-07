@@ -118,6 +118,11 @@ pub fn HtmlWriter::render_block(self : HtmlWriter, b : RstBlock) -> Unit {
       self.render_block(inner)
       self.w("</div>\n")
     }
+    // P3：`:name:` 的 id 以锚点形式前置于元素（与内部目标同一挂载策略）
+    Named(id, inner) => {
+      self.w("<span id=\"" + esc_attr(id) + "\"></span>")
+      self.render_block(inner)
+    }
     BulletList(items, simple) => {
       self.render_list_open("ul", "", simple)
       for item in items {
@@ -369,19 +374,9 @@ pub fn HtmlWriter::render_block(self : HtmlWriter, b : RstBlock) -> Unit {
         self.w(text)
         self.w("\n")
       }
-    ContentsPlaceholder(_, _, _) | SectnumPlaceholder(_, _, _) => ()
+    ContentsPlaceholder(_, _, _, _) | SectnumPlaceholder(_, _, _) => ()
     TargetNotesPlaceholder => ()
-    ContentsNav(entries, title, auto) => {
-      let shown = if title.is_empty() { "Contents" } else { title }
-      self.w(
-        "<nav class=\"contents\" id=\"" +
-        esc_attr(make_id(shown)) +
-        "\" role=\"doc-toc\">\n<p class=\"topic-title\"><a class=\"reference internal\" href=\"#top\">",
-      )
-      self.w(esc(shown))
-      self.w("</a></p>\n")
-      self.render_contents(entries, true, auto)
-      self.w("</nav>\n")
-    }
+    ContentsNav(entries, title, auto, is_local, top, classes) =>
+      self.render_contents_nav(entries, title, auto, is_local, top, classes)
   }
 }

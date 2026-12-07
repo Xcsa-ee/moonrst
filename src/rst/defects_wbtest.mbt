@@ -97,3 +97,142 @@ test "缺陷1 csv-table header 用同一 delim" {
   assert_true(html.contains("<th class=\"head\"><p>H2</p>"))
   assert_false(html.contains("H1;H2"))
 }
+
+///|
+/// P1：`table :align:` → class="align-center"。
+test "P1 table align 输出 class" {
+  let html = frag(
+    ".. table:: T\n   :align: center\n\n   +---+\n   | a |\n   +---+\n",
+  )
+  assert_true(html.contains("<table class=\"align-center\">"))
+}
+
+///|
+/// P1：`table :width:` 输出 style，无单位按 px、百分比去空格。
+test "P1 table width 输出 style" {
+  let half = frag(
+    ".. table:: T\n   :width: 50%\n\n   +---+\n   | a |\n   +---+\n",
+  )
+  assert_true(half.contains("<table style=\"width: 50%;\">"))
+  let px = frag(
+    ".. table:: T\n   :width: 300\n\n   +---+\n   | a |\n   +---+\n",
+  )
+  assert_true(px.contains("<table style=\"width: 300px;\">"))
+}
+
+///|
+/// P1：`csv-table :header-rows: 1` 把首行升级为 thead。
+test "P1 csv-table header-rows 生效" {
+  let html = frag(".. csv-table:: C\n   :header-rows: 1\n\n   h,v\n   1,2\n")
+  assert_true(html.contains("<thead>"))
+  assert_true(html.contains("<th class=\"head\"><p>h</p>"))
+  assert_true(html.contains("<td><p>1</p>"))
+}
+
+///|
+/// P1：`csv-table :stub-columns: 1` 把每行首格标成 th.stub。
+test "P1 csv-table stub-columns 生效" {
+  let html = frag(
+    ".. csv-table:: C\n   :header-rows: 1\n   :stub-columns: 1\n\n   h1,h2\n   a,b\n",
+  )
+  assert_true(html.contains("<th class=\"head stub\"><p>h1</p>"))
+  assert_true(html.contains("<th class=\"stub\"><p>a</p>"))
+  assert_true(html.contains("<td><p>b</p>"))
+}
+
+///|
+/// P1：`list-table :stub-columns:` 与 `:align:` 生效。
+test "P1 list-table stub 与 align 生效" {
+  let html = frag(
+    ".. list-table:: L\n   :stub-columns: 1\n   :align: right\n\n   * - a\n     - b\n",
+  )
+  assert_true(html.contains("<table class=\"align-right\">"))
+  assert_true(html.contains("<th class=\"stub\"><p>a</p>"))
+  assert_true(html.contains("<td><p>b</p>"))
+}
+
+///|
+/// P2：`sectnum :start: 5` 从 5 起编号（docutils 同）。
+test "P2 sectnum start 从指定值编号" {
+  let html = frag(
+    ".. sectnum::\n   :start: 5\n\nOne\n---\n\nx\n\nTwo\n---\n\ny\n",
+  )
+  assert_true(html.contains("<span class=\"sectnum\">5 </span>One"))
+  assert_true(html.contains("<span class=\"sectnum\">6 </span>Two"))
+}
+
+///|
+/// P2：`:local:` 目录只列当前节的子节，且不输出 topic-title。
+test "P2 contents local 只列子节" {
+  let html = frag(
+    "Top\n---\n\n.. contents::\n   :local:\n\nA\n^^\n\nx\n\nB\n^^\n\ny\n",
+  )
+  assert_true(html.contains("<nav class=\"contents local\" id=\"contents\""))
+  assert_false(html.contains("topic-title"))
+  assert_true(html.contains("href=\"#a\""))
+  assert_true(html.contains("href=\"#b\""))
+}
+
+///|
+/// P2：局部目录没有子节时整块丢弃（docutils 移除整个 topic）。
+test "P2 contents local 空目录不输出" {
+  let html = frag("Top\n---\n\n.. contents::\n   :local:\n\ntext\n")
+  assert_false(html.contains("<nav"))
+}
+
+///|
+/// P2：`:backlinks:` 非法取值给诊断，合法值静默接受。
+test "P2 contents backlinks 取值校验" {
+  let bad = parse(".. contents::\n   :backlinks: section\n\nName\n----\n\nx\n")
+  assert_true(bad.messages.length() > 0)
+  let ok = parse(".. contents::\n   :backlinks: none\n\nName\n----\n\nx\n")
+  assert_true(ok.messages.length() == 0)
+}
+
+///|
+/// P2：`.. sectnum::` 出现在文档标题之前时不阻断标题提升（docutils 同）。
+test "P2 sectnum 不阻断标题提升" {
+  let html = frag(".. sectnum::\n\nDoc\n===\n\nA\n-\n\nx\n\nB\n-\n\ny\n")
+  assert_false(html.contains("<section id=\"doc\">"))
+  assert_true(html.contains("<section id=\"a\">"))
+}
+
+///|
+/// P2：`contents :class:` 追加到 class 列表，顺序为 contents + class。
+test "P2 contents class 生效" {
+  let html = frag(".. contents::\n   :class: custom wide\n\nOne\n---\n\ntext\n")
+  assert_true(html.contains("<nav class=\"contents custom wide\""))
+}
+
+///|
+/// P3：`:name:` 给元素前置锚点，且 `name_` 引用能解析到该 id。
+test "P3 name 生成 id 并可被引用" {
+  let html = frag(
+    ".. table:: T\n   :name: tbl\n\n   +---+\n   | a |\n   +---+\n\nSee tbl_.\n",
+  )
+  assert_true(html.contains("<span id=\"tbl\"></span><table>"))
+  assert_true(
+    html.contains("<a class=\"reference internal\" href=\"#tbl\">tbl</a>"),
+  )
+}
+
+///|
+/// P3：`:name:` 重名时按 docutils 规则追加 -1。
+test "P3 name 重名追加序号" {
+  let html = frag(
+    ".. code:: python\n   :name: same\n\n   a = 1\n\n.. code:: python\n   :name: same\n\n   b = 2\n",
+  )
+  assert_true(html.contains("id=\"same\""))
+  assert_true(html.contains("id=\"same-1\""))
+}
+
+///|
+/// P3：`contents` / `sectnum` 不接受 `:name:`（docutils 报 unknown option）。
+test "P3 contents/sectnum 拒绝 name" {
+  let c = parse(".. contents::\n   :name: toc\n\nOne\n---\n\nx\n")
+  assert_true(c.messages.length() > 0)
+  assert_true(c.messages[0].contains("unknown option"))
+  let s = parse(".. sectnum::\n   :name: num\n\nOne\n---\n\nx\n")
+  assert_true(s.messages.length() > 0)
+  assert_true(s.messages[0].contains("unknown option"))
+}

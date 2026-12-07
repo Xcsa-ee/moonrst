@@ -9,7 +9,7 @@
 2. `tokens()` 把 HTML 拆成「标签 / 文本」序列，`<pre>` 内文本原样保留，其余文本空白归一化；
 3. 逐 token 严格相等才算 PASS。
 
-当前状态：11 个 fixture 全部 PASS（`python tests/diff.py`）。
+当前状态：29 个 fixture 中 27 个 PASS、2 个 SKIP（`15-date`、`19-roles-unknown`），见 `python tests/diff.py`。
 
 > 说明：本清单只覆盖"已用 fixture 验证过"的差异；未在 fixture 中出现的构造，其差异不在本清单承诺范围内（见 README「已知不支持项」）。
 
@@ -32,7 +32,7 @@
 | 8 | `system_message` 结构 | docutils：`<aside class="system-message">` 内含 `ERROR/3 (<string>, line N)` 与转义后的原文 `<pre>`；本项目：`<div class="system-message">` + 兄弟节点 `<pre class="literal-block">`，标题不含行号 |
 | 9 | 未知指令 | docutils 把原文 `<pre>` 嵌在 `system-message` 内；本项目的 `<pre>` 是兄弟节点 |
 | 10 | 文档首字段列表 | docutils 在部分场景把文首 `:Author:` 等提升为 `docinfo`；本项目统一渲染为 `field-list` |
-| 11 | 目标 id 挂载 | 无 URI 的内部目标挂到紧随段落的 `<p id="…">`；其余情况渲染 `<span id="…"></span>`。docutils 的挂载点更细（如挂到 section/table） |
+| 11 | 目标 id 挂载 | 无 URI 的内部目标挂到紧随段落的 `<p id="…">`；其余情况渲染 `<span id="…"></span>`。docutils 的挂载点更细（如挂到 section/table）；指令的 `:name:` 复用同一策略，渲染为元素前的 `<span id="…"></span>` |
 | 12 | 符号脚注 id | docutils 的 `footnote-N` 计数只统计"自动生成 id"的脚注；本项目按同类脚注顺序计数，极端混合场景编号可能不同 |
 | 13 | 上下装饰线冲突 | 同一装饰字符的上下样式冲突时，本项目产出 `system_message` 并继续解析；docutils 在该场景会丢弃整节内容 |
 | 14 | 畸形行内标记 | 如 `:code:`x`` 这类反引号与角色错位写法，两边的边界判定不同 |
@@ -44,6 +44,7 @@
 | 20 | 错误路径的可见性 | docutils 在 `report_level=5` 下连 `system-message` 都不输出、未注册角色退化为纯文本；本项目始终产出诊断节点与 `problematic`，便于定位问题。`15-date`、`19-roles-unknown` 因此不参与自动对拍 |
 | 21 | 替换定义里的 `date` | docutils 用系统时钟 + strftime 渲染当天日期；本项目运行在 wasm-gc，`moonbitlang/core` 与 `moonbitlang/x` 均无 `now()`，取不到时间。**决定明确不支持**：产出诊断并以空文本替换，不回显 `%Y-%m-%d` 冒充结果（见 README「已知不支持项」） |
 | 22 | `uri-reference` 不是角色 | 复核结论：docutils 0.23.1 的 `roles.py` 未注册 `uri-reference`，`:uri-reference:`x`` 两侧都不是角色——docutils 静默输出原文，本项目输出 `problematic` span（即第 20 条的表现），**无独立差异**，不需单独登记处理。`target__` 匿名引用在目标数量匹配时两侧输出完全一致（fixture 24/25 覆盖），不匹配时同样落到第 20 条 |
+| 23 | 语法高亮不参与对拍 | `tests/diff.py` 固定 `settings_overrides["syntax_highlight"] = "none"`。本项目不实现语法高亮（`code` 只输出 `<pre class="code …">` + `<code>`），而 docutils 的高亮结果依赖 Pygments 版本与词法表，纳入对拍会让结果随环境漂移。**这是设计选择，不是漏测**：`code` 指令的结构（类名、`literal-block`、`:number-lines:` 行号）由 fixture 27 覆盖，高亮交互明确不在覆盖范围 |
 
 ## 三、复跑方式
 

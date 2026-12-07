@@ -80,6 +80,8 @@ pub struct TableCell {
   colspan : Int32
   rowspan : Int32
   is_head : Bool
+  // P1：`:stub-columns:` 命中的行首单元格（渲染成 <th class="stub">）
+  is_stub : Bool
   body : Array[RstBlock]
 }
 
@@ -95,6 +97,9 @@ pub struct TableNode {
   body : Array[TableRow]
   // 缺陷2：`:widths:` 换算后的列宽百分比（如 "33.3%"），空数组表示不输出 colgroup
   widths : Array[String]
+  // P1：`:align:` → align-left/center/right；`:width:` → style="width: …;"
+  align : String?
+  width : String?
 }
 
 ///|
@@ -147,14 +152,16 @@ pub enum RstBlock {
   Comment
   // P2-5：`.. class::` 给下一个元素加的 class；渲染期尽量合并到元素自身标签
   Classed(Array[String], RstBlock)
+  // P3：指令 `:name:` 指定的显式 id（复用内部目标的锚点语义）
+  Named(String, RstBlock)
   // format, 原样内容：`.. raw::` 的原文，渲染期按格式决定是否直出
   RawBlock(String, String)
   // `.. target-notes::` 占位：变换期在原位置替换为脚注列表
   TargetNotesPlaceholder
   // 目录 / 节编号指令占位，变换期替换
-  ContentsPlaceholder(Int32, Bool, String)
+  ContentsPlaceholder(Int32, Bool, String, Array[String])
   SectnumPlaceholder(Int32, String, String)
-  ContentsNav(Array[ContentsEntry], String, Bool)
+  ContentsNav(Array[ContentsEntry], String, Bool, Bool, Bool, Array[String])
 }
 
 ///|

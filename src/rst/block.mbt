@@ -48,6 +48,8 @@ pub struct SectnumSpec {
   prefix : String
   suffix : String
   depth : Int32
+  // P2：`:start:` 指定首个节号（docutils 从该值起编号）
+  start : Int32
 }
 
 ///|

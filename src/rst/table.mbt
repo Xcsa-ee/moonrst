@@ -25,7 +25,14 @@ fn parse_grid_table(p : Parser) -> TableNode {
     }
   }
   if raw.length() < 2 {
-    return { caption: None, head: [], body: [], widths: [], }
+    return {
+      caption: None,
+      head: [],
+      body: [],
+      widths: [],
+      align: None,
+      width: None,
+    }
   }
   let cols = plus_positions(raw[0])
   // 行与分隔线
@@ -118,7 +125,7 @@ fn parse_grid_table(p : Parser) -> TableNode {
     }
     idx = idx + 1
   }
-  { caption: None, head, body, widths: [], }
+  { caption: None, head, body, widths: [], align: None, width: None, }
 }
 
 ///|
@@ -215,6 +222,7 @@ fn cells_of(
       },
       rowspan: cell.rowspan,
       is_head,
+      is_stub: false,
       body: if text.is_empty() {
         []
       } else {
@@ -300,6 +308,7 @@ fn parse_simple_table(p : Parser) -> TableNode {
         colspan: 1,
         rowspan: 1,
         is_head: header && gi == 0,
+        is_stub: false,
         body: blocks,
       })
     }
@@ -311,7 +320,7 @@ fn parse_simple_table(p : Parser) -> TableNode {
     }
     gi = gi + 1
   }
-  { caption: None, head, body, widths: [], }
+  { caption: None, head, body, widths: [], align: None, width: None, }
 }
 
 ///|

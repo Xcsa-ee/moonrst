@@ -32,8 +32,8 @@ fn allowed_options(name : String) -> Array[String]? {
       ])
     "code" | "code-block" => Some(["class", "name", "number-lines"])
     "container" => Some(["class", "name"])
-    "contents" => Some(["depth", "local", "backlinks", "class", "name"])
-    "sectnum" => Some(["depth", "prefix", "suffix", "start", "class", "name"])
+    "contents" => Some(["depth", "local", "backlinks", "class"])
+    "sectnum" => Some(["depth", "prefix", "suffix", "start"])
     "table" => Some(["class", "name", "align", "widths", "width"])
     "csv-table" =>
       Some([
@@ -129,6 +129,97 @@ fn join_raw(lines : Array[SrcLine]) -> String {
     let _ = texts.remove(0)
   }
   join_lines(texts)
+}
+
+///|
+/// P1：`:align:` 只接受 left/center/right（docutils 的 align 取值），
+/// 其余值不生效（诊断由指令分支负责）。
+fn table_align(opts : Array[(String, String)]) -> String? {
+  match option_value(opts, "align") {
+    None => None
+    Some(v) => {
+      let a = trim_start(v)
+      if a == "left" || a == "center" || a == "right" {
+        Some(a)
+      } else {
+        None
+      }
+    }
+  }
+}
+
+///|
+/// P1：`:width:` 支持百分比、长度单位与无单位（无单位按 px，docutils 同）。
+/// 返回可直接写进 style 的值；无法识别时返回 None。
+fn table_width(opts : Array[(String, String)]) -> String? {
+  match option_value(opts, "width") {
+    None => None
+    Some(v) => html_measure(trim_start(v))
+  }
+}
+
+///|
+fn html_measure(v : String) -> String? {
+  let units = ["%", "px", "em", "ex", "in", "cm", "mm", "pt", "pc"]
+  for u in units {
+    if v.has_suffix(u) {
+      let num = trim_end(sub(v, 0, v.length() - u.length()))
+      if !num.is_empty() && is_measure_number(num) {
+        return Some(num + u)
+      }
+      return None
+    }
+  }
+  if is_measure_number(v) {
+    Some(v + "px")
+  } else {
+    None
+  }
+}
+
+///|
+/// 数值部分：至少一位数字，可带一个小数点（docutils length 允许小数）。
+fn is_measure_number(s : String) -> Bool {
+  let mut digits = 0
+  let mut dots = 0
+  for c in s {
+    let code = c.to_int()
+    if code >= 48 && code <= 57 {
+      digits = digits + 1
+    } else if code == 46 {
+      dots = dots + 1
+    } else {
+      return false
+    }
+  }
+  digits > 0 && dots <= 1
+}
+
+///|
+/// P1：`:stub-columns:` 超过实际列数时 docutils 报错并丢弃表格；
+/// 本项目保留表格、忽略该选项，并给出同文案的诊断。
+fn stub_columns(
+  opts : Array[(String, String)],
+  cols : Int32,
+  directive : String,
+  p : Parser,
+) -> Int32 {
+  let want = int_option(opts, "stub-columns", 0)
+  if want <= 0 {
+    return 0
+  }
+  if want > cols {
+    p.msgs.push(
+      want.to_string() +
+      " stub column(s) specified but only " +
+      cols.to_string() +
+      " columns(s) of data supplied (\"" +
+      directive +
+      "\" directive).",
+    )
+    return 0
+  }
+  want
 }
 
 ///|

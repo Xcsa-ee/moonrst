@@ -104,6 +104,8 @@ fn transform_block(b : RstBlock, ctx : TransformCtx) -> RstBlock {
     Paragraph(inlines, cls) => Paragraph(resolve_inlines(inlines, ctx), cls)
     // P2-5：class:: 包裹的节点要递归进去
     Classed(classes, inner) => Classed(classes, transform_block(inner, ctx))
+    // P3：`:name:` 包裹的节点同样递归
+    Named(id, inner) => Named(id, transform_block(inner, ctx))
     BulletList(items, simple) => {
       let out : Array[Array[RstBlock]] = []
       for it in items {
@@ -160,6 +162,8 @@ fn transform_block(b : RstBlock, ctx : TransformCtx) -> RstBlock {
         head: transform_rows(node.head, ctx),
         body: transform_rows(node.body, ctx),
         widths: node.widths,
+        align: node.align,
+        width: node.width,
       })
     Admonition(kind, title, kids, classes) =>
       Admonition(
@@ -203,6 +207,7 @@ fn transform_rows(
         colspan: cell.colspan,
         rowspan: cell.rowspan,
         is_head: cell.is_head,
+        is_stub: cell.is_stub,
         body: transform_blocks(cell.body, ctx),
       })
     }

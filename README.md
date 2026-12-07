@@ -102,7 +102,7 @@ python tests/engineering_check.py          # F7.1–F7.6 工程项自检
 
 - `src/rst/f1_f2_wbtest.mbt`、`f3_f4_wbtest.mbt`、`f5_f6_wbtest.mbt`：按 F 编号一一对应的单元测试。
 - `src/rst/fix_wbtest.mbt`：缺陷回归测试（间接目标、多行 replace、副标题、五个指令、未注册角色）。
-- `tests/fixtures/*.rst`：27 个对拍用例，覆盖节、列表、定义/字段/选项列表、行内、块与指令、表格、提示块与图片、目录与编号、间接目标、多行替换、副标题、新指令（line-block/default-role/role）、contents 深度与匿名引用、csv-table 的 `delim/quote/escape`、`number-lines/widths/figwidth` 选项。其中 `15-date`、`19-roles-unknown` 是错误路径，按 `tests/diff.py` 的 `SKIP` 表跳过（原因写在脚本里）；`13-header-footer`、`14-title`、`16-subtitle` 含文档级内容，走 standalone 对拍（fragment 下这些内容不渲染，会被误判为通过）。
+- `tests/fixtures/*.rst`：29 个对拍用例，覆盖节、列表、定义/字段/选项列表、行内、块与指令、表格、提示块与图片、目录与编号、间接目标、多行替换、副标题、新指令（line-block/default-role/role）、contents 深度/局部目录/anonymous 引用、csv-table 的 `delim/quote/escape`、`number-lines/widths/figwidth` 选项、表格的 `align/width/header-rows/stub-columns`、`sectnum :start:`。其中 `15-date`、`19-roles-unknown` 是错误路径，按 `tests/diff.py` 的 `SKIP` 表跳过（原因写在脚本里）；`13-header-footer`、`14-title`、`16-subtitle` 含文档级内容，走 standalone 对拍（fragment 下这些内容不渲染，会被误判为通过）。
 - 对拍脚本通过环境变量 `MOON_CLI` 指定 CLI 前缀，例如
   `$env:MOON_CLI="moon run cmd/rst2html --target wasm-gc --"`。
 

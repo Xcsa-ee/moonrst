@@ -27,20 +27,17 @@
 | A2 | 脚注/引文引用 id | `id="footnote-reference-1"` / `id="citation-reference-1"` | 有，但编号可能不同 | 本项目按引用出现顺序编号，docutils 用文档级计数器；href 与定义一致，锚点差异 |
 | A3 | MathML | `<math xmlns="...">…</math>` | `<span class="math">a^2</span>` / `<div class="math">…</div>` | 内容保留 TeX 文本，不引入 MathML；文本等价、标记形态不同 |
 | A4 | `system_message` 结构 | `<aside class="system-message">` 内含 `ERROR/3 (<string>, line N)` 与原文 `<pre>` | `<div class="system-message">` + 兄弟 `<pre class="literal-block">`，标题不含行号 | 错误信息文本一致，DOM 形态不同；未知指令同此 |
-| A5 | 文首字段列表 | 部分场景提升为 `docinfo` | 统一渲染为 `field-list` | 字段名与内容一致，标记不同 |
-| A6 | 目标 id 挂载 | 挂到 section/table 等元素自身 | 无 URI 内部目标挂到紧随段落；其余（含指令 `:name:`）渲染为元素前 `<span id="…">` | 锚点位置差异，引用可解析 |
-| A7 | 符号脚注 id | `footnote-N` 只统计自动生成 id 的脚注 | 按同类脚注顺序计数 | 极端混合场景编号可能不同，锚点差异 |
-| A8 | 装饰线冲突 | 丢弃整节内容 | 产出诊断并继续解析 | 仅非法装饰线输入；错误恢复策略不同 |
-| A9 | 畸形行内标记 | 如 `:code:`x`` 的边界判定不同 | 同左 | 仅非法行内输入；错误恢复策略不同 |
-| A10 | 标题层级 | 顶层小节恒 `h2` | 相同（由 `shift_levels` 实现） | 已对齐，保留为行为说明，不构成差异 |
-| A11 | `.. title::` | 只存进 `document['title']`，html5 不显示 | 无节标题时填入 `<title>` | HTML 输出差异；两者语义都是"文档标题" |
-| A12 | `<main>` 属性 | `<main id="doc-title">` | `<main>` | 锚点差异；标题 id 未回填到容器 |
-| A13 | `class` 挂载点 | 一律挂元素自身 | 段落与项目符号列表挂元素自身；其它元素退化为 `<div class="…">` 包裹 | 类名保留，挂载点不同 |
-| A14 | 错误路径可见性 | `report_level=5` 下不输出 `system-message`，未注册角色退化为纯文本 | 始终产出诊断节点与 `problematic` | 错误输入的可观测性差异；`15-date`、`19-roles-unknown` 因此 SKIP |
-| A15 | `uri-reference` | 0.23.1 未注册该角色，静默输出原文 | 输出 `problematic` span（A14 的表现） | 复核结论：无独立差异 |
-| A16 | 语法高亮不参与对拍 | 依赖 Pygments 版本 | 不实现高亮，只输出 `<pre class="code …">` + `<code>` | 对拍口径（`syntax_highlight="none"`），不是差异；结构由 fixture 27 覆盖 |
-| A17 | `:stub-columns:` 超列数 / `:header-rows:` 超行数 | 丢弃整张表 | 保留表格并产出诊断 | 仅非法参数；错误恢复策略不同（不丢数据） |
-| A18 | 多个 `.. meta::` 的 head 顺序 | 在文档首个非 meta 块之前时逐个插到最前（head 顺序与源码相反） | 按源码顺序输出 | 标签集合与属性一致，仅顺序不同；fixture 30 的第二个 meta 在正文之后，顺序一致 |
+| A5 | 目标 id 挂载 | 挂到 section/table 等元素自身 | 无 URI 内部目标挂到紧随段落；其余（含指令 `:name:`）渲染为元素前 `<span id="…">` | 锚点位置差异，引用可解析 |
+| A6 | 符号脚注 id | `footnote-N` 只统计自动生成 id 的脚注 | 按同类脚注顺序计数 | 极端混合场景编号可能不同，锚点差异 |
+| A7 | 装饰线冲突 | 丢弃整节内容 | 产出诊断并继续解析 | 仅非法装饰线输入；错误恢复策略不同 |
+| A8 | 畸形行内标记 | 如 `:code:`x`` 的边界判定不同 | 同左 | 仅非法行内输入；错误恢复策略不同 |
+| A9 | 标题层级 | 顶层小节恒 `h2` | 相同（由 `shift_levels` 实现） | 已对齐，保留为行为说明，不构成差异 |
+| A10 | `<main>` 属性 | `<main id="doc-title">` | `<main>` | 锚点差异；标题 id 未回填到容器 |
+| A11 | `class` 挂载点 | 一律挂元素自身 | 段落与项目符号列表挂元素自身；其它元素退化为 `<div class="…">` 包裹 | 类名保留，挂载点不同 |
+| A12 | 错误路径可见性 | `report_level=5` 下不输出 `system-message`，未注册角色退化为纯文本 | 始终产出诊断节点与 `problematic` | 错误输入的可观测性差异；`15-date`、`19-roles-unknown` 因此 SKIP |
+| A13 | `uri-reference` | 0.23.1 未注册该角色，静默输出原文 | 输出 `problematic` span（A14 的表现） | 复核结论：无独立差异 |
+| A14 | 语法高亮不参与对拍 | 依赖 Pygments 版本 | 不实现高亮，只输出 `<pre class="code …">` + `<code>` | 对拍口径（`syntax_highlight="none"`），不是差异；结构由 fixture 27 覆盖 |
+| A15 | `:stub-columns:` 超列数 / `:header-rows:` 超行数 | 丢弃整张表 | 保留表格并产出诊断 | 仅非法参数；错误恢复策略不同（不丢数据） |
 
 ## B. 阶段性未完成（含计划与顺序）
 
@@ -52,6 +49,8 @@
 | B4 | 替换定义里的 `date` | 产出诊断、替换为空文本 | 阶段 3（0.5.0） | wasm-gc 无 `now()`；由宿主注入可选时钟（`parse`/`to_html` 增加 clock 参数），无注入时保留诊断 |
 | B5 | `contents :local:` 在非 section 容器内 | 层级推断退回 0（目录嵌在 blockquote/compound 内时可能列出过多条目） | 阶段 2（0.4.0） | 与 B2 同一渲染层改造：渲染期传入父链/容器栈，按真实父链取直接子节 |
 | B6 | 指令 `:class:` 等选项挂载 | 白名单接受但部分未消费：topic/sidebar/epigraph/pull-quote/highlights/compound/parsed-literal/rubric/math/header/footer/line-block/target-notes/raw/table/csv-table/list-table/code 的 `:class:`；figure 的 `:figclass:`；sidebar 的 `:subtitle:` | 阶段 1（0.3.0） | 扩展节点的 class/subtitle 字段并逐元素挂载；按元素分批加 fixture |
+| B7 | 文首字段列表提升为 `docinfo` | 统一渲染为 `field-list`，未提升 | 阶段 2（0.4.0） | 渲染结构差异（非锚点差异）：识别文档首个非 bibliographic 块之前的字段列表，按 docutils 规则提升为 `<dl class="docinfo">` 并补 `:Author:`/`:Version:` 等已知字段的专门标签 |
+| B8 | `.. title::` 的 HTML 呈现 | 无节标题时填入 `<title>`；docutils 只存进 `document['title']`，html5 不显示 | 阶段 2（0.4.0） | 渲染结构差异：改为与 docutils 一致——`.. title::` 仅写入 `document['title']`，不再回填 `<title>`；无节标题时 `<title>` 取空串或首个节标题 |
 
 ## C. 规范不兼容项
 

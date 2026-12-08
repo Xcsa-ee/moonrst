@@ -185,6 +185,8 @@ pub struct Document {
   footer : Array[Array[Inline]]
   // meta 指令：standalone 渲染到 <head>，fragment 丢弃；每项为有序属性表
   meta : Array[Array[(String, String)]]
+  // 正文之前各 meta 块的 [start, end) 下标；head 输出时块间逆序、块内正序
+  meta_blocks : Array[(Int32, Int32)]
   messages : Array[String]
 }
 

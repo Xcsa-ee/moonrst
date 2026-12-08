@@ -106,6 +106,21 @@ fn parse_block_into(p : Parser, out : Array[RstBlock]) -> Unit {
   let before = out.length()
   let pending_len = p.pending_classes.length()
   parse_block_raw(p, out)
+  // 首个非 meta 块出现后，后续 meta 不再计入 head 逆序段
+  if !p.saw_body && out.length() > before {
+    let mut only_comment = true
+    let mut k = before
+    while k < out.length() {
+      match out[k] {
+        Comment => ()
+        _ => only_comment = false
+      }
+      k = k + 1
+    }
+    if !only_comment {
+      p.saw_body = true
+    }
+  }
   // P2-5：挂起的 class 应用到紧随其后的元素；class 指令本身不消费它
   if p.pending_classes.length() > pending_len {
     return

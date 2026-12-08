@@ -154,12 +154,14 @@ def strip_allowed(html: str) -> str:
 def compare(name: str, verbose: bool) -> bool:
     path = FIXTURES / (name + ".rst")
     src = path.read_text(encoding="utf-8")
+    # 先给 standalone 兜底：META_FIXTURES 分支不走下面 else 里的赋值，
+    # 但失败信息里会读它，未初始化会抛 UnboundLocalError。
+    standalone = name in STANDALONE_FIXTURES
     if name in META_FIXTURES:
         ref_html = docutils_user_meta(src) + docutils_standalone(src)
         full = _run_cli(path, standalone=True)
         got_html = moon_user_meta(full) + body_inner(full)
     else:
-        standalone = name in STANDALONE_FIXTURES
         if standalone:
             ref_html = docutils_standalone(src)
             got_html = body_inner(_run_cli(path, standalone=True))

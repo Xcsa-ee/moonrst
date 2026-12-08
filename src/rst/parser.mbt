@@ -23,6 +23,10 @@ struct Parser {
   mut doc_title : Array[Inline]?
   // meta 指令：每项是一组按输出顺序排列的属性（content 在首位）
   meta : Array[Array[(String, String)]]
+  // 正文之前各 meta 块的 [start, end) 标签下标；渲染时块间逆序、块内正序
+  meta_blocks : Array[(Int32, Int32)]
+  // 是否已遇到首个非 meta 块
+  mut saw_body : Bool
 }
 
 ///|
@@ -46,6 +50,8 @@ fn Parser::new(lines : Array[SrcLine]) -> Parser {
     footer: [],
     doc_title: None,
     meta: [],
+    meta_blocks: [],
+    saw_body: false,
   }
 }
 
@@ -72,6 +78,8 @@ fn Parser::sub(self : Parser, lines : Array[SrcLine]) -> Parser {
     footer: self.footer,
     doc_title: self.doc_title,
     meta: self.meta,
+    meta_blocks: self.meta_blocks,
+    saw_body: self.saw_body,
   }
 }
 

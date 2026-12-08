@@ -56,6 +56,7 @@ pub fn parse(source : String) -> Document {
     header: p.header,
     footer: p.footer,
     meta: p.meta,
+    meta_blocks: p.meta_blocks,
     messages: p.msgs,
   }
 }
@@ -211,9 +212,27 @@ pub fn render_document(doc : Document, standalone~ : Bool = true) -> String {
   buf.write_string(
     "<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\" />\n",
   )
-  for attrs in doc.meta {
-    buf.write_string(render_meta(attrs))
+  // docutils 把"正文之前"的每个 meta 块依次插到 head 最前，因此块间逆序；
+  // 块内字段保持源码顺序。正文块之后的 meta 按源码顺序追加。
+  let mut bi = doc.meta_blocks.length()
+  while bi > 0 {
+    bi = bi - 1
+    let (s, e) = doc.meta_blocks[bi]
+    let mut k = s
+    while k < e {
+      buf.write_string(render_meta(doc.meta[k]))
+      buf.write_string("\n")
+      k = k + 1
+    }
+  }
+  let mut mj = 0
+  if doc.meta_blocks.length() > 0 {
+    mj = doc.meta_blocks[doc.meta_blocks.length() - 1].1
+  }
+  while mj < doc.meta.length() {
+    buf.write_string(render_meta(doc.meta[mj]))
     buf.write_string("\n")
+    mj = mj + 1
   }
   buf.write_string("<title>")
   buf.write_string(esc(doc_title))

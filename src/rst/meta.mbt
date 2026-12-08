@@ -3,6 +3,9 @@
 /// docutils 只允许 `:name: content` 与 `:attr=value: content` 两种字段名；
 /// 空内容与非法字段名只产生诊断、不生成标签（report_level=5 下不可见）。
 fn parse_meta(p : Parser, body : Array[SrcLine]) -> RstBlock {
+  // 记录本块首个标签在 p.meta 中的下标；docutils 逆序的是"块"，块内字段保持源码顺序
+  let block_start = p.meta.length()
+  let before_body_at_block = !p.saw_body
   let mut i = 0
   while i < body.length() {
     if body[i].is_blank() {
@@ -50,6 +53,10 @@ fn parse_meta(p : Parser, body : Array[SrcLine]) -> RstBlock {
         }
       }
     }
+  }
+  // 记录块边界与"是否位于正文之前"，供 head 渲染时按块逆序
+  if before_body_at_block && p.meta.length() > block_start {
+    p.meta_blocks.push((block_start, p.meta.length()))
   }
   RstBlock::Comment
 }

@@ -236,3 +236,39 @@ test "P3 contents/sectnum 拒绝 name" {
   assert_true(s.messages.length() > 0)
   assert_true(s.messages[0].contains("unknown option"))
 }
+
+///|
+/// meta：standalone 写入 <head>，fragment 丢弃（docutils 同）。
+test "meta standalone 与 fragment" {
+  let src = ".. meta::\n   :description: d & e\n\nTitle\n=====\n\nBody.\n"
+  let full = to_html(src)
+  assert_true(
+    full.contains("<meta content=\"d &amp; e\" name=\"description\" />"),
+  )
+  assert_false(to_html(src, standalone=false).contains("<meta"))
+}
+
+///|
+/// meta：续行并入同一值，空值不生成标签，attr=value 形式映射到对应属性。
+test "meta 续行、空值与 attr=value" {
+  let html = to_html(
+    ".. meta::\n   :keywords: one\n      two\n   :empty:\n   :http-equiv=content-type: text/html; charset=utf-8\n\nTitle\n=====\n\nBody.\n",
+  )
+  assert_true(html.contains("<meta content=\"one two\" name=\"keywords\" />"))
+  assert_false(html.contains("name=\"empty\""))
+  assert_true(
+    html.contains(
+      "<meta content=\"text/html; charset=utf-8\" http-equiv=\"content-type\" />",
+    ),
+  )
+}
+
+///|
+/// 行内标记不可嵌套：strong/emph 内层按字面文本处理（docutils 同）。
+test "inline 不嵌套，内层为字面文本" {
+  let strong = frag("**bold *emph* bold**\n")
+  assert_true(strong.contains("<strong>bold *emph* bold</strong>"))
+  assert_false(strong.contains("<em>"))
+  let emph = frag("*emph **strong** emph* end\n")
+  assert_true(emph.contains("<em>emph **strong*</em> emph*"))
+}

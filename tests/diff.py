@@ -47,6 +47,10 @@ SKIP = {
 # fragment 里根本没有，拿 fragment 比会得到"两边都是空壳"的无效 PASS。
 STANDALONE_FIXTURES = {"13-header-footer", "14-title", "16-subtitle"}
 
+# meta 指令只进 <head>，fragment 里被丢弃；这类用例对比 head 内的用户 meta
+# （排除 docutils 固定输出与本项目的 charset）再加上文档级内容。
+META_FIXTURES = {"30-meta"}
+
 _META = dict(
     report_level=5,
     halt_level=6,
@@ -69,6 +73,30 @@ def docutils_standalone(src: str) -> str:
 
     parts = publish_parts(src, writer_name="html5", settings_overrides=_META)
     return "".join(parts.get(k, "") for k in ("header", "html_title", "html_subtitle", "body", "footer"))
+
+
+def docutils_user_meta(src: str) -> str:
+    """docutils 侧去掉固定输出（generator / viewport）后的 meta 标签，保持原顺序。"""
+    from docutils.core import publish_parts
+
+    parts = publish_parts(src, writer_name="html5", settings_overrides=_META)
+    lines = [
+        line for line in parts.get("meta", "").splitlines()
+        if 'name="generator"' not in line and 'name="viewport"' not in line
+    ]
+    return "".join(lines)
+
+
+def moon_user_meta(html: str) -> str:
+    """本项目 standalone <head> 内去掉 charset 后的 meta 标签。"""
+    m = re.search(r"<head>(.*?)</head>", html, re.S)
+    if not m:
+        return ""
+    lines = [
+        line for line in m.group(1).splitlines()
+        if line.startswith("<meta ") and 'charset="utf-8"' not in line
+    ]
+    return "".join(lines)
 
 
 def _run_cli(path: Path, standalone: bool) -> str:
@@ -126,13 +154,18 @@ def strip_allowed(html: str) -> str:
 def compare(name: str, verbose: bool) -> bool:
     path = FIXTURES / (name + ".rst")
     src = path.read_text(encoding="utf-8")
-    standalone = name in STANDALONE_FIXTURES
-    if standalone:
-        ref_html = docutils_standalone(src)
-        got_html = body_inner(_run_cli(path, standalone=True))
+    if name in META_FIXTURES:
+        ref_html = docutils_user_meta(src) + docutils_standalone(src)
+        full = _run_cli(path, standalone=True)
+        got_html = moon_user_meta(full) + body_inner(full)
     else:
-        ref_html = docutils_body(src)
-        got_html = moon_body(path)
+        standalone = name in STANDALONE_FIXTURES
+        if standalone:
+            ref_html = docutils_standalone(src)
+            got_html = body_inner(_run_cli(path, standalone=True))
+        else:
+            ref_html = docutils_body(src)
+            got_html = moon_body(path)
     ref = tokens(strip_allowed(ref_html))
     got = tokens(strip_allowed(got_html))
     if ref == got:

@@ -183,6 +183,8 @@ pub struct Document {
   // P2-5：文档级页眉/页脚（每项为一个段落）
   header : Array[Array[Inline]]
   footer : Array[Array[Inline]]
+  // meta 指令：standalone 渲染到 <head>，fragment 丢弃；每项为有序属性表
+  meta : Array[Array[(String, String)]]
   messages : Array[String]
 }
 

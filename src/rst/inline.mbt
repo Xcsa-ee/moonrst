@@ -251,7 +251,7 @@ fn Inliner::interpreted_text(self : Inliner) -> Bool {
           double = true
           after = after + 1
         }
-        let node = make_reference(content, double, self.msgs)
+        let node = make_reference(content, double)
         self.emit(node)
         self.i = after + 1
         return true
@@ -263,7 +263,7 @@ fn Inliner::interpreted_text(self : Inliner) -> Bool {
         self.i = j + 1
         return true
       }
-      self.emit(TitleRef(content))
+      self.emit(TitleRef(unescape_inline(content)))
       self.i = j + 1
       true
     }
@@ -271,4 +271,25 @@ fn Inliner::interpreted_text(self : Inliner) -> Bool {
 }
 
 ///|
-/// 查找行内标记的结束反引号：后接字母数字的不是结束标记（F4.3）。
+/// 行内标记内容的反转义（docutils unescape）：反斜杠转义下一字符；
+/// 转义空白（`\ `）连同空白一起删除。
+fn unescape_inline(s : String) -> String {
+  let buf = StringBuilder()
+  let mut i = 0
+  while i < s.length() {
+    if cu(s, i) == 92 && i + 1 < s.length() {
+      if is_ws_cu(cu(s, i + 1)) {
+        i = i + 2
+      } else {
+        let w = char_units(s, i + 1)
+        buf.write_string(sub(s, i + 1, i + 1 + w))
+        i = i + 1 + w
+      }
+    } else {
+      let w = char_units(s, i)
+      buf.write_string(sub(s, i, i + w))
+      i = i + w
+    }
+  }
+  buf.to_string()
+}

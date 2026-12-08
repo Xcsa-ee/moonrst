@@ -71,7 +71,7 @@ fn apply_role(
 ) -> Inline {
   // P1-4：`.. role::` 定义的角色优先（docutils 也允许覆盖内置名）
   match custom_roles.get(role) {
-    Some(def) => RoleEl(def.tag, content, def.classes)
+    Some(def) => RoleEl(def.tag, unescape_inline(content), def.classes)
     None => apply_builtin_role(role, content, raw, msgs)
   }
 }
@@ -84,19 +84,19 @@ fn apply_builtin_role(
   msgs : Array[String],
 ) -> Inline {
   match role {
-    "emphasis" => Emph(parse_inline(content, msgs))
-    "strong" => Strong(parse_inline(content, msgs))
-    "literal" => Literal(content)
+    "emphasis" => Emph([Text(unescape_inline(content))])
+    "strong" => Strong([Text(unescape_inline(content))])
+    "literal" => Literal(unescape_inline(content))
     "code" => Code(content)
     "math" => MathText(content)
-    "subscript" | "sub" => Subscript(content)
-    "superscript" | "sup" => Superscript(content)
-    "title-reference" => TitleRef(content)
-    "title" => TitleRef(content)
+    "subscript" | "sub" => Subscript(unescape_inline(content))
+    "superscript" | "sup" => Superscript(unescape_inline(content))
+    "title-reference" => TitleRef(unescape_inline(content))
+    "title" => TitleRef(unescape_inline(content))
     "abbreviation" | "acronym" =>
-      match split_explanation(content) {
+      match split_explanation(unescape_inline(content)) {
         Some((text, expl)) => Abbrev(text, Some(expl))
-        None => Abbrev(content, None)
+        None => Abbrev(unescape_inline(content), None)
       }
     "raw" => Raw(content)
     _ => {
@@ -150,7 +150,8 @@ fn Inliner::star(self : Inliner) -> Bool {
     }
     Some(j) => {
       let content = sub(self.s, content_start, j)
-      let kids = parse_inline(content, self.msgs)
+      // RST 规范：行内标记不可嵌套；内容按字面文本处理（仅反转义）
+      let kids : Array[Inline] = [Text(unescape_inline(content))]
       self.emit(if strong { Strong(kids) } else { Emph(kids) })
       self.i = j + width
       true
@@ -169,7 +170,9 @@ fn find_close_star(s : String, start : Int32, width : Int32) -> Int32? {
     }
     if c == 42 {
       if width == 1 {
-        if cu(s, i + 1) != 42 && right_ok(s, i + 1) && !is_ws_cu(cu(s, i - 1)) {
+        // docutils：单星号结束串只要求前一个字符非空白、后一个字符是边界；
+        // 双星号中的第二颗星也可以成为结束串（不跳过成对星号）。
+        if right_ok(s, i + 1) && !is_ws_cu(cu(s, i - 1)) {
           return Some(i)
         }
       } else if cu(s, i + 1) == 42 &&
@@ -298,31 +301,21 @@ fn pop_ref_name(p : String) -> (String, String) {
 
 ///|
 /// `text <uri>`_ / `text`__ → 引用节点
-fn make_reference(
-  content : String,
-  anonymous : Bool,
-  msgs : Array[String],
-) -> Inline {
+fn make_reference(content : String, anonymous : Bool) -> Inline {
   let trimmed = trim_end(content)
   if trimmed.has_suffix(">") {
     match trimmed.rev_find("<") {
       Some(pos) => {
         let label = trim_end(sub(trimmed, 0, pos))
-        let uri = sub(trimmed, pos + 1, trimmed.length() - 1)
-        let kids = parse_inline(
-          if label.is_empty() {
-            uri
-          } else {
-            label
-          },
-          msgs,
-        )
-        return UriRef(kids, uri)
+        let uri = unescape_inline(sub(trimmed, pos + 1, trimmed.length() - 1))
+        let text = if label.is_empty() { uri } else { label }
+        // RST 规范：引用文本不做嵌套行内解析（docutils phrase_ref 同）
+        return UriRef([Text(unescape_inline(text))], uri)
       }
       None => ()
     }
   }
-  let kids = parse_inline(content, msgs)
+  let kids : Array[Inline] = [Text(unescape_inline(content))]
   if anonymous {
     AnonRef(kids)
   } else {

@@ -43,6 +43,8 @@ fn allowed_options(name : String) -> Array[String]? {
     "list-table" =>
       Some(["header-rows", "stub-columns", "widths", "class", "name", "align"])
     "replace" => Some([])
+    // meta 的“选项”就是 meta 字段本身，白名单不设固定键（校验分支跳过）
+    "meta" => Some([])
     "class" => Some([])
     "header" | "footer" => Some(["class", "name"])
     "title" | "date" => Some([])

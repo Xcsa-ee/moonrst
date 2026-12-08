@@ -15,15 +15,18 @@ fn parse_directive(
   match allowed_options(name) {
     None => ()
     Some(allowed) =>
-      for (k, _) in opts_all {
-        if !allowed.contains(k) {
-          p.msgs.push(
-            "Error in \"" +
-            name +
-            "\" directive: unknown option: \"" +
-            k +
-            "\".",
-          )
+      // meta 的字段名本身就是任意 meta 名，不做选项白名单校验（docutils 同）
+      if name != "meta" {
+        for (k, _) in opts_all {
+          if !allowed.contains(k) {
+            p.msgs.push(
+              "Error in \"" +
+              name +
+              "\" directive: unknown option: \"" +
+              k +
+              "\".",
+            )
+          }
         }
       }
   }
@@ -310,6 +313,7 @@ fn parse_directive(
     "replace" =>
       // 独立使用无意义：保留文本为段落
       RstBlock::Paragraph(parse_inline(trim_start(arg), p.msgs), None)
+    "meta" => parse_meta(p, body)
     "target-notes" => {
       // F5.6：把"被引用过的外部目标"在文档末尾转成脚注列表。
       // 真正的节点在变换期由 apply_target_notes 生成，这里只置标记。

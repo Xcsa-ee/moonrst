@@ -55,6 +55,7 @@ pub fn parse(source : String) -> Document {
     body: blocks,
     header: p.header,
     footer: p.footer,
+    meta: p.meta,
     messages: p.msgs,
   }
 }
@@ -181,6 +182,18 @@ fn inlines_html(items : Array[Inline]) -> String {
 }
 
 ///|
+/// meta 标签：属性顺序由指令收集时决定（content 在首位，与 docutils 一致）。
+fn render_meta(attrs : Array[(String, String)]) -> String {
+  let buf = StringBuilder()
+  buf.write_string("<meta")
+  for (k, v) in attrs {
+    buf.write_string(" " + k + "=\"" + esc_attr(v) + "\"")
+  }
+  buf.write_string(" />")
+  buf.to_string()
+}
+
+///|
 /// F6.3：standalone 输出完整文档，否则只输出 body 片段。
 pub fn render_document(doc : Document, standalone~ : Bool = true) -> String {
   // docutils html5 writer：顶层小节恒为 h2，文档标题不参与标题层级
@@ -196,8 +209,13 @@ pub fn render_document(doc : Document, standalone~ : Bool = true) -> String {
   }
   let buf = StringBuilder()
   buf.write_string(
-    "<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\" />\n<title>",
+    "<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\" />\n",
   )
+  for attrs in doc.meta {
+    buf.write_string(render_meta(attrs))
+    buf.write_string("\n")
+  }
+  buf.write_string("<title>")
   buf.write_string(esc(doc_title))
   buf.write_string("</title>\n</head>\n<body>\n")
   // P2-5：页眉在 main 之前、页脚在 main 之后（对齐 docutils html5）

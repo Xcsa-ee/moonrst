@@ -21,6 +21,8 @@ struct Parser {
   footer : Array[Array[Inline]]
   // P2-5：`.. title::` 显式设置的文档标题
   mut doc_title : Array[Inline]?
+  // meta 指令：每项是一组按输出顺序排列的属性（content 在首位）
+  meta : Array[Array[(String, String)]]
 }
 
 ///|
@@ -43,6 +45,7 @@ fn Parser::new(lines : Array[SrcLine]) -> Parser {
     header: [],
     footer: [],
     doc_title: None,
+    meta: [],
   }
 }
 
@@ -68,6 +71,7 @@ fn Parser::sub(self : Parser, lines : Array[SrcLine]) -> Parser {
     header: self.header,
     footer: self.footer,
     doc_title: self.doc_title,
+    meta: self.meta,
   }
 }
 

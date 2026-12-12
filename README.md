@@ -50,7 +50,7 @@ src/rst/
 
 ```bash
 moon version          # 确认可用
-moon install          # 拉取依赖 moonbitlang/x@0.5.7
+moon update           # 解析并拉取依赖 moonbitlang/x@0.5.7（首次 build/test 也会自动解析）
 moon build                    # 默认目标 wasm-gc
 moon build --target native    # 需 C 工具链（Windows 需 MSVC Build Tools）
 ```
@@ -139,7 +139,7 @@ python tests/engineering_check.py          # F7.1–F7.6 工程项自检
 
 ### 阶段性未完成（B 类，最终范围要求清零）
 
-- **`include` 暂不实现**：涉及文件系统语义与路径穿越，当前按"未知指令"分支产出 `system_message` + 原文。计划阶段 1 做受控只读版本：限定根目录、拒绝 `..` 穿越与绝对路径、限制大小与递归深度（B1）。
+- **`include` 暂不实现（唯一缺失的标准指令）**：涉及文件系统语义与路径穿越，当前用专用诊断分支产出 `system_message` + 原文（不再落入"未知指令"分支）。计划阶段 1 做受控只读版本：限定根目录、拒绝 `..` 穿越与绝对路径、限制大小与递归深度（B1）。
 - **`raw` 的 `:file:`/`:url:` 暂不实现**：当前拒绝并产出 `system_message`；`:file:` 随 B1 的路径守卫实现，`:url:` 在阶段 3 做 scheme 白名单后开放（B3）。
 - **替换定义里的 `date` 暂不支持**：wasm-gc 侧无 `now()`，当前产出诊断、替换为空文本，不回显格式串冒充日期；计划阶段 3 由宿主注入可选时钟（B4）。
 - **`contents :backlinks:` 暂无真实回链**：只校验 top/entry/none 取值，`toc-entry-N` id 与 `toc-backref` 均未输出；计划阶段 2 按"条目 id → 标题回链 → backlinks 分支"实现（B2）。
@@ -164,9 +164,10 @@ python tests/engineering_check.py          # F7.1–F7.6 工程项自检
 
 参考范围严格限定为：状态机分层思路、元素/节点集合、HTML 标签与类名约定、转义规则。
 **未复制任何源代码**：所有 MoonBit 代码为按规范与实测输出重写；未移植 Sphinx 扩展、未移植本地化资源、
-未移植 `raw`/`include` 的文件系统语义。docutils 以 SourceForge 镜像分发且仓库内无 license 文件，
-因此这里只对齐"行为与输出结构"，不引入其代码。
+未移植 `raw`/`include` 的文件系统语义。Docutils 主体为公有领域，例外文件为 BSD-2-Clause /
+BSD-3-Clause / GPL-3.0-or-later（逐项见 `THIRD_PARTY_NOTICES.md`）；rust-rst 为 Apache-2.0 与 MIT 双许可。
+本项目只对齐行为与输出结构，不引入其代码。
 
 ## 许可证
 
-Apache-2.0，见 `LICENSE`。
+Apache-2.0，见 `LICENSE`。参考的上游项目（Docutils 0.23.1、flying-sheep/rust-rst）的许可证与使用范围见 `THIRD_PARTY_NOTICES.md`。

@@ -8,7 +8,14 @@ fn parse_csv_table(p : Parser, arg : String, body : Array[SrcLine]) -> RstBlock 
   }
   // 缺陷1：`:delim:`/`:quote:`/`:escape:` 决定切分方式，缺省是逗号 + 双引号
   let dialect = CsvDialect::from_options(opts)
-  dialect.check(p)
+  // 非法选项值不能退回默认值继续产出表格（docutils 同样不产出表格）：
+  // 生成 system_message + 原始指令文本，由渲染层输出诊断。
+  let errors = dialect.validate()
+  if errors.length() > 0 {
+    let msg = "Error in \"csv-table\" directive:\n" + errors.join("\n")
+    p.msgs.push(msg)
+    return directive_error_block("csv-table", arg, body, msg)
+  }
   let head_cells : Array[String] = match option_value(opts, "header") {
     Some(h) => dialect.split(h)
     None => []
@@ -125,28 +132,63 @@ fn CsvDialect::from_options(opts : Array[(String, String)]) -> CsvDialect {
 }
 
 ///|
-/// 三个选项都必须是单字符（docutils 同样拒绝多字符，且不产出表格）；
-/// 这里只报诊断、退回默认值，避免整段数据被静默压成一列。
-fn CsvDialect::check(self : CsvDialect, p : Parser) -> Unit {
+/// 三个选项都必须是单字符（docutils 同样拒绝多字符，且不产出表格）。
+/// 返回全部错误文案，由调用方决定是否终止解析；不在此处退回默认值。
+fn CsvDialect::validate(self : CsvDialect) -> Array[String] {
+  let out : Array[String] = []
   if self.delim.length() != 1 {
-    p.msgs.push(
-      "Error in \"csv-table\" directive: \"delim\" option value must be a single character.",
-    )
+    out.push(csv_option_error("delim", self.delim))
   }
   if self.quote.length() != 1 {
-    p.msgs.push(
-      "Error in \"csv-table\" directive: \"quote\" option value must be a single character.",
-    )
+    out.push(csv_option_error("quote", self.quote))
   }
   match self.escape {
-    Some(e) =>
-      if e.length() != 1 {
-        p.msgs.push(
-          "Error in \"csv-table\" directive: \"escape\" option value must be a single character.",
-        )
-      }
+    Some(e) => if e.length() != 1 { out.push(csv_option_error("escape", e)) }
     None => ()
   }
+  out
+}
+
+///|
+/// docutils 同一文案的逐行形态：
+/// invalid option value: (option: "delim"; value: 'ab')
+/// 'ab' invalid; must be a single character or a Unicode code.
+fn csv_option_error(name : String, value : String) -> String {
+  "invalid option value: (option: \"" +
+  name +
+  "\"; value: '" +
+  value +
+  "')\n'" +
+  value +
+  "' invalid; must be a single character or a Unicode code."
+}
+
+///|
+/// 指令级错误：诊断节点 + 原始指令文本（docutils 错误路径同样回显原文、不产出元素）。
+fn directive_error_block(
+  name : String,
+  arg : String,
+  body : Array[SrcLine],
+  msg : String,
+) -> RstBlock {
+  let texts : Array[String] = []
+  let head = if trim_start(arg).is_empty() {
+    ".. " + name + "::"
+  } else {
+    ".. " + name + ":: " + trim_start(arg)
+  }
+  texts.push(head)
+  for l in body {
+    if l.is_blank() {
+      texts.push("")
+    } else {
+      texts.push(" ".repeat(l.indent) + l.text)
+    }
+  }
+  RstBlock::Compound([
+    RstBlock::SystemMessage(msg),
+    RstBlock::LiteralBlock(join_lines(texts), ["literal-block"]),
+  ])
 }
 
 ///|

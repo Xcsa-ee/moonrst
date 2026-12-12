@@ -8,8 +8,16 @@ priv struct GCell {
 }
 
 ///|
+/// 表格解析结果：结构不完整时 error 非空，调用方据此产出 system_message，
+/// 而不是把畸形表格静默渲染成一张看似正常的表。
+priv struct TableResult {
+  node : TableNode
+  error : String?
+}
+
+///|
 /// F2.15 网格表：按 `+` 交点解析行列跨度。
-fn parse_grid_table(p : Parser) -> TableNode {
+fn parse_grid_table(p : Parser) -> TableResult {
   let raw : Array[String] = []
   while p.pos < p.n {
     let l = p.lines[p.pos]
@@ -26,13 +34,32 @@ fn parse_grid_table(p : Parser) -> TableNode {
   }
   if raw.length() < 2 {
     return {
-      caption: None,
-      head: [],
-      body: [],
-      widths: [],
-      align: None,
-      width: None,
+      node: {
+        caption: None,
+        head: [],
+        body: [],
+        widths: [],
+        align: None,
+        width: None,
+      },
+      error: None,
     }
+  }
+  // 结构校验放在建表之前：缺底边框、右边框错位、分隔线交点缺失都报诊断。
+  match grid_table_error(raw) {
+    Some(msg) =>
+      return {
+        node: {
+          caption: None,
+          head: [],
+          body: [],
+          widths: [],
+          align: None,
+          width: None,
+        },
+        error: Some(msg),
+      }
+    None => ()
   }
   let cols = plus_positions(raw[0])
   // 行与分隔线
@@ -125,7 +152,54 @@ fn parse_grid_table(p : Parser) -> TableNode {
     }
     idx = idx + 1
   }
-  { caption: None, head, body, widths: [], align: None, width: None, }
+  {
+    node: { caption: None, head, body, widths: [], align: None, width: None, },
+    error: None,
+  }
+}
+
+///|
+/// 网格表结构校验，文案对齐 docutils 0.23.1 的错误信息：
+/// - 底边框缺失：`Bottom border missing or corrupt.`
+/// - 右边框/交点错位：`Right border not aligned or missing.`
+fn grid_table_error(raw : Array[String]) -> String? {
+  let top = raw[0]
+  let cols = plus_positions(top)
+  if cols.length() < 2 {
+    return Some("Malformed table. Right border not aligned or missing.")
+  }
+  // 底边框缺失优先判定（docutils 对 `+---+---+` + 短内容行也报 Bottom border）
+  if !raw[raw.length() - 1].has_prefix("+") {
+    return Some("Malformed table. Bottom border missing or corrupt.")
+  }
+  // 所有行必须与顶边框等宽（尾随空白已由 L1 剥离）
+  for line in raw {
+    if line.length() != top.length() {
+      return Some("Malformed table. Right border not aligned or missing.")
+    }
+  }
+  // 每个顶边框交点在同一列的分隔线上必须仍是 '+'；内容行两侧必须是 '|'
+  for line in raw {
+    if line.has_prefix("+") {
+      for pos in cols {
+        if char_at(line, pos) != 43 {
+          return Some("Malformed table. Right border not aligned or missing.")
+        }
+      }
+      let mut i = 0
+      while i < line.length() {
+        let c = line.at(i).to_int()
+        if c != 43 && c != 45 && c != 61 && c != 32 {
+          return Some("Malformed table. Right border not aligned or missing.")
+        }
+        i = i + 1
+      }
+    } else if char_at(line, cols[0]) != 124 ||
+      char_at(line, cols[cols.length() - 1]) != 124 {
+      return Some("Malformed table. Right border not aligned or missing.")
+    }
+  }
+  None
 }
 
 ///|
@@ -258,7 +332,7 @@ fn trim_block(lines : Array[String]) -> String {
 
 ///|
 /// F2.16 简单表：多空格列间隙对齐，`=` 边框分隔表头。
-fn parse_simple_table(p : Parser) -> TableNode {
+fn parse_simple_table(p : Parser) -> TableResult {
   let top = p.lines[p.pos].text
   let runs = simple_table_borders(top)
   p.pos = p.pos + 1
@@ -290,6 +364,20 @@ fn parse_simple_table(p : Parser) -> TableNode {
   for (start, _) in runs {
     bounds.push(start)
   }
+  // 结构校验：最后一条数据行后面必须有 `=` 边框，否则 docutils 报畸形表。
+  if lines.length() > 0 && !closed[closed.length() - 1] {
+    return {
+      node: {
+        caption: None,
+        head: [],
+        body: [],
+        widths: [],
+        align: None,
+        width: None,
+      },
+      error: Some("Malformed table. No bottom table border found."),
+    }
+  }
   let rows = split_simple_rows(lines, bounds)
   let header = rows.length() >= 2 && closed[0]
   let head : Array[TableRow] = []
@@ -320,7 +408,50 @@ fn parse_simple_table(p : Parser) -> TableNode {
     }
     gi = gi + 1
   }
-  { caption: None, head, body, widths: [], align: None, width: None, }
+  {
+    node: { caption: None, head, body, widths: [], align: None, width: None, },
+    error: None,
+  }
+}
+
+///|
+/// 表格节点包装：结构错误时产出 system_message + 原始文本，绝不产出表格。
+fn table_block(
+  p : Parser,
+  res : TableResult,
+  source : Array[String],
+) -> RstBlock {
+  match res.error {
+    Some(msg) => {
+      p.msgs.push(msg)
+      RstBlock::Compound([
+        RstBlock::SystemMessage(msg),
+        RstBlock::LiteralBlock(join_lines(source), ["literal-block"]),
+      ])
+    }
+    None => RstBlock::Table(res.node)
+  }
+}
+
+///|
+/// 从解析器行缓冲取 [start, stop) 的原始文本（保留缩进），用于错误回显。
+fn source_lines(
+  lines : Array[SrcLine],
+  start : Int32,
+  stop : Int32,
+) -> Array[String] {
+  let out : Array[String] = []
+  let mut i = start
+  while i < stop && i < lines.length() {
+    let l = lines[i]
+    if l.is_blank() {
+      out.push("")
+    } else {
+      out.push(" ".repeat(l.indent) + l.text)
+    }
+    i = i + 1
+  }
+  out
 }
 
 ///|

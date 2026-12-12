@@ -174,23 +174,39 @@ fn parse_directive(
       let base = if min_indent > 0 { min_indent } else { 0 }
       let saved = p.sub(dedent_lines(content, base))
       saved.skip_blanks()
-      let node = parse_grid_table(saved)
-      let caption = if trim_start(arg).is_empty() {
-        node.caption
-      } else {
-        Some(parse_inline(trim_start(arg), p.msgs))
+      let res = parse_grid_table(saved)
+      match res.error {
+        Some(msg) => {
+          p.msgs.push(msg)
+          directive_error_block("table", arg, body, msg)
+        }
+        None => {
+          let node = res.node
+          let caption = if trim_start(arg).is_empty() {
+            node.caption
+          } else {
+            Some(parse_inline(trim_start(arg), p.msgs))
+          }
+          RstBlock::Table({
+            caption,
+            head: node.head,
+            body: node.body,
+            widths: col_widths(opts),
+            align: table_align(opts),
+            width: table_width(opts),
+          })
+        }
       }
-      RstBlock::Table({
-        caption,
-        head: node.head,
-        body: node.body,
-        widths: col_widths(opts),
-        align: table_align(opts),
-        width: table_width(opts),
-      })
     }
     "csv-table" => parse_csv_table(p, arg, body)
     "list-table" => parse_list_table(p, arg, body)
+    // 阻断项 2（方案 b）：include 是唯一缺失的标准指令。
+    // 不做文件系统语义，但也不退化成「未知指令」——用专用诊断说明缺口。
+    "include" => {
+      let msg = "Error in \"include\" directive: include is not implemented in this release; it is the only missing standard directive (see tests/allowed-differences.md B1)."
+      p.msgs.push(msg)
+      directive_error_block("include", arg, body, msg)
+    }
     // P2-5：给下一个元素加 class（累积到挂起表，由 parse_block_into 消费）
     "class" => {
       for c in trim_start(arg).split(" ") {

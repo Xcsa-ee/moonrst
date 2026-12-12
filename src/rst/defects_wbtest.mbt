@@ -1,9 +1,25 @@
 ///|
-/// 缺陷1：`:delim:` 多字符时不能静默退回逗号压成一列，必须给诊断。
-test "缺陷1 csv-table delim 非单字符给诊断" {
-  let doc = parse(".. csv-table::\n   :delim: ab\n\n   a,b\n")
-  assert_true(doc.messages.length() > 0)
-  assert_true(doc.messages[0].contains("must be a single character"))
+/// 缺陷1：`:delim:` 多字符时不能静默退回逗号压成一列。
+/// 断言强度：诊断文案逐字匹配 + 渲染出 system-message 节点 + 不产出表格。
+test "缺陷1 csv-table delim 非单字符给诊断且不出表" {
+  let src = ".. csv-table::\n   :delim: ab\n\n   a,b\n"
+  let doc = parse(src)
+  assert_eq(doc.messages.length(), 1)
+  assert_eq(
+    doc.messages[0],
+    "Error in \"csv-table\" directive:\ninvalid option value: (option: \"delim\"; value: 'ab')\n'ab' invalid; must be a single character or a Unicode code.",
+  )
+  let html = frag(src)
+  assert_true(html.contains("<div class=\"system-message\">"))
+  assert_true(html.contains("must be a single character or a Unicode code"))
+  assert_false(html.contains("<table"))
+  // 合法单字符分隔符仍产出表格（防止过度拒绝）
+  let ok = parse(".. csv-table::\n   :delim: ;\n\n   a;b\n")
+  assert_eq(ok.messages.length(), 0)
+  let ok_html = frag(".. csv-table::\n   :delim: ;\n\n   a;b\n")
+  assert_true(ok_html.contains("<table>"))
+  assert_true(ok_html.contains("<td><p>a</p>"))
+  assert_true(ok_html.contains("<td><p>b</p>"))
 }
 
 ///|

@@ -178,11 +178,15 @@ fn parse_block_raw(p : Parser, out : Array[RstBlock]) -> Unit {
     return
   }
   if is_grid_table_start(text) {
-    out.push(RstBlock::Table(parse_grid_table(p)))
+    let start = p.pos
+    let res = parse_grid_table(p)
+    out.push(table_block(p, res, source_lines(p.lines, start, p.pos)))
     return
   }
   if is_simple_table_start(p) {
-    out.push(RstBlock::Table(parse_simple_table(p)))
+    let start = p.pos
+    let res = parse_simple_table(p)
+    out.push(table_block(p, res, source_lines(p.lines, start, p.pos)))
     return
   }
   if try_section(p) is Some(node) {

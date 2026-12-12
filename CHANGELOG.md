@@ -1,0 +1,56 @@
+# 更新日志
+
+本仓库未打 git tag。分节依据 mooncakes 上的发布版本、提交信息中的版本声明，以及 `0.1.0` 包内实测功能边界（`0.1.0` 的 `table_csv.mbt` 尚无 `:delim:` 支持，即不含 70cdbba）。条目逐条转写自 `git log`，未补写未发生的变更。
+
+## v0.2.2 — 2026-12-12
+
+发布：2026-12-12T14:31:45Z（mooncakes，`build_status=success`）
+
+- 3e01b40 `fix: 补齐第三方声明与表格负向诊断；include 缺口显式化；安装步骤改用 moon update（0.2.2）`
+  - 新增 `THIRD_PARTY_NOTICES.md`，登记 Docutils 0.23.1 与 flying-sheep/rust-rst 的许可证与使用范围；README 许可证段指向该文件。
+  - `csv-table` 的 `:delim:`/`:quote:`/`:escape:` 非单字符取值、网格表与简单表结构不完整时产出 `system_message`，不再静默退化为畸形表格。
+  - `include` 不再落入「未知指令」分支，改用专用诊断明确其为唯一缺失的标准指令。
+  - README 安装步骤由 `moon install` 改为 `moon update`（无参 `moon install` 在当前工具链返回 2）。
+  - 新增 `src/rst/table_errors_wbtest.mbt`；单元测试由 129 增至 135。
+
+## v0.2.1 — 2026-12-08
+
+- c868be6 `fix: meta 块顺序对齐 docutils；A5/A11 归入 B 类；版本升 0.2.1`
+  - 修正 `meta` 指令块在输出中的顺序；差异清单 A5、A11 改归阶段性未完成（B 类）；`moon.mod` 升至 0.2.1。
+- 9013942 `docs: 按最终范围/阶段性未完成重排差异清单与 README`
+  - 差异清单与 README 按「最终范围之外 / 阶段性未完成 / 行为边界」重排，B 类补齐计划节点。
+
+## v0.2.0 — 2026-12-08
+
+- 3f97f86 `feat: 实现 meta 指令并按规范禁止行内标记嵌套（0.2.0）`
+  - `.. meta::` 收集 `:key: value`（含 `:attr=value:` 与续行）写入 standalone 的 `<head>`，fragment 丢弃；行内标记不再嵌套解析，内层按字面文本处理。
+- e5f8759 `docs: register stub-columns overflow and local-contents nesting as known differences`
+  - 将 `stub-columns` 溢出与 `contents :local:` 容器内层级登记为已知差异。
+- 533b3ab `docs: 注明 contents :backlinks: 仅做取值校验（回链属允许差异 1/2）`
+  - 明确 `:backlinks:` 当前只校验取值，不输出真实回链。
+- 8de5045 `feat: 表格/目录/节编号选项落地，:name: 统一实现`
+  - 表格 `align/width/header-rows/stub-columns`、`contents` 深度与局部目录、`sectnum :start:` 选项生效；`:name:` 统一为元素 id。
+- 70cdbba `fix: csv-table 分隔选项生效、四个指令选项落地、README 更正 unicode 状态`
+  - `csv-table` 的 `:delim:`/`:quote:`/`:escape:` 生效；补齐四个指令选项；README 更正 `unicode` 指令状态。
+
+## v0.1.0 — 2026-12-06
+
+初始发布。以下为 0.2.0 之前的仓库提交（含申报书增删等仓库整理，不影响包内容）。
+
+- a74679e `merge: align with remote proposal removal` — 合并远端申报书移除后的历史。
+- 864b4a3 `docs: remove proposal from published repository` — 从已发布仓库移除申报书。
+- 674f5e8 `docs: remove proposal from repository` — 从仓库移除申报书。
+- 7635c47 `docs: add project proposal and correct preferred target in README` — 加入项目申报书，更正 README 的 preferred target。
+- 9d073bb `ci: exclude .mooncakes from local-path guard` — 本地绝对路径检查排除 `.mooncakes`。
+- 1f32568 `style: moon fmt on moon.mod` — 仅格式化 `moon.mod`。
+- 197f0f7 `ci: preferred_target=wasm-gc, add native job, guard against local absolute paths` — CI 固定 wasm-gc、新增 native job、增加本机绝对路径守卫。
+- 928c978 `fix(P2-5/P2-6): 复核角色口径、修 contents id 与 auto-toc、修前置目标阻断标题提升` — 复核角色注册口径；修正 `contents` 的 id 与自动目录；修正前置目标阻断标题提升。
+- 9668171 `feat(P1-4): 补 line-block / default-role / role 三个指令` — 新增 `line-block`、`default-role`、`role`。
+- c87683b `fix(P1-3): 替换定义里的 date 明确不支持，不再回显格式串` — 替换定义中的 `date` 产出诊断，不再回显格式串。
+- a22d150 `fix(P0-1): standalone fixture 对拍改为比真实文档级内容` — standalone 对拍改为比较真实文档级内容。
+- beb8be4 `ci: pin wasm-gc target, add moon update before resolving deps` — CI 固定 wasm-gc 目标，解析依赖前执行 `moon update`。
+- 0a241a9 `moonrst: reStructuredText parser and HTML5 renderer in MoonBit` — 初始实现：L1 预处理、L2 块级/显式/行内解析、L3 变换、L4 HTML 渲染、CLI 与对拍脚本。
+
+## 未发布（文档）
+
+- 验收证据补齐：新增本文件、README「验证命令与实测输出」「演示」章节、`examples/diagnostics/` 可运行诊断样例；版本与测试数口径统一为 0.2.2 / 135。

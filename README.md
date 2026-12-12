@@ -1,7 +1,9 @@
 # moonrst — 纯 MoonBit 的 reStructuredText 解析器 + HTML5 渲染器
 
-按 `rst-功能清单-实现方式-依据.md` 的 F1.x–F7.x 清单实现：输入 RST 文本，输出 HTML5。
-不依赖 Python，不调用 docutils，全部逻辑用 MoonBit 编写。
+[更新日志](CHANGELOG.md) · [验证输出](#验证命令与实测输出) · [演示](#演示) · [诊断样例](examples/diagnostics/)
+
+按本项目自定的 F1–F7 功能编号实现：F1 行预处理、F2 块级结构、F3 显式标记与指令、F4 行内标记、F5 变换、F6 API 与 CLI、F7 对拍与工程门禁。输入 RST 文本，输出 HTML5。
+不依赖 Python，不调用 docutils，全部逻辑用 MoonBit 编写。F 编号只用于测试文件、提交信息与差异清单定位，不依赖仓库外文档。
 
 ## 目标规范
 
@@ -12,7 +14,7 @@
 ## 目标
 
 - 覆盖 reStructuredText 的块级结构、显式标记/指令、行内标记三层，并输出与 docutils html5 writer 结构一致的 HTML。
-- 分层与数据流固定为四层（对应清单 §3.0）：
+- 分层与数据流固定为四层：
 
 ```
 输入 String
@@ -58,6 +60,8 @@ moon build --target native    # 需 C 工具链（Windows 需 MSVC Build Tools�
 `moon.mod` 的 `preferred_target = "wasm-gc"`；本机与 CI 主门禁默认使用 wasm-gc。
 native 目标需 C 工具链，由 CI 的 native job 显式验证。
 
+**Windows 上 `moon update` 报 `拒绝访问。(os error 5)` 时**：这是依赖缓存目录的权限/占用错误，不是项目编译错误，且 `moon update` 不是必需步骤（`moon build`/`moon test` 会自动解析依赖）。可忽略的条件是随后 `moon check`、`moon build`、`moon test` 均成功；若其中任一失败，先关闭占用 `%USERPROFILE%\.moon` 的进程，或以对该目录有写权限的账户重跑，仍失败再删除 `%USERPROFILE%\.moon\cache` 后重试。
+
 ## 用法
 
 ### 库
@@ -84,10 +88,11 @@ moon run cmd/rst2html --target wasm-gc -- doc.rst --fragment  # 只输出片段
 
 ## 示例
 
-`examples/` 下两个示例（Windows PowerShell 与 Unix sh 各一套）：
+`examples/` 下有三类示例（Windows PowerShell 与 Unix sh 各一套）：
 
 - 单文件转换：`pwsh examples/single.ps1` / `sh examples/single.sh`
 - 目录批量转换：`pwsh examples/batch.ps1` / `sh examples/batch.sh`
+- 诊断样例：`moon run examples/diagnostics`，读取 `examples/diagnostics/bad.rst`（含非法 `:delim:`、`.. include::`、截断网格表），打印 `Document.messages` 与渲染结果中的 system-message 节点数。
 
 ```powershell
 $env:MOON_BIN="moon"
@@ -96,6 +101,22 @@ pwsh examples/batch.ps1           # 递归转换 examples/samples 下所有 .rst
 ```
 
 产物写入 `examples/output/`（已在 `.gitignore` 中忽略）。
+
+诊断样例 `moon run examples/diagnostics` 的实际输出：
+
+```text
+input: examples/diagnostics/bad.rst
+Document.messages: 3
+  [1] Error in "csv-table" directive:
+invalid option value: (option: "delim"; value: 'ab')
+'ab' invalid; must be a single character or a Unicode code.
+  [2] Error in "include" directive: include is not implemented in this release; it is the only missing standard directive (see tests/allowed-differences.md B1).
+  [3] Malformed table. Bottom border missing or corrupt.
+system-message nodes in body: 3
+body contains <table>: false
+```
+
+`Document.messages` 是 `Array[String]`，渲染时同一批诊断会落到 `<div class="system-message">` 节点；样例证明 `parse()` 返回的 `Document` 确实携带诊断，而不是只返回文档树。
 
 ## 测试
 
@@ -112,6 +133,67 @@ python tests/engineering_check.py          # F7.1–F7.6 工程项自检
 - `tests/fixtures/*.rst`：31 个对拍用例，覆盖节、列表、定义/字段/选项列表、行内（含"行内标记不可嵌套"的边界）、块与指令、表格、提示块与图片、目录与编号、间接目标、多行替换、副标题、新指令（line-block/default-role/role）、contents 深度/局部目录/anonymous 引用、csv-table 的 `delim/quote/escape`、`number-lines/widths/figwidth` 选项、表格的 `align/width/header-rows/stub-columns`、`sectnum :start:`、`meta` 指令。其中 `15-date`、`19-roles-unknown` 是错误路径，按 `tests/diff.py` 的 `SKIP` 表跳过（原因写在脚本里）；`13-header-footer`、`14-title`、`16-subtitle` 含文档级内容，走 standalone 对拍（fragment 下这些内容不渲染，会被误判为通过）；`30-meta` 额外对拍 `<head>` 内的 meta 标签。
 - 对拍脚本通过环境变量 `MOON_CLI` 指定 CLI 前缀，例如
   `$env:MOON_CLI="moon run cmd/rst2html --target wasm-gc --"`。
+
+### 验证命令与实测输出
+
+代码基线 `3e01b40`（0.2.2），Windows 11 + `moon 0.1.20261104`，`moon clean` 后执行。以下为原始输出，未删改。
+
+```text
+$ moon check --target wasm-gc --deny-warn
+Finished. moon: ran 11 tasks, now up to date
+# 退出码 0；--deny-warn 下无警告
+
+$ moon test
+Total tests: 135, passed: 135, failed: 0.
+# 退出码 0
+
+$ python tests/diff.py
+PASS 01-sections
+PASS 02-lists
+PASS 03-deflist-fieldlist
+PASS 04-inline
+PASS 05-blocks
+PASS 06-tables
+PASS 07-admonitions-images
+PASS 08-toc
+PASS 09-optionlist-literal
+PASS 10-target-notes
+PASS 11-raw
+PASS 12-class
+PASS 13-header-footer
+PASS 14-title
+SKIP 15-date: 错误路径：docutils 在 report_level=5 下不输出 system-message
+PASS 16-subtitle
+PASS 17-indirect-target
+PASS 18-replace-multiline
+SKIP 19-roles-unknown: 错误路径：未注册角色，docutils 静默文本 / 本项目 problematic span
+PASS 20-line-block
+PASS 21-default-role
+PASS 22-role
+PASS 23-contents-depth
+PASS 24-anonymous-ref
+PASS 25-title-after-target
+PASS 26-csv-delim
+PASS 27-directive-options
+PASS 28-table-options
+PASS 29-contents-sectnum
+PASS 30-meta
+PASS 31-inline-nesting
+
+29 passed, 0 failed, 2 skipped, 31 total
+# 退出码 0
+```
+
+`moon fmt --check` 退出码 0；CI 的 wasm-gc job 执行同一命令。
+
+### CI 与仓库公开性
+
+0.2.2 的 CI 运行：run `48985902696`，head `3e01b40`，`check / build / test (wasm-gc)` 与 `build / test (native)` 均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/48985902696>。逐 job/step 结论见 `docs/ci-evidence.md`（由 GitHub API 生成）。仓库为 public（GitHub API 返回 `"private": false`）。
+
+## 演示
+
+- 无声演示视频（4 分 10 秒）：[docs/demo.mp4](docs/demo.mp4)。画面包含 HEAD SHA、`moon test`、`sh examples/single.sh`、`sh examples/batch.sh`、生成的 HTML、诊断样例、`python tests/diff.py` 与 CI run。视频由实际命令输出和生成页面截图合成，不是桌面录制，无配音。
+- 现场录制分镜与复现步骤：[docs/demo-script.md](docs/demo-script.md)。
 
 ## 支持范围
 
@@ -133,7 +215,7 @@ python tests/engineering_check.py          # F7.1–F7.6 工程项自检
 
 ### 最终范围之外（不属于 RST 规范）
 
-- **不做 Sphinx 扩展**：`:ref:`、`:doc:`、toctree、domain 等均不在范围（清单 F4.10 明确第一版不做 `ref`）。
+- **不做 Sphinx 扩展**：`:ref:`、`:doc:`、toctree、domain 等均不在范围（F4.10 约定第一版不做 `ref`）。
 - **不做本地化**：仅英文；指令名/角色名不接受本地化别名。
 - **不做非 HTML writer**：LaTeX/ODT/man 等不实现。
 

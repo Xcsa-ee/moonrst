@@ -201,11 +201,11 @@ PASS 31-inline-nesting
 
 ### CI 与仓库公开性
 
-当前 master（`6a3817b`）的 CI 运行：run `48989562632`，head `6a3817b0816c421efd48a3864d251c818d313338`，`check / build / test (wasm-gc)` 与 `build / test (native)` 均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/48989562632>。逐 job/step conclusion 原文与匿名 API 取证时间见 [docs/ci-evidence.md](docs/ci-evidence.md)。仓库为 public（GitHub API 返回 `"private": false`）。此前 `48985902696`（head `3e01b40`，0.2.2 发布提交）同样 success，但 head 不是当前 master，已从证据口径中移除。
+当前 master（`6a3817b`）的 CI 运行：run `48989562632`，head `6a3817b0816c421efd48a3864d251c818d313338`，`check / build / test (wasm-gc)` 与 `build / test (native)` 均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/48989562632>。逐 job/step conclusion 原文与匿名 API 取证时间见 [docs/ci-evidence.md](docs/ci-evidence.md)。仓库为 public（GitHub API 返回 `"private": false`）。此前 `48985902696`（head `3e01b40`，0.2.2 发布提交）同样 success，但 head 不是当前 master，已从证据口径中移除。任何写入 run id 的文档提交都会再次改变 master HEAD，因此本文固定引用**代码基线** `6a3817b` 的 run；文档提交自身的 run 可在 <https://github.com/Xcsa-ee/moonrst/actions> 按最新 head 直接核对，其构建内容与代码基线相同。
 
 ## 开发时间线与提交说明
 
-开发起止：2026-12-06 00:23 至 2026-12-12 23:08（+0800）。仓库共 22 条提交，`git log --date=iso` 实测分布为：12-06 14 条、12-07 3 条、12-08 3 条、12-12 2 条。没有倒签日期，也没有改写历史。
+开发起止：2026-12-06 00:23 至 2026-12-12 23:08（+0800）。截至代码基线 `6a3817b`，仓库共 22 条提交；本轮验收文档提交另计，不改变代码与测试基线。`git log --date=iso` 实测分布为：12-06 14 条、12-07 3 条、12-08 3 条、12-12 2 条。没有倒签日期，也没有改写历史。
 
 **为什么集中在 12-06**：项目在本地从零实现，首日完成 L1–L4 主链路、指令与测试骨架后一次性推送，因此 00:23–23:51 之间有 14 条提交；随后按对拍失败和验收意见逐条修复，12-07、12-08、12-12 各有少量提交。集中推送是开发方式造成的，不代表提交是事后补造：每条提交都对应可复现的代码差异与测试变化。
 

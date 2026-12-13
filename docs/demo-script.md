@@ -15,4 +15,6 @@
 
 录制要点：终端字号调到 18pt 以上；先 `moon clean` 再录，避免缓存让命令瞬间结束；不要剪辑掉失败输出；若 `moon update` 出现 `os error 5`，按 README 安装节的说明处理并保留画面。
 
-本仓库附带的 `docs/demo.mp4` 是按上述命令的真实输出与生成页面截图合成的无声演示（非桌面录制），用于无法现场演示时快速核对；真人讲解版可按本脚本重录。
+`docs/demo-recording.mp4` 是 2026-12-13 按本脚本在独立终端窗口采集的真实屏幕录制（3 分 48 秒，1 fps，未剪辑）：第一帧显示 `git rev-parse HEAD` 的 `6a3817b`，随后覆盖 `moon test`、`sh examples/single.sh`、`sh examples/batch.sh`、`moon run examples/diagnostics`、`python tests/diff.py` 五条命令及退出码，结尾停在 `29 passed, 0 failed, 2 skipped, 31 total`。该录制不含浏览器打开 HTML 的段落（第 11 行）与 CI 页面段落（第 14 行），这两段可按脚本现场演示。
+
+旧文件 `docs/demo-synthetic-not-recording.mp4` 是早前按命令输出与页面截图合成的无声演示，**不是桌面录制**，文件名已显式标注，仅作历史保留。

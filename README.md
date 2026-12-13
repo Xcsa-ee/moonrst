@@ -1,6 +1,6 @@
 # moonrst — 纯 MoonBit 的 reStructuredText 解析器 + HTML5 渲染器
 
-[更新日志](CHANGELOG.md) · [验证输出](#验证命令与实测输出) · [演示](#演示) · [诊断样例](examples/diagnostics/)
+[更新日志](CHANGELOG.md) · [完整验证输出](docs/verify-output.txt) · [演示](#演示) · [发布证据](docs/publish-evidence.md) · [开发时间线](#开发时间线与提交说明) · [诊断样例](examples/diagnostics/)
 
 按本项目自定的 F1–F7 功能编号实现：F1 行预处理、F2 块级结构、F3 显式标记与指令、F4 行内标记、F5 变换、F6 API 与 CLI、F7 对拍与工程门禁。输入 RST 文本，输出 HTML5。
 不依赖 Python，不调用 docutils，全部逻辑用 MoonBit 编写。F 编号只用于测试文件、提交信息与差异清单定位，不依赖仓库外文档。
@@ -136,7 +136,20 @@ python tests/engineering_check.py          # F7.1–F7.6 工程项自检
 
 ### 验证命令与实测输出
 
-代码基线 `3e01b40`（0.2.2），Windows 11 + `moon 0.1.20261104`，`moon clean` 后执行。以下为原始输出，未删改。
+代码基线 `6a3817b`（0.2.2），Windows 11 + `moon 0.1.20261104`，`moon clean` 后执行。下一节只贴三条核心输出；**8 条命令的完整原始输出、退出码与耗时**（含 `moon fmt --check`、`moon build --target wasm-gc`、`moon test --target wasm-gc`、`tests/cli_test.py`、`tests/engineering_check.py`）见 [docs/verify-output.txt](docs/verify-output.txt)，取证时间 2026-12-13。
+
+| # | 命令 | 退出码 | 耗时 |
+|---|---|---|---|
+| 1 | `moon fmt --check` | 0 | 2.6s |
+| 2 | `moon check --target wasm-gc --deny-warn` | 0 | 1.2s |
+| 3 | `moon build --target wasm-gc` | 0 | 1.0s |
+| 4 | `moon test --target wasm-gc` | 0 | 1.6s |
+| 5 | `moon test` | 0 | 0.3s |
+| 6 | `python tests/diff.py` | 0 | 9.6s |
+| 7 | `python tests/cli_test.py` | 0 | 2.4s |
+| 8 | `python tests/engineering_check.py` | 0 | 0.1s |
+
+第 4、5 条均为 `Total tests: 135, passed: 135, failed: 0.`；`moon.mod` 的 `preferred_target = "wasm-gc"`，因此 `moon test` 走 wasm-gc，native 目标由 CI 的 native job 单独执行。
 
 ```text
 $ moon check --target wasm-gc --deny-warn
@@ -188,12 +201,54 @@ PASS 31-inline-nesting
 
 ### CI 与仓库公开性
 
-0.2.2 的 CI 运行：run `48985902696`，head `3e01b40`，`check / build / test (wasm-gc)` 与 `build / test (native)` 均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/48985902696>。逐 job/step 结论见 `docs/ci-evidence.md`（由 GitHub API 生成）。仓库为 public（GitHub API 返回 `"private": false`）。
+当前 master（`6a3817b`）的 CI 运行：run `48989562632`，head `6a3817b0816c421efd48a3864d251c818d313338`，`check / build / test (wasm-gc)` 与 `build / test (native)` 均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/48989562632>。逐 job/step conclusion 原文与匿名 API 取证时间见 [docs/ci-evidence.md](docs/ci-evidence.md)。仓库为 public（GitHub API 返回 `"private": false`）。此前 `48985902696`（head `3e01b40`，0.2.2 发布提交）同样 success，但 head 不是当前 master，已从证据口径中移除。
+
+## 开发时间线与提交说明
+
+开发起止：2026-12-06 00:23 至 2026-12-12 23:08（+0800）。仓库共 22 条提交，`git log --date=iso` 实测分布为：12-06 14 条、12-07 3 条、12-08 3 条、12-12 2 条。没有倒签日期，也没有改写历史。
+
+**为什么集中在 12-06**：项目在本地从零实现，首日完成 L1–L4 主链路、指令与测试骨架后一次性推送，因此 00:23–23:51 之间有 14 条提交；随后按对拍失败和验收意见逐条修复，12-07、12-08、12-12 各有少量提交。集中推送是开发方式造成的，不代表提交是事后补造：每条提交都对应可复现的代码差异与测试变化。
+
+**功能性提交与解决的问题**：
+
+| SHA | 日期 | 解决的问题 |
+|---|---|---|
+| `0a241a9` | 12-06 | 初始实现：RST 解析器 + HTML5 渲染器主链路 |
+| `a22d150` | 12-06 | standalone fixture 改为比较真实文档级内容 |
+| `c87683b` | 12-06 | 替换定义中的 `date` 不再回显格式串 |
+| `9668171` | 12-06 | 补 `line-block` / `default-role` / `role` 三个指令 |
+| `928c978` | 12-06 | 修 `contents` id、auto-toc、前置目标阻断标题提升 |
+| `70cdbba` | 12-06 | `csv-table` 分隔选项生效、四个指令选项落地 |
+| `8de5045` | 12-07 | 表格/目录/节编号选项落地，`:name:` 统一实现 |
+| `3f97f86` | 12-08 | 实现 `meta` 指令；禁止行内标记嵌套（0.2.0） |
+| `c868be6` | 12-08 | `meta` 块顺序对齐 docutils；版本升 0.2.1 |
+| `3e01b40` | 12-12 | 第三方声明、表格负向诊断、`include` 缺口显式化（0.2.2） |
+| `beb8be4` / `197f0f7` / `9d073bb` | 12-06 | CI：锁定 wasm-gc、增加 native job、本地绝对路径守卫 |
+| `533b3ab` / `e5f8759` / `9013942` | 12-07/08 | 差异清单登记与按最终范围重排 |
+| `6a3817b` | 12-12 | 验收证据：CHANGELOG、验证输出、CI 记录、诊断样例、演示 |
+
+其余 5 条为纯格式化（`1f32568`）、申报书增删（`7635c47`、`674f5e8`、`864b4a3`）与一次 merge（`a74679e`）。按此口径，22 条中 17 条为功能与工程实质变更。
+
+**真实处理记录**（均为实际创建，未倒签）：
+
+| 记录 | 标题 | 状态 | 链接 |
+|---|---|---|---|
+| Issue #1 | 验收 P0：版本、测试数、README 引用与 CHANGELOG | closed | <https://github.com/Xcsa-ee/moonrst/issues/1> |
+| Issue #2 | 验收 P1/P2：CI 证据、演示材料、诊断样例与验证输出 | closed | <https://github.com/Xcsa-ee/moonrst/issues/2> |
+| PR #3 | docs: 补齐验收证据（CHANGELOG、验证输出、CI 记录、诊断样例与演示） | merged（squash，合并提交 `6a3817b`） | <https://github.com/Xcsa-ee/moonrst/pull/3> |
+
+## 发布证据
+
+- 包页面：<https://mooncakes.io/docs/Xcsa-ee/moonrst>，页面显示 `0.2.2 (latest)` 与 `moon add Xcsa-ee/moonrst@0.2.2`。
+- 清单 API：`version=0.2.2`、`latest_version=0.2.2`、`build_status=success`、`created_at=2026-12-12T14:31:45.716855+00:00`。
+- 干净空模块 `moon add Xcsa-ee/moonrst@0.2.2` + `moon build` 的原始输出、页面截图与取证时间见 [docs/publish-evidence.md](docs/publish-evidence.md)。
+- 注意：mooncakes 0.2.2 页面展示的是发布时的 README 快照，其中仍有 `rst-功能清单-实现方式-依据.md` 的旧引用；该引用已在本仓库 HEAD 删除并改为直接描述 F1–F7。包页文本只有下次发布才会同步，当前包内容与 0.2.2 源码不受影响。
 
 ## 演示
 
-- 无声演示视频（4 分 10 秒）：[docs/demo.mp4](docs/demo.mp4)。画面包含 HEAD SHA、`moon test`、`sh examples/single.sh`、`sh examples/batch.sh`、生成的 HTML、诊断样例、`python tests/diff.py` 与 CI run。视频由实际命令输出和生成页面截图合成，不是桌面录制，无配音。
-- 现场录制分镜与复现步骤：[docs/demo-script.md](docs/demo-script.md)。
+- 真实屏幕录制（3 分 48 秒，无声）：[docs/demo-recording.mp4](docs/demo-recording.mp4)。录制对象是仓库根目录的独立终端窗口，未剪辑、未跳步；第一帧为 `git rev-parse HEAD` 输出 `6a3817b0816c421efd48a3864d251c818d313338`，随后依次执行 `moon test`、`sh examples/single.sh`、`sh examples/batch.sh`、`moon run examples/diagnostics`、`python tests/diff.py`，保留各自退出码与原始输出。
+- 旧版 4 分 10 秒视频保留为 [docs/demo-synthetic-not-recording.mp4](docs/demo-synthetic-not-recording.mp4)：文件名已显式标注 synthetic / not recording。它是按命令输出与页面截图**合成**的无声演示，**不是桌面录制**，只用于快速核对画面，不作为“关键场景得到验证”的证据。
+- 录屏分镜与复现步骤：[docs/demo-script.md](docs/demo-script.md)。
 
 ## 支持范围
 

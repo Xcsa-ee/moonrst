@@ -15,8 +15,8 @@ Finished. moon: ran 11 tasks, now up to date
 ===== [3/8] moon build --target wasm-gc =====
 Finished. moon: ran 6 tasks, now up to date
 Artifacts:
-  Xcsa-ee/moonrst/cmd/rst2html          wasm-gc  E:\光的项目\moonrst\_build\wasm-gc\debug\build\cmd\rst2html\rst2html.wasm
-  Xcsa-ee/moonrst/examples/diagnostics  wasm-gc  E:\光的项目\moonrst\_build\wasm-gc\debug\build\examples\diagnostics\diagnostics.wasm
+  Xcsa-ee/moonrst/cmd/rst2html          wasm-gc  <repo>\_build\wasm-gc\debug\build\cmd\rst2html\rst2html.wasm
+  Xcsa-ee/moonrst/examples/diagnostics  wasm-gc  <repo>\_build\wasm-gc\debug\build\examples\diagnostics\diagnostics.wasm
 [exit=0 elapsed=1s]
 
 ===== [4/8] moon test --target wasm-gc =====

@@ -201,7 +201,7 @@ PASS 31-inline-nesting
 
 ### CI 与仓库公开性
 
-当前 master（`6a3817b`）的 CI 运行：run `48989562632`，head `6a3817b0816c421efd48a3864d251c818d313338`，`check / build / test (wasm-gc)` 与 `build / test (native)` 均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/48989562632>。逐 job/step conclusion 原文与匿名 API 取证时间见 [docs/ci-evidence.md](docs/ci-evidence.md)。仓库为 public（GitHub API 返回 `"private": false`）。此前 `48985902696`（head `3e01b40`，0.2.2 发布提交）同样 success，但 head 不是当前 master，已从证据口径中移除。任何写入 run id 的文档提交都会再次改变 master HEAD，因此本文固定引用**代码基线** `6a3817b` 的 run；文档提交自身的 run 可在 <https://github.com/Xcsa-ee/moonrst/actions> 按最新 head 直接核对，其构建内容与代码基线相同。
+代码基线 `6a3817b` 的 CI 运行：run `48989562632`，head `6a3817b0816c421efd48a3864d251c818d313338`，`check / build / test (wasm-gc)` 与 `build / test (native)` 均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/48989562632>。逐 job/step conclusion 原文与匿名 API 取证时间见 [docs/ci-evidence.md](docs/ci-evidence.md)。仓库为 public（GitHub API 返回 `"private": false`）。此前 `48985902696`（head `3e01b40`，0.2.2 发布提交）同样 success，但 head 不是该代码基线，已从证据口径中移除。任何写入 run id 的文档提交都会再次改变 master HEAD，因此本文固定引用**代码基线** `6a3817b` 的 run；文档提交自身的 run 可在 <https://github.com/Xcsa-ee/moonrst/actions> 按最新 head 直接核对，其构建内容与代码基线相同。
 
 ## 开发时间线与提交说明
 

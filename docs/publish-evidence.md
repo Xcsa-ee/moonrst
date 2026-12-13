@@ -40,7 +40,7 @@
 
 ```text
 $ moon new %TEMP%\moonrst-consumer-022 --user demo --name consumer
-Created demo/consumer at C:\Users\1510\AppData\Local\Temp\moonrst-consumer-022
+Created demo/consumer at %TEMP%\moonrst-consumer-022
 
 $ moon add Xcsa-ee/moonrst@0.2.2
 Registry index updated successfully
@@ -56,7 +56,7 @@ import {
 $ moon build
 Artifacts:
 Finished. moon: ran 2 tasks, now up to date
-  demo/consumer/cmd/main  wasm  C:\Users\1510\AppData\Local\Temp\moonrst-consumer-022\_build\wasm\debug\build\cmd\main\main.wasm
+  demo/consumer/cmd/main  wasm  %TEMP%\moonrst-consumer-022\_build\wasm\debug\build\cmd\main\main.wasm
 exit=0 elapsed=0.5s
 ```
 

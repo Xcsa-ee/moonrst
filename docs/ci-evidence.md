@@ -18,6 +18,10 @@
 
 **口径说明**：本文件本身若随文档提交进入仓库，会再次改变 master HEAD；因此这里固定引用**代码基线** `6a3817b` 的 run。文档提交只改材料，不改变构建与测试结果；其自身 run 可在运行列表按最新 head 核对。
 
+## 后续文档提交的运行
+
+2026-12-13 的文档提交 `ee2d24f` 触发 run `49074113800`，`check / build / test (wasm-gc)` 与 `build / test (native)` 均 success，失败 step 为空：<https://github.com/Xcsa-ee/moonrst/actions/runs/49074113800>。该 run 的 `head_sha` 是文档提交而非代码基线，故不替换上文的代码证据，只证明文档改动没有破坏构建。
+
 ## Job：`check / build / test (wasm-gc)` — success
 
 job 页面：<https://github.com/Xcsa-ee/moonrst/actions/runs/48989562632/job/150680729297>

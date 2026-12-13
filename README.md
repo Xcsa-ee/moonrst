@@ -246,7 +246,7 @@ PASS 31-inline-nesting
 
 ## 演示
 
-- 真实屏幕录制（3 分 48 秒，无声）：[docs/demo-recording.mp4](docs/demo-recording.mp4)。录制对象是仓库根目录的独立终端窗口，未剪辑、未跳步；第一帧为 `git rev-parse HEAD` 输出 `6a3817b0816c421efd48a3864d251c818d313338`，随后依次执行 `moon test`、`sh examples/single.sh`、`sh examples/batch.sh`、`moon run examples/diagnostics`、`python tests/diff.py`，保留各自退出码与原始输出。
+- 真实窗口录屏（3 分 48 秒，1 fps 采样，无声）：[docs/demo-recording.mp4](docs/demo-recording.mp4)。录制对象是仓库根目录的独立终端窗口，像素来自实际窗口渲染，未剪辑、未拼接、未用截图合成；第一帧为 `git rev-parse HEAD` 输出 `6a3817b0816c421efd48a3864d251c818d313338`，随后依次执行 `moon test`、`sh examples/single.sh`、`sh examples/batch.sh`、`moon run examples/diagnostics`、`python tests/diff.py`，保留各自退出码与原始输出。
 - 旧版 4 分 10 秒视频保留为 [docs/demo-synthetic-not-recording.mp4](docs/demo-synthetic-not-recording.mp4)：文件名已显式标注 synthetic / not recording。它是按命令输出与页面截图**合成**的无声演示，**不是桌面录制**，只用于快速核对画面，不作为“关键场景得到验证”的证据。
 - 录屏分镜与复现步骤：[docs/demo-script.md](docs/demo-script.md)。
 

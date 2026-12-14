@@ -201,7 +201,7 @@ PASS 31-inline-nesting
 
 ### CI 与仓库公开性
 
-代码基线 `6a3817b` 的 CI 运行：run `48989562632`，head `6a3817b0816c421efd48a3864d251c818d313338`，`check / build / test (wasm-gc)` 与 `build / test (native)` 均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/48989562632>。逐 job/step conclusion 原文与匿名 API 取证时间见 [docs/ci-evidence.md](docs/ci-evidence.md)。仓库为 public（GitHub API 返回 `"private": false`）。此前 `48985902696`（head `3e01b40`，0.2.2 发布提交）同样 success，但 head 不是该代码基线，已从证据口径中移除。任何写入 run id 的文档提交都会再次改变 master HEAD，因此本文固定引用**代码基线** `6a3817b` 的 run；文档提交自身的 run 可在 <https://github.com/Xcsa-ee/moonrst/actions> 按最新 head 直接核对，其构建内容与代码基线相同。
+代码基线 `6a3817b` 的 CI 运行：run `48989562632`，head `6a3817b0816c421efd48a3864d251c818d313338`，`check / build / test (wasm-gc)` 与 `build / test (native)` 均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/48989562632>。逐 job/step conclusion 原文与匿名 API 取证时间见 [docs/ci-evidence.md](docs/ci-evidence.md)。仓库为 public（GitHub API 返回 `"private": false`）。此前 `48985902696`（head `3e01b40`，0.2.2 发布提交）同样 success，但 head 不是该代码基线，已从证据口径中移除。任何写入 run id 的文档提交都会再次改变 master HEAD，因此本文固定引用**代码基线** `6a3817b` 的 run；文档提交自身的 run 可在 <https://github.com/Xcsa-ee/moonrst/actions> 按最新 head 直接核对，其构建内容与代码基线相同。截至 `926bc4f` 的 4 条验收文档提交（`e5f316b`、`784c863`、`ee2d24f`、`926bc4f`）的 run 记录见 `docs/ci-evidence.md`：其中 `784c863` 的 run `49074003779` 在 `no local absolute paths` 步骤失败（由 `e5f316b` 引入的本机绝对路径引起，`moon check/build/test` 仍 success），`ee2d24f` 修复后 run `49074113800` 与 `926bc4f` 的 run `49074216434` 两个 job 均 success。
 
 ## 开发时间线与提交说明
 
@@ -246,7 +246,7 @@ PASS 31-inline-nesting
 
 ## 演示
 
-- 真实窗口录屏（3 分 48 秒，1 fps 采样，无声）：[docs/demo-recording.mp4](docs/demo-recording.mp4)。录制对象是仓库根目录的独立终端窗口，像素来自实际窗口渲染，未剪辑、未拼接、未用截图合成；第一帧为 `git rev-parse HEAD` 输出 `6a3817b0816c421efd48a3864d251c818d313338`，随后依次执行 `moon test`、`sh examples/single.sh`、`sh examples/batch.sh`、`moon run examples/diagnostics`、`python tests/diff.py`，保留各自退出码与原始输出。
+- 真实窗口录屏（3 分 48 秒，1 fps 采样，无声）：[docs/demo-recording.mp4](docs/demo-recording.mp4)。**为什么是 1 fps**：采集脚本用 Windows GDI `PrintWindow` 每秒抓取 1 帧窗口像素（mp4 `stts` 记录 228 帧 × 1 秒，合计 228 秒），再由 ffmpeg 编码成 mp4；不是剪辑，也不是从更高帧率抽帧。录制对象是仓库根目录的独立终端窗口，像素来自实际窗口渲染，未剪辑、未拼接、未用截图合成；第一帧为 `git rev-parse HEAD` 输出 `6a3817b0816c421efd48a3864d251c818d313338`，随后依次执行 `moon test`、`sh examples/single.sh`、`sh examples/batch.sh`、`moon run examples/diagnostics`、`python tests/diff.py`，保留各自退出码与原始输出。
 - 旧版 4 分 10 秒视频保留为 [docs/demo-synthetic-not-recording.mp4](docs/demo-synthetic-not-recording.mp4)：文件名已显式标注 synthetic / not recording。它是按命令输出与页面截图**合成**的无声演示，**不是桌面录制**，只用于快速核对画面，不作为“关键场景得到验证”的证据。
 - 录屏分镜与复现步骤：[docs/demo-script.md](docs/demo-script.md)。
 

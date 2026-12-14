@@ -1,6 +1,6 @@
-# CI 证据（0.2.2，master 6a3817b）
+# CI 证据（0.2.2，代码基线 6a3817b；文档基线 926bc4f）
 
-取证时间：2026-12-13（Asia/Shanghai）。数据源为 GitHub REST API 匿名请求，仓库 `private: false`、默认分支 `master`：
+取证时间：2026-12-13（Asia/Shanghai）；2026-12-14（Asia/Shanghai）复核 API 返回值与本文一致。数据源为 GitHub REST API 匿名请求，仓库 `private: false`、默认分支 `master`：
 
 - 运行列表：<https://api.github.com/repos/Xcsa-ee/moonrst/actions/runs?per_page=5>
 - 本次 run：<https://api.github.com/repos/Xcsa-ee/moonrst/actions/runs/48989562632>
@@ -20,7 +20,18 @@
 
 ## 后续文档提交的运行
 
-2026-12-13 的文档提交 `ee2d24f` 触发 run `49074113800`，`check / build / test (wasm-gc)` 与 `build / test (native)` 均 success，失败 step 为空：<https://github.com/Xcsa-ee/moonrst/actions/runs/49074113800>。该 run 的 `head_sha` 是文档提交而非代码基线，故不替换上文的代码证据，只证明文档改动没有破坏构建。
+2026-12-13 同一轮文档提交共 4 条（`e5f316b`、`784c863`、`ee2d24f`、`926bc4f`），均只改文档，不改代码。GitHub API 运行列表：
+
+| 文档提交 | run id | 结论 |
+|---|---|---|
+| `e5f316b` | 无 | API 按 head_sha 查询 `total_count=0`，无对应 run |
+| `784c863` | [49074003779](https://github.com/Xcsa-ee/moonrst/actions/runs/49074003779) | `build / test (native)` success；`check / build / test (wasm-gc)` failure（`moon fmt/check/build/test` 均 success，失败的是第 10 步 `no local absolute paths`） |
+| `ee2d24f` | [49074113800](https://github.com/Xcsa-ee/moonrst/actions/runs/49074113800) | 两个 job 均 success，失败 step 为空 |
+| `926bc4f`（本次记录时 HEAD） | [49074216434](https://github.com/Xcsa-ee/moonrst/actions/runs/49074216434) | 两个 job 均 success |
+
+`784c863` 失败原因：上一提交 `e5f316b` 在 `docs/publish-evidence.md`、`docs/verify-output.txt` 写入了本机用户目录与仓库盘符的绝对路径，被 CI 的 `no local absolute paths` 步骤拦截；`ee2d24f` 将两处替换为 `%TEMP%` 与 `<repo>` 后通过。该失败是文档内容合规问题，`moon check`/`build`/`test` 在失败 run 中仍为 success。`926bc4f` 的 run `49074216434` 的 `head_sha` 是文档提交而非代码基线，故不替换上文的代码证据，只证明文档改动没有破坏构建。
+
+**独立复核**：2026-12-14 通过浏览器上下文匿名请求 GitHub REST API 复核：run `48989562632` 的 `head_sha=6a3817b0816c421efd48a3864d251c818d313338`、`status=completed`、`conclusion=success`，两个 job 均 `completed/success`、无失败 step；与本文一致。
 
 ## Job：`check / build / test (wasm-gc)` — success
 

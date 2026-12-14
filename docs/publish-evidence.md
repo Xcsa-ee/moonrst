@@ -1,6 +1,6 @@
 # 发布证据（mooncakes.io）
 
-取证时间：2026-12-13（Asia/Shanghai）。
+取证时间：2026-12-13（Asia/Shanghai）；2026-12-14（Asia/Shanghai）通过浏览器上下文匿名请求 `GET https://mooncakes.io/api/v0/manifest/Xcsa-ee/moonrst` 复核：`module=Xcsa-ee/moonrst`、`version=0.2.2`、`latest_version=0.2.2`、`build_status=success`、`license=Apache-2.0`、`created_at=2026-12-12T14:31:45.716855+00:00`、`yanked=false`，与下文一致。
 
 ## 包页面
 

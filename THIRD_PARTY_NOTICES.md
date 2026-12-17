@@ -9,19 +9,16 @@
 - **项目名**：Docutils（Python 文档工具集，reStructuredText 的事实标准实现）
 - **仓库**：<https://github.com/docutils/docutils>
 - **官网**：<https://docutils.sourceforge.io/>
-- **许可证全名**：主体为 **Public Domain**（公有领域奉献）；例外文件分别采用 **BSD 2-Clause License**、**BSD 3-Clause License**、**GNU General Public License v3.0 or later**。上游 `COPYING.rst`（0.23.1）列出的例外为：
-  - `docutils/utils/smartquotes.py`、`docutils/utils/math/latex2mathml.py`、`docutils/utils/math/math2html.py`、`docutils/writers/html5_polyglot/math.css` 等：BSD-2-Clause；
-  - `tools/editors/emacs/rst.el`：GPL-3.0-or-later；
-  - 其余例外文件见上游 `COPYING.rst` 的 *Exceptions* 一节。
+- **许可证全名**：主体为 **Public Domain**（公有领域奉献）；例外文件见上游 `COPYING.rst` 的 *Exceptions* 一节：`docutils/utils/smartquotes.py` 标注含 revised BSD 3-Clause 声明、按 BSD-2-Clause 发布；`docutils/utils/math/latex2mathml.py`、`docutils/utils/math/math2html.py`、`docutils/writers/html5_polyglot/math.css`、`docutils/writers/_html_base.py`、`docutils/__main__.py` 等一组文件按 BSD-2-Clause 发布；`tools/editors/emacs/rst.el` 按 GPL-3.0-or-later 发布。核对依据：<https://docutils.sourceforge.io/COPYING.html>（2026-12-15 抓取，页面 Generated on 2026-10-10）与 PyPI docutils 0.23.1 元数据。
 - **本项目使用范围**：**仅行为对齐**。以 Docutils 0.23.1 的官方文档（reStructuredText Markup Specification、指令与选项参考）和实测输出为解析与 HTML5 渲染的对拍基准，用 `python -m docutils --writer=html5` 生成基准 HTML，再由 `tests/diff.py` 逐段比较。
 - **特别声明**：Docutils **仅按其官方文档与实测输出实现，未复制源码**；本项目不包含 Docutils 的任何 Python 文件、CSS 或测试数据。
 
 ## 2. flying-sheep/rust-rst
 
-- **项目名**：rust-rst（crates.io 包名 `rst`）
+- **项目名**：rust-rst（crates.io 包名 `rst`；四个 crate 的 `Cargo.toml` 均标注 `license = 'MIT OR Apache-2.0'`）
 - **仓库**：<https://github.com/flying-sheep/rust-rst>
-- **许可证全名**：**Apache License 2.0** 与 **MIT License** 双许可（仓库内 `LICENSE-APACHE`、`LICENSE-MIT`）
-- **本项目使用范围**：**仅分层参考**。参考其 `parser → document_tree → renderer` 的三段式模块划分与文档树节点组织思路，未复制任何 Rust 源码，也未使用其 `docutils.dtd`、`soextblx.dtd` 等资源文件。
+- **许可证全名**：**MIT License** 与 **Apache License 2.0** 双许可（仓库内 `LICENSE-MIT`、`LICENSE-APACHE`；原文：<https://github.com/flying-sheep/rust-rst/blob/main/LICENSE-MIT>、<https://github.com/flying-sheep/rust-rst/blob/main/LICENSE-APACHE>，2026-12-15 GitHub API 抓取核对，默认分支 `main`）
+- **本项目使用范围（参考范围）**：**仅分层参考**。参考其 `parser → document_tree → renderer` 的三段式模块划分与文档树节点组织思路，未复制任何 Rust 源码，也未使用其 `docutils.dtd`、`soextblx.dtd` 等资源文件。
 
 ## Apache-2.0 归属声明
 
@@ -45,5 +42,5 @@ limitations under the License.
 
 关于上游归属：
 
-- 截至 2026-12-12，Docutils 0.23.1 的发行包与 flying-sheep/rust-rst 仓库均未提供 `NOTICE` 文件；本项目也未复制其文件，因此没有需要转发的 NOTICE 内容。
+- 本次核对（2026-12-15）：flying-sheep/rust-rst 仓库根目录仅见 `LICENSE-APACHE` 与 `LICENSE-MIT`，未见 `NOTICE`；Docutils 的 `COPYING.rst`/`COPYING.html` 也以许可证与例外声明为主，未见需要随项目转发的 `NOTICE` 内容。本项目未复制上游文件，因此没有需要转发的 NOTICE 内容。
 - 若未来引入任何上游代码或资源，将在本文件中补充对应版权声明、许可证全文与 NOTICE 内容，并在提交信息中注明来源。

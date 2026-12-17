@@ -1,12 +1,12 @@
-# CI 证据（代码基线 6a3817b；PR #4 合并 266f7d5；PR #6 合并 HEAD bc181b5）
+# CI 证据（代码基线 6a3817b；PR #4 合并 266f7d5；PR #6 合并 bc181b5；当前验证 HEAD a26abc4）
 
 取证时间：2026-12-13（Asia/Shanghai）；2026-12-14、2026-12-15 复核；2026-12-17 通过 GitHub REST API 与 `gh api` 多次复核。数据源为 GitHub REST API，仓库 `private: false`、默认分支 `master`：
 
 - 仓库：<https://api.github.com/repos/Xcsa-ee/moonrst>
 - 提交列表：<https://api.github.com/repos/Xcsa-ee/moonrst/commits?per_page=100>
 - 运行列表：<https://api.github.com/repos/Xcsa-ee/moonrst/actions/runs?per_page=10>
-- 当前 HEAD（PR #6 合并）最新 run：<https://api.github.com/repos/Xcsa-ee/moonrst/actions/runs/50060658296>
-- 当前 HEAD 最新 run 的 job/step：<https://api.github.com/repos/Xcsa-ee/moonrst/actions/runs/50060658296/jobs>
+- 当前验证 HEAD 最新 run：<https://api.github.com/repos/Xcsa-ee/moonrst/actions/runs/50066548376>
+- 当前验证 HEAD 最新 run 的 job/step：<https://api.github.com/repos/Xcsa-ee/moonrst/actions/runs/50066548376/jobs>
 
 ## 基线与提交数（2026-12-17 复核）
 
@@ -16,26 +16,25 @@
 | 0.2.2 代码基线（验收文档 PR #3 合并） | `6a3817b` | 22 | `src/`、`cmd/`、`tests/` 的最终代码状态 |
 | 文档基线 | `926bc4f` | 26 | 2026-12-13 文档提交（`e5f316b`、`784c863`、`ee2d24f`、`926bc4f`） |
 | PR #4 合并 HEAD | `266f7d5` | 30 | 2026-12-17；验收证据与新样例合并 |
-| 当前 HEAD（PR #6 合并） | `bc181b5` | 33 | 2026-12-17；`git diff --name-only 6a3817b..bc181b5` 仅列出 `README.md`、`THIRD_PARTY_NOTICES.md`、`docs/`、`examples/`、`tests/allowed-differences.md`，无 `src/`、`cmd/` 代码与 `tests/fixtures/` 变更 |
+| PR #6 合并 HEAD | `bc181b5` | 33 | 2026-12-17；官网“参赛必读”截图、PowerShell 验证输出合并 |
+| 后续文档提交 | `7538e0a` | 34 | 2026-12-17；CI run 截图与 bc181b5 验证证据同步 |
+| 当前验证 HEAD | `a26abc4` | 35 | 2026-12-17；记录 7538e0a 的 CI run；`git diff --name-only 6a3817b..a26abc4` 无 `src/`、`cmd/` 代码与 `tests/fixtures/` 变更 |
 
-`git log --date=short --pretty=format:%ad` 实测本地（+0800）分布：12-06 14 条、12-07 3 条、12-08 3 条、12-12 2 条、12-13 4 条、12-14 3 条、12-17 4 条，合计 33 条。按 UTC 日期换算：首两条 `2026-12-06T00:23:26+08:00`、`2026-12-06T00:27:41+08:00` 落在 `2026-12-05T16:xxZ`，UTC 分布为 12-05 2 条、12-06 12 条、12-07 3 条、12-08 3 条、12-12 2 条、12-13 4 条、12-14 3 条、12-17 4 条。仓库 API `created_at=2026-12-05T16:22:38Z`、`pushed_at=2026-12-17T13:10:50Z`。
+`git log --date=short --pretty=format:%ad` 实测本地（+0800）分布：12-06 14 条、12-07 3 条、12-08 3 条、12-12 2 条、12-13 4 条、12-14 3 条、12-17 6 条，合计 35 条。按 UTC 日期换算：首两条 `2026-12-06T00:23:26+08:00`、`2026-12-06T00:27:41+08:00` 落在 `2026-12-05T16:xxZ`，UTC 分布为 12-05 2 条、12-06 12 条、12-07 3 条、12-08 3 条、12-12 2 条、12-13 4 条、12-14 3 条、12-17 6 条。仓库 API `created_at=2026-12-05T16:22:38Z`。
 
-## 当前 HEAD（bc181b5）CI run
+## 当前验证 HEAD（a26abc4）CI run
 
-- run id：`50060658296`
-- head_sha：`bc181b5786323766a286532d4e8fd34fe8af5afe`（与 2026-12-17 `git rev-parse HEAD` 一致）
+- run id：`50066548376`
+- head_sha：`a26abc48422e2b2cdf8f87a46fef9e752e76b530`（与 2026-12-17 `git rev-parse HEAD` 一致）
 - event / name：`push` / `ci`
 - status / conclusion：`completed` / `success`
-- created_at：`2026-12-17T13:10:51Z`
-- html_url：<https://github.com/Xcsa-ee/moonrst/actions/runs/50060658296>
-- PR #6 页面：<https://github.com/Xcsa-ee/moonrst/pull/6>（merged 2026-12-17T13:10:48Z，merge_commit_sha `bc181b5786323766a286532d4e8fd34fe8af5afe`）
-- 关联 Issue #5：<https://github.com/Xcsa-ee/moonrst/issues/5>（created 2026-12-17T13:10:37Z，closed 2026-12-17T13:10:49Z）
-- PR #6 的 PR 触发 run：`50060652606`，event `pull_request`，head `b7b362b`，completed/success：<https://github.com/Xcsa-ee/moonrst/actions/runs/50060652606>
-- PR #6 的分支 push run：`50060634399`，event `push`，head `b7b362b`，completed/success：<https://github.com/Xcsa-ee/moonrst/actions/runs/50060634399>
+- created_at：`2026-12-17T13:41:40Z`
+- html_url：<https://github.com/Xcsa-ee/moonrst/actions/runs/50066548376>
+- 页面截图：`docs/demo-ci-run.jpg`（2026-12-17，Summary 显示 Success，两个 job 均 completed successfully）
 
 ### Job：`check / build / test (wasm-gc)` — completed/success
 
-job 页面：<https://github.com/Xcsa-ee/moonrst/actions/runs/50060658296/job/154330282517>
+job 页面：<https://github.com/Xcsa-ee/moonrst/actions/runs/50066548376/job/154350677471>
 
 | # | step | conclusion |
 |---|---|---|
@@ -54,7 +53,7 @@ job 页面：<https://github.com/Xcsa-ee/moonrst/actions/runs/50060658296/job/15
 
 ### Job：`build / test (native)` — completed/success
 
-job 页面：<https://github.com/Xcsa-ee/moonrst/actions/runs/50060658296/job/154330283354>
+job 页面：<https://github.com/Xcsa-ee/moonrst/actions/runs/50066548376/job/154350676856>
 
 | # | step | conclusion |
 |---|---|---|
@@ -71,6 +70,7 @@ job 页面：<https://github.com/Xcsa-ee/moonrst/actions/runs/50060658296/job/15
 
 | run id | head_sha | branch / event | conclusion | created_at | html_url |
 |---|---|---|---|---|---|
+| `50066548376` | `a26abc4` | master / push | completed/success | `2026-12-17T13:41:40Z` | <https://github.com/Xcsa-ee/moonrst/actions/runs/50066548376> |
 | `50065456897` | `7538e0a` | master / push | completed/success | `2026-12-17T13:36:01Z` | <https://github.com/Xcsa-ee/moonrst/actions/runs/50065456897> |
 | `50060658296` | `bc181b5` | master / push | completed/success | `2026-12-17T13:10:51Z` | <https://github.com/Xcsa-ee/moonrst/actions/runs/50060658296> |
 | `50060652606` | `b7b362b` | docs/acceptance-evidence-3 / pull_request | completed/success | `2026-12-17T13:10:50Z` | <https://github.com/Xcsa-ee/moonrst/actions/runs/50060652606> |
@@ -108,7 +108,7 @@ job 页面：<https://github.com/Xcsa-ee/moonrst/actions/runs/50060658296/job/15
 
 2026-12-17：PR #4 合并提交 `266f7d5`（30 条）run `50054704985` 两个 job 均 success；其后的文档提交 `79a0960`、`3ea9dc5` 对应 run `50055974084`、`50056164266` 均 completed/success。PR #6 将官网“参赛必读”上下两段截图与 PowerShell 重跑的 `docs/verify-output.txt` 合并为 `bc181b5`（33 条），push run `50060658296` 两个 job 均 success；PR #6 自身的 pull_request run `50060652606` 与分支 push run `50060634399` 也均 success，Issue #5 已关闭。
 
-后续文档提交 `7538e0a`（“补齐 CI run 截图并同步 bc181b5 验证证据”，34 条）仅改 `README.md`、`docs/ci-evidence.md`、`docs/demo-script.md`、`docs/demo-ci-run.jpg`、`docs/verify-output.txt`，对应 push run `50065456897` completed/success（created_at `2026-12-17T13:36:01Z`，两个 job 均 success）：<https://github.com/Xcsa-ee/moonrst/actions/runs/50065456897>。该提交的 run 已由 GitHub API 实测确认；本文件所在提交仅再追加这段文档记录，代码与测试不变。以上所有 run 均由 GitHub API 实测取得，未手工修改结论。
+后续文档提交 `7538e0a`（“补齐 CI run 截图并同步 bc181b5 验证证据”，34 条）仅改 `README.md`、`docs/ci-evidence.md`、`docs/demo-script.md`、`docs/demo-ci-run.jpg`、`docs/verify-output.txt`，对应 push run `50065456897` completed/success（`2026-12-17T13:36:01Z`）：<https://github.com/Xcsa-ee/moonrst/actions/runs/50065456897>。当前验证 HEAD `a26abc4`（35 条，文档提交“记录 7538e0a 的 CI run 50065456897”）对应 push run `50066548376` completed/success（`2026-12-17T13:41:40Z`，两个 job 均 success）：<https://github.com/Xcsa-ee/moonrst/actions/runs/50066548376>。以上所有 run 均由 GitHub API 实测取得，未手工修改结论。
 
 ## 仓库公开性
 

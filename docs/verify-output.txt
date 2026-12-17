@@ -1,11 +1,11 @@
-moonrst 验证输出（0.2.2，HEAD bc181b5786323766a286532d4e8fd34fe8af5afe，提交数 33）
-取证时间：2026-12-17 21:21:03 +08:00（Asia/Shanghai）
+moonrst 验证输出（0.2.2，HEAD a26abc48422e2b2cdf8f87a46fef9e752e76b530，提交数 35）
+取证时间：2026-12-17 21:49:55 +08:00（Asia/Shanghai）
 环境：Microsoft Windows NT 10.0.26200.0，PowerShell 7.6.6，moon 0.1.20261104 (940aa18 2026-11-04)，Python 3.14.6
 
 执行方式：在 PowerShell 中逐条执行以下命令，记录原始输出、退出码与耗时；输出中的仓库本机路径以 <repo> 代替。
 
 ===== [1/10] moon fmt --check =====
-[exit=0 elapsed=0.2s]
+[exit=0 elapsed=0.1s]
 Finished. moon: no work to do
 
 ===== [2/10] moon check --target wasm-gc --deny-warn =====
@@ -13,7 +13,7 @@ Finished. moon: no work to do
 Finished. moon: no work to do
 
 ===== [3/10] moon build --target wasm-gc =====
-[exit=0 elapsed=0.3s]
+[exit=0 elapsed=0.2s]
 Artifacts:
 Finished. moon: no work to do
   Xcsa-ee/moonrst/cmd/rst2html           wasm-gc  <repo>\_build\wasm-gc\debug\build\cmd\rst2html\rst2html.wasm
@@ -21,15 +21,15 @@ Finished. moon: no work to do
   Xcsa-ee/moonrst/examples/fragment_api  wasm-gc  <repo>\_build\wasm-gc\debug\build\examples\fragment_api\fragment_api.wasm
 
 ===== [4/10] moon test --target wasm-gc =====
-[exit=0 elapsed=0.6s]
+[exit=0 elapsed=0.4s]
 Total tests: 135, passed: 135, failed: 0.
 
 ===== [5/10] moon test =====
-[exit=0 elapsed=0.5s]
+[exit=0 elapsed=0.4s]
 Total tests: 135, passed: 135, failed: 0.
 
 ===== [6/10] python tests/diff.py =====
-[exit=0 elapsed=10.4s]
+[exit=0 elapsed=8.6s]
 PASS 01-sections
 PASS 02-lists
 PASS 03-deflist-fieldlist
@@ -103,7 +103,7 @@ PASS F7.2 每个 F 编号至少有 1 个用例
 工程项自检全部通过
 
 ===== [9/10] pwsh -NoProfile -File examples/batch_fragment.ps1 =====
-[exit=0 elapsed=1.5s]
+[exit=0 elapsed=1.3s]
 OK: hello.rst -> examples\output\fragments\hello.html
 OK: nested\tables.rst -> examples\output\fragments\nested\tables.html
 共 2 个文件，失败 0 个

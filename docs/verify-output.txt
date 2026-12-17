@@ -1,33 +1,36 @@
-moonrst 验证输出（0.2.2，HEAD 6a3817b0816c421efd48a3864d251c818d313338）
-取证时间：2026-12-13（Asia/Shanghai）
-环境：Windows 11，PowerShell 7.6.4，moon 0.1.20261104 (940aa18 2026-11-04)
+moonrst 验证输出（0.2.2，HEAD 266f7d5b882ab2c11f3e7abc11b019e51bf8e6b1）
+取证时间：2026-12-17（Asia/Shanghai）
+环境：Windows 11，PowerShell 7.6.4，moon 0.1.20261104 (940aa18 2026-11-04)，Python 3.14.6
 
-执行顺序：moon clean -> 以下 8 条命令。每条记录命令行、原始输出、退出码与耗时。
+说明：代码/测试与代码基线 6a3817b 相同（6a3817b..266f7d5 仅文档与示例，无 src/ cmd/ tests/ 改动）。本次在工作树 HEAD 266f7d5 上实跑以下命令，输出中的仓库本机路径以 <repo> 代替。
 
-===== [1/8] moon fmt --check =====
-Finished. moon: ran 45 tasks, now up to date
-[exit=0 elapsed=2.6s]
+===== [1/10] moon fmt --check =====
+[exit=0 elapsed=0.5s]
+Finished. moon: no work to do
 
-===== [2/8] moon check --target wasm-gc --deny-warn =====
-Finished. moon: ran 11 tasks, now up to date
-[exit=0 elapsed=1.2s]
+===== [2/10] moon check --target wasm-gc --deny-warn =====
+[exit=0 elapsed=0.7s]
+Finished. moon: no work to do
 
-===== [3/8] moon build --target wasm-gc =====
-Finished. moon: ran 6 tasks, now up to date
+===== [3/10] moon build --target wasm-gc =====
+[exit=0 elapsed=0.6s]
 Artifacts:
-  Xcsa-ee/moonrst/cmd/rst2html          wasm-gc  <repo>\_build\wasm-gc\debug\build\cmd\rst2html\rst2html.wasm
-  Xcsa-ee/moonrst/examples/diagnostics  wasm-gc  <repo>\_build\wasm-gc\debug\build\examples\diagnostics\diagnostics.wasm
-[exit=0 elapsed=1s]
+  Xcsa-ee/moonrst/cmd/rst2html           wasm-gc  <repo>\_build\wasm-gc\debug\build\cmd\rst2html\rst2html.wasm
+  Xcsa-ee/moonrst/examples/diagnostics   wasm-gc  <repo>\_build\wasm-gc\debug\build\examples\diagnostics\diagnostics.wasm
+  Xcsa-ee/moonrst/examples/fragment_api  wasm-gc  <repo>\_build\wasm-gc\debug\build\examples\fragment_api\fragment_api.wasm
 
-===== [4/8] moon test --target wasm-gc =====
+Finished. moon: no work to do
+
+===== [4/10] moon test --target wasm-gc =====
+[exit=0 elapsed=0.8s]
 Total tests: 135, passed: 135, failed: 0.
-[exit=0 elapsed=1.6s]
 
-===== [5/8] moon test =====
+===== [5/10] moon test =====
+[exit=0 elapsed=0.8s]
 Total tests: 135, passed: 135, failed: 0.
-[exit=0 elapsed=0.3s]
 
-===== [6/8] python tests/diff.py =====
+===== [6/10] python tests/diff.py =====
+[exit=0 elapsed=9.3s]
 PASS 01-sections
 PASS 02-lists
 PASS 03-deflist-fieldlist
@@ -42,11 +45,11 @@ PASS 11-raw
 PASS 12-class
 PASS 13-header-footer
 PASS 14-title
-SKIP 15-date: 错误路径：docutils 在 report_level=5 下不输出 system-message
+SKIP 15-date: ����·����docutils �� report_level=5 �²���� system-message
 PASS 16-subtitle
 PASS 17-indirect-target
 PASS 18-replace-multiline
-SKIP 19-roles-unknown: 错误路径：未注册角色，docutils 静默文本 / 本项目 problematic span
+SKIP 19-roles-unknown: ����·����δע���ɫ��docutils ��Ĭ�ı� / ����Ŀ problematic span
 PASS 20-line-block
 PASS 21-default-role
 PASS 22-role
@@ -61,43 +64,55 @@ PASS 30-meta
 PASS 31-inline-nesting
 
 29 passed, 0 failed, 2 skipped, 31 total
-[exit=0 elapsed=9.6s]
 
-===== [7/8] python tests/cli_test.py =====
-PASS F6.7 文件到 stdout
-PASS F6.7 -o 输出文件
+===== [7/10] python tests/cli_test.py =====
+[exit=0 elapsed=2.9s]
+PASS F6.7 �ļ��� stdout
+PASS F6.7 -o ����ļ�
 PASS F6.7 --fragment
-PASS F6.7 读失败报错
-PASS F6.7 无参数打印 usage 且非零退出
-PASS P0-2 未知选项非零退出
-PASS P0-2 写失败非零退出
-PASS P0-2 多余参数非零退出
+PASS F6.7 ��ʧ�ܱ���
+PASS F6.7 �޲�����ӡ usage �ҷ����˳�
+PASS P0-2 δ֪ѡ������˳�
+PASS P0-2 дʧ�ܷ����˳�
+PASS P0-2 ������������˳�
 
-CLI 检查全部通过
-[exit=0 elapsed=2.4s]
+CLI ���ȫ��ͨ��
 
-===== [8/8] python tests/engineering_check.py =====
-PASS F7.3 示例存在 examples/single.ps1
-PASS F7.3 示例存在 examples/batch.ps1
-PASS F7.3 示例存在 examples/single.sh
-PASS F7.3 示例存在 examples/batch.sh
-PASS F7.3 示例存在 examples/samples/hello.rst
-PASS F7.4 CI 含 moon fmt --check
-PASS F7.4 CI 含 moon check --deny-warn
-PASS F7.4 CI 含 moon test
-PASS F7.5 README 含「目标」
-PASS F7.5 README 含「安装」
-PASS F7.5 README 含「用法」
-PASS F7.5 README 含「示例」
-PASS F7.5 README 含「已知不支持」
-PASS F7.6 LICENSE 为 Apache-2.0
+===== [8/10] python tests/engineering_check.py =====
+[exit=0 elapsed=0.5s]
+PASS F7.3 ʾ������ examples/single.ps1
+PASS F7.3 ʾ������ examples/batch.ps1
+PASS F7.3 ʾ������ examples/single.sh
+PASS F7.3 ʾ������ examples/batch.sh
+PASS F7.3 ʾ������ examples/samples/hello.rst
+PASS F7.4 CI �� moon fmt --check
+PASS F7.4 CI �� moon check --deny-warn
+PASS F7.4 CI �� moon test
+PASS F7.5 README ����Ŀ�꡹
+PASS F7.5 README ������װ��
+PASS F7.5 README �����÷���
+PASS F7.5 README ����ʾ����
+PASS F7.5 README ������֪��֧�֡�
+PASS F7.6 LICENSE Ϊ Apache-2.0
 PASS F7.6 moon.mod license=Apache-2.0
-PASS F7.6 README 注明参考实现范围
-PASS F7.1 fixture 不少于 8 个
-PASS F7.1 允许差异清单存在
-PASS F7.1 对拍脚本存在
-PASS F7.2 每个 F 编号至少有 1 个用例
+PASS F7.6 README ע���ο�ʵ�ַ�Χ
+PASS F7.1 fixture ������ 8 ��
+PASS F7.1 ���������嵥����
+PASS F7.1 ���Ľű�����
+PASS F7.2 ÿ�� F ��������� 1 ������
 
-工程项自检全部通过
-[exit=0 elapsed=0.1s]
+�������Լ�ȫ��ͨ��
 
+===== [9/10] pwsh -NoProfile -File examples/batch_fragment.ps1 =====
+[exit=0 elapsed=1.9s]
+OK: hello.rst -> examples\output\fragments\hello.html
+OK: nested\tables.rst -> examples\output\fragments\nested\tables.html
+共 2 个文件，失败 0 个
+
+===== [10/10] moon run examples/fragment_api --target wasm-gc =====
+[exit=0 elapsed=0.7s]
+standalone=false output:
+<p><em>emphasis</em> and <strong>strong</strong>.</p>
+
+fragment is body-only: true
+standalone starts with <!DOCTYPE html>: true

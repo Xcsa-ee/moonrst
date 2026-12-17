@@ -12,7 +12,12 @@
 
 ## 2. 官网赛事必读栏目核验状态
 
-官网页面为 JS 渲染：2026-12-15 实际请求 <https://www.moonbitlang.cn/> 与 <https://www.moonbitlang.com/> 返回 HTTP 200 的 Docusaurus HTML 壳（含 `data-has-hydrated="false"`），未取得可读正文。2026-12-17 补充官网页面截图 `docs/demo-official-must-read.jpg`（519×835，2026-12-17 抓取），可见“MoonBit 国产基础软件生态开源大赛 2026 官方网站”“基础激励 500 元 / 项目”“一等奖 18,000 元 + 获奖证书”“推荐他人成功参赛 50 元 / 人”“报名截止 8 月 24 日 24:00”等文字。该截图仅覆盖官网首页片段，未取得“赛事必读”栏目全文；官网口径与章程 §六“800 元（300 元 Token + 500 元）”的差异仍需赛事组确认，本材料不自行选择适用口径。
+官网页面为 JS 渲染：2026-12-15 实际请求 <https://www.moonbitlang.cn/> 与 <https://www.moonbitlang.com/> 返回 HTTP 200 的 Docusaurus HTML 壳（含 `data-has-hydrated="false"`）；2026-12-17 通过桌面浏览器打开官网赛事页 <https://moonbitlang.github.io/OSC2026/index.html#requirements>，已人工截图核验“参赛必读”（栏目锚点 `#requirements`）正文：
+
+- `docs/demo-official-must-read.jpg`（519×835，2026-12-17）：栏目开头“注意事项 / 参赛必读 / 重要信息清单”及前两条；
+- `docs/demo-official-must-read-2.jpg`（519×835，2026-12-17）：栏目下段，原文含“基础激励为 150 元启动支持 + 350 元完成支持；优秀项目奖金池单独评选，不与基础激励冲突。”等条目。
+
+核验结果：官网该栏仍写 150 元启动支持 + 350 元完成支持（合计 500 元），未显示本地章程 §六“26年 12月起…总结价值 800 元（启动支持 300 元 Token 使用额度 + 验收奖励 500 元）”的调整口径；两者差异仍需赛事组确认，本材料不自行选择适用口径。此前 2026-12-15 对 Docusaurus 首页 HTML 壳的抓取仅作为官网 JS 渲染说明保留。
 
 ## 3. mooncakes 0.2.2 包页 README 快照
 

@@ -285,7 +285,8 @@ Issue #1/#2 与 PR #3 均创建于 2026-12-12 15:07 UTC（北京时间 23:07）�
 
 - 真实窗口录屏（3 分 48 秒，1 fps 采样，无声）：[docs/demo-recording.mp4](docs/demo-recording.mp4)。**为什么是 1 fps**：采集脚本用 Windows GDI `PrintWindow` 每秒抓取 1 帧窗口像素（mp4 `stts` 记录 228 帧 × 1 秒，合计 228 秒），再由 ffmpeg 编码成 mp4；不是剪辑，也不是从更高帧率抽帧。录制对象是仓库根目录的独立终端窗口，像素来自实际窗口渲染，未剪辑、未拼接、未用截图合成；第一帧为 `git rev-parse HEAD` 输出 `6a3817b0816c421efd48a3864d251c818d313338`，随后依次执行 `moon test`、`sh examples/single.sh`、`sh examples/batch.sh`、`moon run examples/diagnostics`、`python tests/diff.py`，保留各自退出码与原始输出。**证据范围仅为上述终端命令段**：录屏未包含浏览器打开 `examples/output/hello.html` 与 CI run 页面两段；这两段需现场演示或另行补拍，不能据此录屏声称已覆盖。
 - 旧版 4 分 10 秒视频保留为 [docs/demo-synthetic-not-recording.mp4](docs/demo-synthetic-not-recording.mp4)：文件名已显式标注 synthetic / not recording。它是按命令输出与页面截图**合成**的无声演示，**不是桌面录制**，只保留为历史，不作为“关键场景得到验证”的证据。
-- 浏览器渲染截图：[docs/demo-browser-hello.jpg](docs/demo-browser-hello.jpg)，为 `examples/output/hello.html` 的渲染结果（第 7 行）。
+- 浏览器渲染截图：[docs/demo-browser-hello.jpg](docs/demo-browser-hello.jpg)，为 `examples/output/hello.html` 的渲染结果（第 7 行，2026-12-17）。
+- 官网赛事必读栏目截图（2026-12-17）：[docs/demo-official-must-read.jpg](docs/demo-official-must-read.jpg) 与 [docs/demo-official-must-read-2.jpg](docs/demo-official-must-read-2.jpg)，为官网 OSC2026“参赛必读/重要信息清单”栏目的上、下两段（含“基础激励为 150 元启动支持 + 350 元完成支持”）；官网口径与本地章程第六章差异见 [docs/charter-discrepancies.md](docs/charter-discrepancies.md)。
 - 录屏覆盖顺序、未录段落与复现步骤：[docs/demo-script.md](docs/demo-script.md)。
 
 ## 支持范围

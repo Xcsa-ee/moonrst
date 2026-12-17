@@ -1,6 +1,6 @@
 # 演示脚本与现有视频文件范围
 
-整理时间：2026-12-15（Asia/Shanghai）。全部终端命令在仓库根目录执行；前置：MoonBit 工具链（`moon 0.1.20261104`）；`python tests/diff.py` 另需 docutils 0.23.1。
+整理时间：2026-12-15（Asia/Shanghai）；补充官网截图证据：2026-12-17（Asia/Shanghai）。全部终端命令在仓库根目录执行；前置：MoonBit 工具链（`moon 0.1.20261104`）；`python tests/diff.py` 另需 docutils 0.23.1。
 
 ## 现有文件与实际覆盖范围
 
@@ -8,8 +8,9 @@
 |---|---|---|
 | `docs/demo-recording.mp4` | 当前真实窗口录屏（3 分 48 秒，1 fps 采样，无声，228 帧 × 1 秒） | 2026-12-13 录制，首帧 `git rev-parse HEAD` 为 `6a3817b0816c421efd48a3864d251c818d313338`。**仅覆盖终端命令段**：`moon test`、`sh examples/single.sh`、`sh examples/batch.sh`、`moon run examples/diagnostics`、`python tests/diff.py`。**未包含**浏览器打开 `examples/output/hello.html` 与 CI 页面两段。证据范围按终端命令段计。 |
 | `docs/demo-synthetic-not-recording.mp4` | 旧版 4 分 10 秒合成视频（594,017 字节） | 按命令输出与页面截图**合成**的无声演示，**不是桌面录制**；仅作历史保留，不得作为“关键场景得到验证”的证据引用。 |
-| `docs/demo-browser-hello.jpg` | 浏览器渲染截图（1000×750） | 浏览器打开 `examples/output/hello.html` 的渲染结果（标题 Hello reStructuredText、行内标记、列表与代码块），对应第 7 行。 |
-| `docs/demo-official-must-read.jpg` | 官网页面截图（519×835） | 2026-12-17 抓取的官网首页片段（“基础激励 500 元 / 项目”等文字），见 `docs/charter-discrepancies.md`。 |
+| `docs/demo-browser-hello.jpg` | 浏览器渲染截图（1000×750，2026-12-17） | 浏览器打开 `examples/output/hello.html` 的渲染结果（标题 Hello reStructuredText、行内标记、列表与代码块），对应第 7 行。 |
+| `docs/demo-official-must-read.jpg` | 官网“参赛必读”栏目截图上段（519×835，2026-12-17） | 浏览器打开 <https://moonbitlang.github.io/OSC2026/index.html#requirements>，可见“注意事项”“参赛必读”“重要信息清单”及前两条。 |
+| `docs/demo-official-must-read-2.jpg` | 官网“参赛必读”栏目截图下段（519×835，2026-12-17） | 同页面向下位置，可见“原创、移植…”“OSI 认可的开源许可证”“基础激励为 150 元启动支持 + 350 元完成支持”等条目；见 `docs/charter-discrepancies.md`。 |
 
 当前 `README.md` 与 `docs/` 仅引用本表列出的两个实际 mp4 文件。
 
@@ -28,6 +29,6 @@
 
 ## 结论与补拍说明
 
-- `docs/demo-recording.mp4` 的证据范围明确限定为第 1–6 行终端命令段；第 7 行由 `docs/demo-browser-hello.jpg` 静态截图补充，第 8 行 CI 页面未被录屏或截图覆盖。
+- `docs/demo-recording.mp4` 的证据范围明确限定为第 1–6 行终端命令段；第 7 行由 `docs/demo-browser-hello.jpg` 静态截图补充；官网“参赛必读”栏目由 `docs/demo-official-must-read.jpg` 与 `docs/demo-official-must-read-2.jpg` 两张静态截图补充（2026-12-17）。
 - 如需覆盖第 7–8 行，需按第 7、8 行另行真实录制/截图并在本文件追加证据；在补拍前按现场演示处理。
 - 录制要点（后续补拍沿用）：终端字号调到 18pt 以上；先 `moon clean` 再录，避免缓存让命令瞬间结束；不要剪辑掉失败输出；若 `moon update` 出现 `os error 5`，按 README 安装节的说明处理并保留画面。

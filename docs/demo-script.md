@@ -1,20 +1,31 @@
-# 演示脚本（3–5 分钟）
+# 演示脚本与现有视频文件范围
 
-用于现场演示或录屏，全部命令均在仓库根目录执行。前置：MoonBit 工具链（`moon 0.1.20261104`）；`python tests/diff.py` 另需 docutils 0.23.1。
+整理时间：2026-12-15（Asia/Shanghai）。全部终端命令在仓库根目录执行；前置：MoonBit 工具链（`moon 0.1.20261104`）；`python tests/diff.py` 另需 docutils 0.23.1。
 
-| 时间 | 画面 | 命令 / 动作 | 预期 |
-|---|---|---|---|
-| 0:00–0:20 | 终端 | `git rev-parse HEAD`；`git log -1 --format="%H %ad %s" --date=iso` | 显示 HEAD SHA 与提交信息 |
-| 0:20–0:50 | 终端 | `moon test` | `Total tests: 135, passed: 135, failed: 0.` |
-| 0:50–1:20 | 终端 | `sh examples/single.sh` | `OK: examples/output/hello.html` |
-| 1:20–1:50 | 终端 | `sh examples/batch.sh` | `OK: hello.rst`、`OK: nested/tables.rst`、`共 2 个文件，失败 0 个` |
-| 1:50–2:20 | 浏览器 | 打开 `examples/output/hello.html` | 标题、列表、表格、代码块正常渲染 |
-| 2:20–3:00 | 终端 | `moon run examples/diagnostics` | `Document.messages: 3`，3 条诊断与 3 个 system-message 节点 |
-| 3:00–3:40 | 终端 | `export MOON_CLI="moon run cmd/rst2html --target wasm-gc --"`；`python tests/diff.py` | `29 passed, 0 failed, 2 skipped, 31 total` |
-| 3:40–4:00 | 浏览器 | 打开 CI run 页面 | `check / build / test (wasm-gc)` 与 `build / test (native)` 均 success，head SHA 与 `git rev-parse HEAD` 一致 |
+## 现有文件与实际覆盖范围
 
-录制要点：终端字号调到 18pt 以上；先 `moon clean` 再录，避免缓存让命令瞬间结束；不要剪辑掉失败输出；若 `moon update` 出现 `os error 5`，按 README 安装节的说明处理并保留画面。
+| 文件 | 状态 | 实际内容 / 证据范围 |
+|---|---|---|
+| `docs/demo-recording.mp4` | 当前真实窗口录屏（3 分 48 秒，1 fps 采样，无声，228 帧 × 1 秒） | 2026-12-13 录制，首帧 `git rev-parse HEAD` 为 `6a3817b0816c421efd48a3864d251c818d313338`。**仅覆盖终端命令段**：`moon test`、`sh examples/single.sh`、`sh examples/batch.sh`、`moon run examples/diagnostics`、`python tests/diff.py`。**未包含**浏览器打开 `examples/output/hello.html` 与 CI 页面两段。证据范围按终端命令段计。 |
+| `docs/demo-synthetic-not-recording.mp4` | 旧版 4 分 10 秒合成视频（594,017 字节） | 按命令输出与页面截图**合成**的无声演示，**不是桌面录制**；仅作历史保留，不得作为“关键场景得到验证”的证据引用。 |
 
-`docs/demo-recording.mp4` 是 2026-12-13 按本脚本在独立终端窗口采集的真实屏幕录制（3 分 48 秒，1 fps，未剪辑）。**为什么是 1 fps**：采集脚本 `winrec.py` 用 Windows GDI `PrintWindow` 每秒调用一次抓取窗口像素并保存一帧，共 228 帧（mp4 `stts` 记录 228 帧 × 1 秒 = 228 秒），再由 ffmpeg 编码；因此 1 fps 是采集端原始采样率，不是从高帧率视频抽帧，也不是剪辑或拼接。第一帧显示 `git rev-parse HEAD` 的 `6a3817b`，随后覆盖 `moon test`、`sh examples/single.sh`、`sh examples/batch.sh`、`moon run examples/diagnostics`、`python tests/diff.py` 五条命令及退出码，结尾停在 `29 passed, 0 failed, 2 skipped, 31 total`。该录制不含浏览器打开 HTML 的段落（第 11 行）与 CI 页面段落（第 14 行），这两段可按脚本现场演示。
+当前 `README.md` 与 `docs/` 仅引用本表列出的两个实际 mp4 文件。
 
-旧文件 `docs/demo-synthetic-not-recording.mp4` 是早前按命令输出与页面截图合成的无声演示，**不是桌面录制**，文件名已显式标注，仅作历史保留。
+## 录屏实际覆盖的终端命令段（按录制顺序）
+
+| 顺序 | 画面 | 命令 / 动作 | 预期 | 现有录屏是否覆盖 |
+|---|---|---|---|---|
+| 1 | 终端 | `git rev-parse HEAD` | 首帧显示 `6a3817b0816c421efd48a3864d251c818d313338`（0.2.2 代码基线） | 是 |
+| 2 | 终端 | `moon test` | `Total tests: 135, passed: 135, failed: 0.` | 是 |
+| 3 | 终端 | `sh examples/single.sh` | `OK: examples/output/hello.html` | 是 |
+| 4 | 终端 | `sh examples/batch.sh` | `OK: hello.rst`、`OK: nested/tables.rst`、`共 2 个文件，失败 0 个` | 是 |
+| 5 | 终端 | `moon run examples/diagnostics` | `Document.messages: 3`，3 条诊断与 3 个 system-message 节点 | 是 |
+| 6 | 终端 | `export MOON_CLI="moon run cmd/rst2html --target wasm-gc --"`；`python tests/diff.py` | `29 passed, 0 failed, 2 skipped, 31 total` | 是 |
+| 7 | 浏览器 | 打开 `examples/output/hello.html` | 标题、列表、表格、代码块正常渲染 | **否**（需现场演示或另行补拍/截图） |
+| 8 | 浏览器 | 打开 CI run 页面 | `check / build / test (wasm-gc)` 与 `build / test (native)` 均 success，head SHA 与当前 HEAD 一致 | **否**（需现场演示或另行补拍/截图；当前最新 run 为 `49323571214`，head `43b0749`） |
+
+## 结论与补拍说明
+
+- `docs/demo-recording.mp4` 的证据范围明确限定为第 1–6 行终端命令段；第 7–8 行浏览器段落未被现有录屏覆盖，本材料不声称录屏已覆盖这两段。
+- 如需覆盖第 7–8 行，需按第 7、8 行另行真实录制/截图并在本文件追加证据；在补拍前按现场演示处理。
+- 录制要点（后续补拍沿用）：终端字号调到 18pt 以上；先 `moon clean` 再录，避免缓存让命令瞬间结束；不要剪辑掉失败输出；若 `moon update` 出现 `os error 5`，按 README 安装节的说明处理并保留画面。

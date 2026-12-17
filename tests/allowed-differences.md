@@ -45,12 +45,13 @@
 |---|---|---|---|---|
 | B1 | `include` 指令（唯一缺失的标准指令） | 专用诊断分支产出 `system_message` + 原文，不产出内容 | 阶段 1（0.3.0） | **安全边界下延后实现**：只读、限定根目录、拒绝 `..` 路径穿越与绝对路径，限制文件大小与递归深度；先落地路径守卫与对拍用例，再开放文件系统 |
 | B2 | `contents :backlinks:` 真实回链 | 只校验 top/entry/none 取值，输出一致；无 `toc-entry-N` id 与 `toc-backref` | 阶段 2（0.4.0） | 先给目录条目补 id，再把节标题包成 `<a class="toc-backref">`，最后按 top/entry/none 选择回链位置 |
-| B3 | `raw :file:` / `:url:` | 按边界拒绝并报 `system_message` | `:file:` 阶段 1；`:url:` 阶段 3（0.5.0） | `:file:` 复用 B1 的路径守卫；`:url:` 需网络访问，做 scheme 白名单与超时/大小限制后再开放 |
-| B4 | 替换定义里的 `date` | 产出诊断、替换为空文本 | 阶段 3（0.5.0） | wasm-gc 无 `now()`；由宿主注入可选时钟（`parse`/`to_html` 增加 clock 参数），无注入时保留诊断 |
-| B5 | `contents :local:` 在非 section 容器内 | 层级推断退回 0（目录嵌在 blockquote/compound 内时可能列出过多条目） | 阶段 2（0.4.0） | 与 B2 同一渲染层改造：渲染期传入父链/容器栈，按真实父链取直接子节 |
-| B6 | 指令 `:class:` 等选项挂载 | 白名单接受但部分未消费：topic/sidebar/epigraph/pull-quote/highlights/compound/parsed-literal/rubric/math/header/footer/line-block/target-notes/raw/table/csv-table/list-table/code 的 `:class:`；figure 的 `:figclass:`；sidebar 的 `:subtitle:` | 阶段 1（0.3.0） | 扩展节点的 class/subtitle 字段并逐元素挂载；按元素分批加 fixture |
-| B7 | 文首字段列表提升为 `docinfo` | 统一渲染为 `field-list`，未提升 | 阶段 2（0.4.0） | 渲染结构差异（非锚点差异）：识别文档首个非 bibliographic 块之前的字段列表，按 docutils 规则提升为 `<dl class="docinfo">` 并补 `:Author:`/`:Version:` 等已知字段的专门标签 |
-| B8 | `.. title::` 的 HTML 呈现 | 无节标题时填入 `<title>`；docutils 只存进 `document['title']`，html5 不显示 | 阶段 2（0.4.0） | 渲染结构差异：改为与 docutils 一致——`.. title::` 仅写入 `document['title']`，不再回填 `<title>`；无节标题时 `<title>` 取空串或首个节标题 |
+| B3 | `raw :file:` | 按边界拒绝并报 `system_message` | 阶段 1（0.3.0） | 复用 B1 的路径守卫（限定根目录、拒绝路径穿越与绝对路径、限制大小/递归深度），再开放本地文件读取 |
+| B4 | `raw :url:` | 按边界拒绝并报 `system_message` | 阶段 3（0.5.0） | `:url:` 需网络访问，做 scheme 白名单与超时/大小限制后再开放 |
+| B5 | 替换定义里的 `date` | 产出诊断、替换为空文本 | 阶段 3（0.5.0） | wasm-gc 无 `now()`；由宿主注入可选时钟（`parse`/`to_html` 增加 clock 参数），无注入时保留诊断 |
+| B6 | `contents :local:` 在非 section 容器内 | 层级推断退回 0（目录嵌在 blockquote/compound 内时可能列出过多条目） | 阶段 2（0.4.0） | 与 B2 同一渲染层改造：渲染期传入父链/容器栈，按真实父链取直接子节 |
+| B7 | 指令 `:class:` 等选项挂载 | 白名单接受但部分未消费：topic/sidebar/epigraph/pull-quote/highlights/compound/parsed-literal/rubric/math/header/footer/line-block/target-notes/raw/table/csv-table/list-table/code 的 `:class:`；figure 的 `:figclass:`；sidebar 的 `:subtitle:` | 阶段 1（0.3.0） | 扩展节点的 class/subtitle 字段并逐元素挂载；按元素分批加 fixture |
+| B8 | 文首字段列表提升为 `docinfo` | 统一渲染为 `field-list`，未提升 | 阶段 2（0.4.0） | 渲染结构差异（非锚点差异）：识别文档首个非 bibliographic 块之前的字段列表，按 docutils 规则提升为 `<dl class="docinfo">` 并补 `:Author:`/`:Version:` 等已知字段的专门标签 |
+| B9 | `.. title::` 的 HTML 呈现 | 无节标题时填入 `<title>`；docutils 只存进 `document['title']`，html5 不显示 | 阶段 2（0.4.0） | 渲染结构差异：改为与 docutils 一致——`.. title::` 仅写入 `document['title']`，不再回填 `<title>`；无节标题时 `<title>` 取空串或首个节标题 |
 
 ## C. 规范不兼容项
 

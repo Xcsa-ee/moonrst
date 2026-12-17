@@ -12,7 +12,7 @@
 
 ## 2. 官网赛事必读栏目核验状态
 
-官网页面为 JS 渲染：本次实际请求 <https://www.moonbitlang.cn/> 与 <https://www.moonbitlang.com/>（2026-12-15），均返回 HTTP 200 的 Docusaurus HTML 壳（含 `data-has-hydrated="false"`），未取得“赛事必读”栏目可读正文与激励口径。需人工补充官网赛事必读栏目截图或原文后再核验；在补充前，本仓库材料仅引用工作区章程本地文本，并保留上节差异登记，不声称官网已核验。
+官网页面为 JS 渲染：2026-12-15 实际请求 <https://www.moonbitlang.cn/> 与 <https://www.moonbitlang.com/> 返回 HTTP 200 的 Docusaurus HTML 壳（含 `data-has-hydrated="false"`），未取得可读正文。2026-12-17 补充官网页面截图 `docs/demo-official-must-read.jpg`（519×835，2026-12-17 抓取），可见“MoonBit 国产基础软件生态开源大赛 2026 官方网站”“基础激励 500 元 / 项目”“一等奖 18,000 元 + 获奖证书”“推荐他人成功参赛 50 元 / 人”“报名截止 8 月 24 日 24:00”等文字。该截图仅覆盖官网首页片段，未取得“赛事必读”栏目全文；官网口径与章程 §六“800 元（300 元 Token + 500 元）”的差异仍需赛事组确认，本材料不自行选择适用口径。
 
 ## 3. mooncakes 0.2.2 包页 README 快照
 

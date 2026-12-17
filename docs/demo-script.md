@@ -9,6 +9,7 @@
 | `docs/demo-recording.mp4` | 当前真实窗口录屏（3 分 48 秒，1 fps 采样，无声，228 帧 × 1 秒） | 2026-12-13 录制，首帧 `git rev-parse HEAD` 为 `6a3817b0816c421efd48a3864d251c818d313338`。**仅覆盖终端命令段**：`moon test`、`sh examples/single.sh`、`sh examples/batch.sh`、`moon run examples/diagnostics`、`python tests/diff.py`。**未包含**浏览器打开 `examples/output/hello.html` 与 CI 页面两段。证据范围按终端命令段计。 |
 | `docs/demo-synthetic-not-recording.mp4` | 旧版 4 分 10 秒合成视频（594,017 字节） | 按命令输出与页面截图**合成**的无声演示，**不是桌面录制**；仅作历史保留，不得作为“关键场景得到验证”的证据引用。 |
 | `docs/demo-browser-hello.jpg` | 浏览器渲染截图（1000×750） | 浏览器打开 `examples/output/hello.html` 的渲染结果（标题 Hello reStructuredText、行内标记、列表与代码块），对应第 7 行。 |
+| `docs/demo-official-must-read.jpg` | 官网页面截图（519×835） | 2026-12-17 抓取的官网首页片段（“基础激励 500 元 / 项目”等文字），见 `docs/charter-discrepancies.md`。 |
 
 当前 `README.md` 与 `docs/` 仅引用本表列出的两个实际 mp4 文件。
 

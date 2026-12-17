@@ -71,6 +71,7 @@ job 页面：<https://github.com/Xcsa-ee/moonrst/actions/runs/50060658296/job/15
 
 | run id | head_sha | branch / event | conclusion | created_at | html_url |
 |---|---|---|---|---|---|
+| `50065456897` | `7538e0a` | master / push | completed/success | `2026-12-17T13:36:01Z` | <https://github.com/Xcsa-ee/moonrst/actions/runs/50065456897> |
 | `50060658296` | `bc181b5` | master / push | completed/success | `2026-12-17T13:10:51Z` | <https://github.com/Xcsa-ee/moonrst/actions/runs/50060658296> |
 | `50060652606` | `b7b362b` | docs/acceptance-evidence-3 / pull_request | completed/success | `2026-12-17T13:10:50Z` | <https://github.com/Xcsa-ee/moonrst/actions/runs/50060652606> |
 | `50060634399` | `b7b362b` | docs/acceptance-evidence-3 / push | completed/success | `2026-12-17T13:10:43Z` | <https://github.com/Xcsa-ee/moonrst/actions/runs/50060634399> |
@@ -105,7 +106,9 @@ job 页面：<https://github.com/Xcsa-ee/moonrst/actions/runs/50060658296/job/15
 
 2026-12-14 的 3 条文档提交（`0e8f7dc`、`7aea8d3`、`43b0749`）均只改文档，对应 run `49323282744`、`49323480537`、`49323571214` 均为 completed/success。
 
-2026-12-17：PR #4 合并提交 `266f7d5`（30 条）run `50054704985` 两个 job 均 success；其后的文档提交 `79a0960`、`3ea9dc5` 对应 run `50055974084`、`50056164266` 均 completed/success。PR #6 将官网“参赛必读”上下两段截图与 PowerShell 重跑的 `docs/verify-output.txt` 合并为 `bc181b5`（33 条），push run `50060658296` 两个 job 均 success；PR #6 自身的 pull_request run `50060652606` 与分支 push run `50060634399` 也均 success，Issue #5 已关闭。以上所有 run 均由 GitHub API 实测取得，未手工修改结论。
+2026-12-17：PR #4 合并提交 `266f7d5`（30 条）run `50054704985` 两个 job 均 success；其后的文档提交 `79a0960`、`3ea9dc5` 对应 run `50055974084`、`50056164266` 均 completed/success。PR #6 将官网“参赛必读”上下两段截图与 PowerShell 重跑的 `docs/verify-output.txt` 合并为 `bc181b5`（33 条），push run `50060658296` 两个 job 均 success；PR #6 自身的 pull_request run `50060652606` 与分支 push run `50060634399` 也均 success，Issue #5 已关闭。
+
+后续文档提交 `7538e0a`（“补齐 CI run 截图并同步 bc181b5 验证证据”，34 条）仅改 `README.md`、`docs/ci-evidence.md`、`docs/demo-script.md`、`docs/demo-ci-run.jpg`、`docs/verify-output.txt`，对应 push run `50065456897` completed/success（created_at `2026-12-17T13:36:01Z`，两个 job 均 success）：<https://github.com/Xcsa-ee/moonrst/actions/runs/50065456897>。该提交的 run 已由 GitHub API 实测确认；本文件所在提交仅再追加这段文档记录，代码与测试不变。以上所有 run 均由 GitHub API 实测取得，未手工修改结论。
 
 ## 仓库公开性
 

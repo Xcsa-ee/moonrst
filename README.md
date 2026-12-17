@@ -165,18 +165,20 @@ python tests/engineering_check.py          # F7.1–F7.6 工程项自检
 
 ### 验证命令与实测输出
 
-代码基线 `6a3817b`（0.2.2，共 22 条提交），文档基线 `926bc4f`（2026-12-13），当前 HEAD `266f7d5`（2026-12-17，共 30 条提交；`6a3817b..266f7d5` 仅文档与示例，无 `src/`/`cmd/`/`tests/` 改动）。下表为代码基线 `6a3817b`、Windows 11 + `moon 0.1.20261104`、`moon clean` 后的实测记录。**10 条命令的完整原始输出、退出码与耗时**见 [docs/verify-output.txt](docs/verify-output.txt)，取证时间 2026-12-17（HEAD `266f7d5`）。2026-12-17 在当前 HEAD 实跑：`moon fmt --check`、`moon check --target wasm-gc --deny-warn`、`moon build --target wasm-gc`、`moon test --target wasm-gc`、`moon test` 均 exit 0，`Total tests: 135, passed: 135, failed: 0.`；`python tests/diff.py` 29 passed / 2 skipped / 31、`tests/cli_test.py`、`tests/engineering_check.py`、`examples/batch_fragment.ps1`、`examples/fragment_api` 均 exit 0。
+代码基线 `6a3817b`（0.2.2，共 22 条提交），文档基线 `926bc4f`（2026-12-13），合并 HEAD `bc181b5`（2026-12-17，PR #6 合并，共 33 条提交；`6a3817b..bc181b5` 仅文档、示例与 `tests/allowed-differences.md` 等非 `src/`/`cmd/`/`tests/fixtures/` 改动）。**10 条命令的完整原始输出、退出码与耗时**见 [docs/verify-output.txt](docs/verify-output.txt)，取证时间 2026-12-17 21:21:03 +08:00（HEAD `bc181b5`，33 条）。2026-12-17 在 HEAD `bc181b5` 实跑：`moon fmt --check`、`moon check --target wasm-gc --deny-warn`、`moon build --target wasm-gc`、`moon test --target wasm-gc`、`moon test` 均 exit 0，`Total tests: 135, passed: 135, failed: 0.`；`python tests/diff.py` 29 passed / 2 skipped / 31、`python tests/cli_test.py`、`python tests/engineering_check.py`、`pwsh -NoProfile -File examples/batch_fragment.ps1`、`moon run examples/fragment_api --target wasm-gc` 均 exit 0。
 
 | # | 命令 | 退出码 | 耗时 |
 |---|---|---|---|
-| 1 | `moon fmt --check` | 0 | 2.6s |
-| 2 | `moon check --target wasm-gc --deny-warn` | 0 | 1.2s |
-| 3 | `moon build --target wasm-gc` | 0 | 1.0s |
-| 4 | `moon test --target wasm-gc` | 0 | 1.6s |
-| 5 | `moon test` | 0 | 0.3s |
-| 6 | `python tests/diff.py` | 0 | 9.6s |
-| 7 | `python tests/cli_test.py` | 0 | 2.4s |
+| 1 | `moon fmt --check` | 0 | 0.2s |
+| 2 | `moon check --target wasm-gc --deny-warn` | 0 | 0.2s |
+| 3 | `moon build --target wasm-gc` | 0 | 0.3s |
+| 4 | `moon test --target wasm-gc` | 0 | 0.6s |
+| 5 | `moon test` | 0 | 0.5s |
+| 6 | `python tests/diff.py` | 0 | 10.4s |
+| 7 | `python tests/cli_test.py` | 0 | 2.3s |
 | 8 | `python tests/engineering_check.py` | 0 | 0.1s |
+| 9 | `pwsh -NoProfile -File examples/batch_fragment.ps1` | 0 | 1.5s |
+| 10 | `moon run examples/fragment_api --target wasm-gc` | 0 | 0.3s |
 
 第 4、5 条均为 `Total tests: 135, passed: 135, failed: 0.`；`moon.mod` 的 `preferred_target = "wasm-gc"`，因此 `moon test` 走 wasm-gc，native 目标由 CI 的 native job 单独执行。
 
@@ -230,17 +232,18 @@ PASS 31-inline-nesting
 
 ### CI、仓库公开性与基线口径
 
-仓库为 public（GitHub API 返回 `"private": false`，默认分支 `master`）。基线与 run 分开记录（以下为 2026-12-17 复核时 HEAD `266f7d5` 的代码/文档状态；其后仅追加文档修订，代码与测试不变，最新 run 见 GitHub Actions 运行列表）：
+仓库为 public（GitHub API 返回 `"private": false`，默认分支 `master`）。基线与 run 分开记录（2026-12-17 复核时 PR #6 合并 HEAD `bc181b5`）：
 
 - **代码基线** `6a3817b`（0.2.2，`git rev-list --count 6a3817b` = 22 条；0.2.2 发布提交 `3e01b40` 为 21 条）：run `48989562632`，`head_sha=6a3817b0816c421efd48a3864d251c818d313338`，`check / build / test (wasm-gc)` 与 `build / test (native)` 均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/48989562632>。
 - **文档基线** `926bc4f`（2026-12-13 文档提交，共 4 条：`e5f316b`、`784c863`、`ee2d24f`、`926bc4f`）：run `49074216434` 两个 job success；其中 `784c863` 的 run `49074003779` 在 `no local absolute paths` 步骤失败（由 `e5f316b` 引入的本机绝对路径引起，`moon check/build/test` 仍 success），`ee2d24f` 修复后 run `49074113800` success。
-- **含验收文档的 HEAD** `266f7d5`（2026-12-17，`git rev-list --count HEAD` = 30 条；`git diff --name-only 6a3817b..266f7d5` 仅 `README.md`、`THIRD_PARTY_NOTICES.md`、`docs/`、`examples/` 与 `tests/allowed-differences.md`，无 `src/`/`cmd/` 改动）：run `50054704985`，`head_sha=266f7d5b882ab2c11f3e7abc11b019e51bf8e6b1`，`status=completed`、`conclusion=success`，`check / build / test (wasm-gc)` 与 `build / test (native)` 均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/50054704985>。
+- **PR #4 合并 HEAD** `266f7d5`（30 条）：run `50054704985` 两个 job success：<https://github.com/Xcsa-ee/moonrst/actions/runs/50054704985>。
+- **PR #6 合并 HEAD** `bc181b5`（2026-12-17，`git rev-list --count HEAD` = 33 条；`git diff --name-only 6a3817b..bc181b5` 无 `src/`/`cmd/` 代码改动）：run `50060658296`，`head_sha=bc181b5786323766a286532d4e8fd34fe8af5afe`，`status=completed`、`conclusion=success`，`check / build / test (wasm-gc)` 与 `build / test (native)` 均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/50060658296>；PR #6 的 PR run `50060652606` 与分支 push run `50060634399` 也 success，Issue #5 已关闭。
 - 复核时间 2026-12-17 通过 GitHub REST API 与 `git` 本地命令取得以上 run/commit 数据；逐 job/step 原文见 [docs/ci-evidence.md](docs/ci-evidence.md)。
 
 
 ## 开发时间线与提交说明
 
-开发时间线（`git log --date=short`，+0800 本地日期）：2026-12-06 00:23 至 2026-12-17，当前 HEAD `266f7d5` 共 30 条提交。本地日期分布：12-06 14 条、12-07 3 条、12-08 3 条、12-12 2 条、12-13 4 条、12-14 3 条、12-17 1 条；按 GitHub/UTC 日期换算，首两条 00:23/00:27（+0800）落在 2026-12-05T16:xxZ，因此 UTC 分布为 12-05 2 条、12-06 12 条、12-07 3 条、12-08 3 条、12-12 2 条、12-13 4 条、12-14 3 条。没有倒签日期，也没有改写历史。GitHub API 显示仓库创建于 2026-12-05T16:22:38Z；实际提交高度集中在 2026-12-06（本地 14 条 / UTC 12 条），并非从首日起持续公开迭代。后续维护按真实日期提交，并保留工单/PR 记录，不补造历史记录。
+开发时间线（`git log --date=short`，+0800 本地日期）：2026-12-06 00:23 至 2026-12-17，当前 HEAD `bc181b5` 共 33 条提交。本地日期分布：12-06 14 条、12-07 3 条、12-08 3 条、12-12 2 条、12-13 4 条、12-14 3 条、12-17 4 条；按 GitHub/UTC 日期换算，首两条 00:23/00:27（+0800）落在 2026-12-05T16:xxZ，因此 UTC 分布为 12-05 2 条、12-06 12 条、12-07 3 条、12-08 3 条、12-12 2 条、12-13 4 条、12-14 3 条、12-17 4 条。没有倒签日期，也没有改写历史。GitHub API 显示仓库创建于 2026-12-05T16:22:38Z；实际提交高度集中在 2026-12-06（本地 14 条 / UTC 12 条），并非从首日起持续公开迭代。后续维护按真实日期提交，并保留工单/PR 记录，不补造历史记录。
 
 **为什么集中在 12-06**：项目在本地从零实现，首日完成 L1–L4 主链路、指令与测试骨架后一次性推送，因此 00:23–23:51 之间有 14 条提交；随后按对拍失败和验收意见逐条修复，12-07、12-08、12-12 各有少量提交。该分布是实际开发与推送方式，未通过改写时间或拆分空提交平滑时间线；每条提交都对应可复现的代码差异与测试变化。
 
@@ -262,7 +265,7 @@ PASS 31-inline-nesting
 | `533b3ab` / `e5f8759` / `9013942` | 12-07/08 | 差异清单登记与按最终范围重排 |
 | `6a3817b` | 12-12 | 验收证据：CHANGELOG、验证输出、CI 记录、诊断样例、演示 |
 
-其余 5 条为纯格式化（`1f32568`）、申报书增删（`7635c47`、`674f5e8`、`864b4a3`）与一次 merge（`a74679e`）。按此口径，`6a3817b` 的 22 条中 17 条为功能与工程实质变更；`6a3817b` 之后另有 8 条文档/示例/CI 记录提交（`e5f316b`、`784c863`、`ee2d24f`、`926bc4f`、`0e8f7dc`、`7aea8d3`、`43b0749`、`266f7d5`），当前 HEAD 共 30 条，代码/测试仍与代码基线 `6a3817b` 相同。
+其余 5 条为纯格式化（`1f32568`）、申报书增删（`7635c47`、`674f5e8`、`864b4a3`）与一次 merge（`a74679e`）。按此口径，`6a3817b` 的 22 条中 17 条为功能与工程实质变更；`6a3817b` 之后另有 11 条文档/示例/CI 记录提交（`e5f316b`、`784c863`、`ee2d24f`、`926bc4f`、`0e8f7dc`、`7aea8d3`、`43b0749`、`266f7d5`、`79a0960`、`3ea9dc5`、`bc181b5`），当前 HEAD 共 33 条，代码/测试仍与代码基线 `6a3817b` 相同。
 
 **真实处理记录**（GitHub API 实测均在 2026-12-12T15:07Z 创建，早于验收/合并，未倒签）：
 
@@ -283,10 +286,11 @@ Issue #1/#2 与 PR #3 均创建于 2026-12-12 15:07 UTC（北京时间 23:07）�
 
 ## 演示
 
-- 真实窗口录屏（3 分 48 秒，1 fps 采样，无声）：[docs/demo-recording.mp4](docs/demo-recording.mp4)。**为什么是 1 fps**：采集脚本用 Windows GDI `PrintWindow` 每秒抓取 1 帧窗口像素（mp4 `stts` 记录 228 帧 × 1 秒，合计 228 秒），再由 ffmpeg 编码成 mp4；不是剪辑，也不是从更高帧率抽帧。录制对象是仓库根目录的独立终端窗口，像素来自实际窗口渲染，未剪辑、未拼接、未用截图合成；第一帧为 `git rev-parse HEAD` 输出 `6a3817b0816c421efd48a3864d251c818d313338`，随后依次执行 `moon test`、`sh examples/single.sh`、`sh examples/batch.sh`、`moon run examples/diagnostics`、`python tests/diff.py`，保留各自退出码与原始输出。**证据范围仅为上述终端命令段**：录屏未包含浏览器打开 `examples/output/hello.html` 与 CI run 页面两段；这两段需现场演示或另行补拍，不能据此录屏声称已覆盖。
+- 真实窗口录屏（3 分 48 秒，1 fps 采样，无声）：[docs/demo-recording.mp4](docs/demo-recording.mp4)。**为什么是 1 fps**：采集脚本用 Windows GDI `PrintWindow` 每秒抓取 1 帧窗口像素（mp4 `stts` 记录 228 帧 × 1 秒，合计 228 秒），再由 ffmpeg 编码成 mp4；不是剪辑，也不是从更高帧率抽帧。录制对象是仓库根目录的独立终端窗口，像素来自实际窗口渲染，未剪辑、未拼接、未用截图合成；第一帧为 `git rev-parse HEAD` 输出 `6a3817b0816c421efd48a3864d251c818d313338`，随后依次执行 `moon test`、`sh examples/single.sh`、`sh examples/batch.sh`、`moon run examples/diagnostics`、`python tests/diff.py`，保留各自退出码与原始输出。**证据范围仅为上述终端命令段**：录屏未包含浏览器打开 `examples/output/hello.html` 与 CI run 页面两段；这两段由下方静态截图补充（录屏本身不覆盖），不能据此录屏声称已覆盖。
 - 旧版 4 分 10 秒视频保留为 [docs/demo-synthetic-not-recording.mp4](docs/demo-synthetic-not-recording.mp4)：文件名已显式标注 synthetic / not recording。它是按命令输出与页面截图**合成**的无声演示，**不是桌面录制**，只保留为历史，不作为“关键场景得到验证”的证据。
 - 浏览器渲染截图：[docs/demo-browser-hello.jpg](docs/demo-browser-hello.jpg)，为 `examples/output/hello.html` 的渲染结果（第 7 行，2026-12-17）。
 - 官网赛事必读栏目截图（2026-12-17）：[docs/demo-official-must-read.jpg](docs/demo-official-must-read.jpg) 与 [docs/demo-official-must-read-2.jpg](docs/demo-official-must-read-2.jpg)，为官网 OSC2026“参赛必读/重要信息清单”栏目的上、下两段（含“基础激励为 150 元启动支持 + 350 元完成支持”）；官网口径与本地章程第六章差异见 [docs/charter-discrepancies.md](docs/charter-discrepancies.md)。
+- GitHub Actions run 页面截图（2026-12-17）：[docs/demo-ci-run.jpg](docs/demo-ci-run.jpg)，对应 run [50060658296](https://github.com/Xcsa-ee/moonrst/actions/runs/50060658296)（HEAD `bc181b5`，PR #6 合并提交）；页面显示 `Success`，两个 job 均 completed successfully。该截图不属于终端录屏范围。
 - 录屏覆盖顺序、未录段落与复现步骤：[docs/demo-script.md](docs/demo-script.md)。
 
 ## 支持范围

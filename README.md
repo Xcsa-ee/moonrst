@@ -308,26 +308,31 @@ Issue #1/#2 与 PR #3 均创建于 2026-12-12 15:07 UTC（北京时间 23:07）�
 | L3 | 替换展开（深度上限 8）、引用解析（命名 / 匿名 FIFO / 内联）、脚注编号与符号序列、目录生成、节编号、`target-notes` 反向脚注（只对"被引用过且有 URI"的目标生成，插在指令位置） |
 | L4 | 元素→标签映射、`& < >` 转义（属性另加引号）、standalone/fragment、class/id、表格 `thead/tbody` + `colspan/rowspan`、诊断渲染 |
 
-## 已知不支持项与阶段性未完成
+## 已知不支持项、当前不做与阶段性未完成
 
-差异分级与逐条计划见 `tests/allowed-differences.md`：A 类为纯输出形态差异（结构等价、锚点差异），B 类为阶段性未完成（附计划与顺序），C 类为规范不兼容项（当前 0 条）。
+差异分级与逐条计划见 `tests/allowed-differences.md`：A 类为纯输出形态差异（15 条），B 类为阶段性未完成（9 条），C 类为规范不兼容项（现有已登记清单 0 条）。
 
-### 最终范围之外（不属于 RST 规范）
+**当前状态（0.2.2）**：B 类 9 项未完成，因此当前**不是“完整兼容”**；`0.3.0` 的“完整兼容、规范不兼容项 0 条”是完成阶段 1 后的目标节点，不是当前达成状态。
+
+### 当前不做（不属于 RST 规范）
 
 - **不做 Sphinx 扩展**：`:ref:`、`:doc:`、toctree、domain 等均不在范围（F4.10 约定第一版不做 `ref`）。
 - **不做本地化**：仅英文；指令名/角色名不接受本地化别名。
 - **不做非 HTML writer**：LaTeX/ODT/man 等不实现。
 
-### 阶段性未完成（B 类，最终范围要求清零）
+### B 类 9 项未完成（逐条对应 `tests/allowed-differences.md` B1–B9）
 
-B 类共 9 条（B1–B9，逐条与 `tests/allowed-differences.md` 对齐）；下列按主题合并说明：
-
-- **`include` 暂不实现（唯一缺失的标准指令）**：涉及文件系统语义与路径穿越，当前用专用诊断分支产出 `system_message` + 原文（不再落入"未知指令"分支）。计划阶段 1 做受控只读版本：限定根目录、拒绝 `..` 穿越与绝对路径、限制大小与递归深度（B1）。
-- **`raw` 的 `:file:`/`:url:` 暂不实现**：当前拒绝并产出 `system_message`；`:file:` 随 B1 的路径守卫实现（B3），`:url:` 在阶段 3 做 scheme 白名单后开放（B4）。
-- **替换定义里的 `date` 暂不支持**：wasm-gc 侧无 `now()`，当前产出诊断、替换为空文本，不回显格式串冒充日期；计划阶段 3 由宿主注入可选时钟（B5）。
-- **`contents :backlinks:` 暂无真实回链**：只校验 top/entry/none 取值，`toc-entry-N` id 与 `toc-backref` 均未输出；计划阶段 2 按"条目 id → 标题回链 → backlinks 分支"实现（B2）。
-- **`contents :local:` 在 blockquote/compound 内层级推断退回 0**：常规节内 `:local:` 已由 fixture 29 覆盖；计划阶段 2 随 B2 传入父链/容器栈（B6）。
-- **部分指令的 `:class:`/`:figclass:`/`:subtitle:` 尚未挂载**：白名单接受但未消费，涉及 topic/sidebar/epigraph/compound/parsed-literal/rubric/math/header/footer/line-block/target-notes/raw/table 系/code；计划阶段 1 扩展节点字段后逐元素挂载（B7）。
+| 编号 | 项目 | 当前状态 | 计划阶段 |
+|---|---|---|---|
+| B1 | `include` 指令（唯一缺失的标准指令） | 专用诊断分支产出 `system_message` + 原文；不读取文件 | 阶段 1（0.3.0）受控只读：限定根目录、拒绝 `..` 与绝对路径、限制大小/递归深度 |
+| B2 | `contents :backlinks:` 真实回链 | 只校验 top/entry/none；无 `toc-entry-N` id 与 `toc-backref` | 阶段 2（0.4.0） |
+| B3 | `raw :file:` | 拒绝并产出 `system_message` | 阶段 1（0.3.0）复用 B1 路径守卫 |
+| B4 | `raw :url:` | 拒绝并产出 `system_message` | 阶段 3（0.5.0）scheme 白名单与超时/大小限制 |
+| B5 | 替换定义里的 `date` | 产出诊断、替换为空文本；不回显格式串 | 阶段 3（0.5.0）宿主注入可选时钟 |
+| B6 | `contents :local:` 容器层级 | 在 blockquote/compound 内层级推断退回 0 | 阶段 2（0.4.0）渲染期传入父链/容器栈 |
+| B7 | 指令 `:class:` 等选项挂载 | 白名单接受但部分未消费（topic/sidebar/epigraph/compound/parsed-literal/rubric/math/header/footer/line-block/target-notes/raw/table 系/code；`:figclass:`/`:subtitle:`） | 阶段 1（0.3.0）逐元素挂载并补 fixture |
+| B8 | 文首字段列表提升为 `docinfo` | 统一渲染为 `field-list`，未提升 | 阶段 2（0.4.0） |
+| B9 | `.. title::` 的 HTML 呈现 | 无节标题时填入 `<title>`；与 docutils 的 `document['title']` 语义未完全对齐 | 阶段 2（0.4.0） |
 
 ### 行为边界（已实现，形态差异见 A 类）
 

@@ -56,3 +56,4 @@
 - 验收证据补齐：新增本文件、README「验证命令与实测输出」「演示」章节、`examples/diagnostics/` 可运行诊断样例；版本与测试数口径统一为 0.2.2 / 135。
 - 2026-12-17 验收收尾（一）：清理 README 示例命令与 `docs/enrollment-evidence.md` 中的本机路径表述；在 `docs/charter-discrepancies.md` 明确登记 mooncakes 0.2.2 包页 README 快照滞后（仍引用已删除的 `rst-功能清单-实现方式-依据.md`），仓库保持 0.2.2、未发布 0.2.3；报名与赛事群凭证维持“未提供”。
 - 2026-12-17 验收收尾（二）：`docs/demo-script.md` 与 README“演示”节改为正式口径——`docs/demo-recording.mp4` 仅作 `6a3817b` 终端第 1–6 步历史录屏，第 7–8 行以 `docs/demo-browser-hello.jpg`、`docs/demo-ci-run.jpg` 静态截图为证（后者更新为 HEAD `2c4b41b` 的 run `50069461530`），不再以“等待补拍”作为未完成前提；旧合成视频仍仅作历史。
+- 2026-12-17 验收收尾（三）：README 增列“当前不做”与 B1–B9 逐条未完成表；明确当前 0.2.2 不是“完整兼容”，0.3.0 的“完整兼容、规范不兼容项 0 条”只是完成阶段 1 后的目标口径。

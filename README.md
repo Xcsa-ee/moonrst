@@ -165,70 +165,71 @@ python tests/engineering_check.py          # F7.1–F7.6 工程项自检
 
 ### 验证命令与实测输出
 
-代码基线 `6a3817b`（0.2.2，共 22 条提交），文档基线 `926bc4f`（2026-12-13），当前验证 HEAD `a26abc4`（2026-12-17，共 35 条提交；`6a3817b..a26abc4` 仅文档、示例与 `tests/allowed-differences.md` 等非 `src/`/`cmd/`/`tests/fixtures/` 改动）。**10 条命令的完整原始输出、退出码与耗时**见 [docs/verify-output.txt](docs/verify-output.txt)，取证时间 2026-12-17 21:49:55 +08:00（HEAD `a26abc4`，35 条）。2026-12-17 在 HEAD `a26abc4` 实跑：`moon fmt --check`、`moon check --target wasm-gc --deny-warn`、`moon build --target wasm-gc`、`moon test --target wasm-gc`、`moon test` 均 exit 0，`Total tests: 135, passed: 135, failed: 0.`；`python tests/diff.py` 29 passed / 2 skipped / 31、`python tests/cli_test.py`、`python tests/engineering_check.py`、`pwsh -NoProfile -File examples/batch_fragment.ps1`、`moon run examples/fragment_api --target wasm-gc` 均 exit 0。
+代码基线 `6a3817b`（0.2.2，共 22 条提交），文档基线 `926bc4f`（2026-12-13），**全新目录/无 ~/.moon 缓存复跑**的 HEAD 为 `f77630c`（2026-12-18，共 39 条提交；本地克隆到 `<fresh-repo>`，USERPROFILE/HOME/APPDATA/LOCALAPPDATA 指向新建空目录 `<fresh-home>`，依赖由 `moon update` 重新解析）。**14 条命令（README 安装步骤 + 12 条验证命令）的完整原始输出、退出码与耗时**见 [docs/verify-output.txt](docs/verify-output.txt)，取证时间 2026-12-18 22:52:43 +08:00。全部 exit 0：`moon version` 0.1s、`moon update` 561.0s（首次克隆 registry）、`moon fmt --check` 2.3s、`moon check --target wasm-gc --deny-warn` 8.3s、`moon build --target wasm-gc` 1.0s、`moon test --target wasm-gc` 1.9s、`moon test` 0.4s、`python tests/diff.py` 10.4s、`python tests/cli_test.py` 2.1s、`python tests/engineering_check.py` 0.1s、`sh examples/single.sh` 0.5s、`sh examples/batch.sh` 1.2s、`sh examples/batch_fragment.sh` 1.2s、`moon run examples/fragment_api --target wasm-gc` 0.2s；无失败点。
 
 | # | 命令 | 退出码 | 耗时 |
 |---|---|---|---|
-| 1 | `moon fmt --check` | 0 | 0.1s |
-| 2 | `moon check --target wasm-gc --deny-warn` | 0 | 0.2s |
-| 3 | `moon build --target wasm-gc` | 0 | 0.2s |
-| 4 | `moon test --target wasm-gc` | 0 | 0.4s |
-| 5 | `moon test` | 0 | 0.4s |
-| 6 | `python tests/diff.py` | 0 | 8.6s |
-| 7 | `python tests/cli_test.py` | 0 | 2.3s |
-| 8 | `python tests/engineering_check.py` | 0 | 0.1s |
-| 9 | `pwsh -NoProfile -File examples/batch_fragment.ps1` | 0 | 1.3s |
-| 10 | `moon run examples/fragment_api --target wasm-gc` | 0 | 0.3s |
+| 1 | `moon version` | 0 | 0.1s |
+| 2 | `moon update` | 0 | 561.0s |
+| 3 | `moon fmt --check` | 0 | 2.3s |
+| 4 | `moon check --target wasm-gc --deny-warn` | 0 | 8.3s |
+| 5 | `moon build --target wasm-gc` | 0 | 1.0s |
+| 6 | `moon test --target wasm-gc` | 0 | 1.9s |
+| 7 | `moon test` | 0 | 0.4s |
+| 8 | `python tests/diff.py` | 0 | 10.4s |
+| 9 | `python tests/cli_test.py` | 0 | 2.1s |
+| 10 | `python tests/engineering_check.py` | 0 | 0.1s |
+| 11 | `sh examples/single.sh` | 0 | 0.5s |
+| 12 | `sh examples/batch.sh` | 0 | 1.2s |
+| 13 | `sh examples/batch_fragment.sh` | 0 | 1.2s |
+| 14 | `moon run examples/fragment_api --target wasm-gc` | 0 | 0.2s |
 
-第 4、5 条均为 `Total tests: 135, passed: 135, failed: 0.`；`moon.mod` 的 `preferred_target = "wasm-gc"`，因此 `moon test` 走 wasm-gc，native 目标由 CI 的 native job 单独执行。
+第 6、7 条均为 `Total tests: 135, passed: 135, failed: 0.`；`moon.mod` 的 `preferred_target = "wasm-gc"`，因此 `moon test` 走 wasm-gc，native 目标由 CI 的 native job 单独执行。第 2 条 `moon update` 耗时 561.0s 是全新缓存首次克隆 registry 所致，exit 0；全部 14 条命令无失败点。
+
+全新目录/无缓存复跑核心原始输出（完整 14 条见 `docs/verify-output.txt`）：
 
 ```text
 $ moon check --target wasm-gc --deny-warn
-Finished. moon: ran 11 tasks, now up to date
-# 退出码 0；--deny-warn 下无警告
+Downloading moonbitlang/x@0.5.7
+Finished. moon: ran 14 tasks, now up to date
+# exit 0（首次无缓存，重新下载依赖）
+
+$ moon test --target wasm-gc
+Total tests: 135, passed: 135, failed: 0.
+# exit 0
 
 $ moon test
 Total tests: 135, passed: 135, failed: 0.
-# 退出码 0
+# exit 0
 
 $ python tests/diff.py
-PASS 01-sections
-PASS 02-lists
-PASS 03-deflist-fieldlist
-PASS 04-inline
-PASS 05-blocks
-PASS 06-tables
-PASS 07-admonitions-images
-PASS 08-toc
-PASS 09-optionlist-literal
-PASS 10-target-notes
-PASS 11-raw
-PASS 12-class
-PASS 13-header-footer
-PASS 14-title
-SKIP 15-date: 错误路径：docutils 在 report_level=5 下不输出 system-message
-PASS 16-subtitle
-PASS 17-indirect-target
-PASS 18-replace-multiline
-SKIP 19-roles-unknown: 错误路径：未注册角色，docutils 静默文本 / 本项目 problematic span
-PASS 20-line-block
-PASS 21-default-role
-PASS 22-role
-PASS 23-contents-depth
-PASS 24-anonymous-ref
-PASS 25-title-after-target
-PASS 26-csv-delim
-PASS 27-directive-options
-PASS 28-table-options
-PASS 29-contents-sectnum
-PASS 30-meta
-PASS 31-inline-nesting
-
 29 passed, 0 failed, 2 skipped, 31 total
-# 退出码 0
-```
+# exit 0
 
-`moon fmt --check` 退出码 0；CI 的 wasm-gc job 执行同一命令。
+$ sh examples/single.sh
+OK: examples/output/hello.html
+# exit 0
+
+$ sh examples/batch.sh
+OK: hello.rst
+OK: nested/tables.rst
+共 2 个文件，失败 0 个
+# exit 0
+
+$ sh examples/batch_fragment.sh
+OK: hello.rst -> examples/output/fragments/hello.html
+OK: nested/tables.rst -> examples/output/fragments/nested/tables.html
+共 2 个文件，失败 0 个
+# exit 0
+
+$ moon run examples/fragment_api --target wasm-gc
+standalone=false output:
+<p><em>emphasis</em> and <strong>strong</strong>.</p>
+
+fragment is body-only: true
+standalone starts with <!DOCTYPE html>: true
+# exit 0
+```
 
 ### CI、仓库公开性与基线口径
 

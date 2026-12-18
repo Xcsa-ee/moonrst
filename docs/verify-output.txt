@@ -1,35 +1,94 @@
-moonrst 验证输出（0.2.2，HEAD a26abc48422e2b2cdf8f87a46fef9e752e76b530，提交数 35）
-取证时间：2026-12-17 21:49:55 +08:00（Asia/Shanghai）
+moonrst 验证输出（0.2.2，HEAD f77630c4e94023b5c76b0eb28510540889b40a30，提交数 39）
+取证时间：2026-12-18 22:52:43 +08:00（Asia/Shanghai）
 环境：Microsoft Windows NT 10.0.26200.0，PowerShell 7.6.6，moon 0.1.20261104 (940aa18 2026-11-04)，Python 3.14.6
+全新目录/无缓存说明：本地克隆到 <fresh-repo>；USERPROFILE/HOME/APPDATA/LOCALAPPDATA 指向新建空目录 <fresh-home>（运行前无 .moon 缓存），依赖由 moon update 重新解析。
+执行方式：PowerShell 中逐条执行，记录原始输出、退出码与耗时；输出中的本机路径替换为 <fresh-repo>/<fresh-home>/<repo>/<user-home>/<git>。
 
-执行方式：在 PowerShell 中逐条执行以下命令，记录原始输出、退出码与耗时；输出中的仓库本机路径以 <repo> 代替。
-
-===== [1/10] moon fmt --check =====
+===== [1/14] moon version =====
 [exit=0 elapsed=0.1s]
-Finished. moon: no work to do
+moon 0.1.20261104 (940aa18 2026-11-04)
 
-===== [2/10] moon check --target wasm-gc --deny-warn =====
-[exit=0 elapsed=0.2s]
-Finished. moon: no work to do
+Feature flags enabled: rr_moon_mod,rr_moon_pkg
 
-===== [3/10] moon build --target wasm-gc =====
-[exit=0 elapsed=0.2s]
+===== [2/14] moon update =====
+[exit=0 elapsed=561.0s]
+Registry index cloned successfully
+Symbols updated successfully
+
+===== [3/14] moon fmt --check =====
+[exit=0 elapsed=2.3s]
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\moon.mod', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\cmd\rst2html\main.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\cmd\rst2html\moon.pkg', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\examples\diagnostics\main.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\examples\diagnostics\moon.pkg', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\examples\fragment_api\main.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\examples\fragment_api\moon.pkg', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\api.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\block.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\block_lists.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\defects_wbtest.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\directives.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\directives_code.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\directives_options.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\explicit.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\f1_f2_wbtest.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\f3_f4_wbtest.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\f5_f6_wbtest.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\html_code.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\fix_wbtest.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\html_colgroup.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\html.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\html_detail.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\html_escape.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\html_nav.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\html_table.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\id.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\inline.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\inline_roles.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\markup.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\markup_block.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\meta.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\meta_order_wbtest.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\node.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\notes_wbtest.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\parser.mbt', LF will be replaced by CRLF the next time Git touches it
+Finished. moon: ran 47 tasks, now up to date
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\roles_state.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\preprocess.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\table.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\table_csv.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\table_errors_wbtest.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\toc.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\transform.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\transform_foot.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\transform_notes.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\util.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '<fresh-repo>\_build\wasm-gc\release\format\src\rst\moon.pkg', LF will be replaced by CRLF the next time Git touches it
+
+===== [4/14] moon check --target wasm-gc --deny-warn =====
+[exit=0 elapsed=8.3s]
+Downloading moonbitlang/x@0.5.7
+Finished. moon: ran 14 tasks, now up to date
+
+===== [5/14] moon build --target wasm-gc =====
+[exit=0 elapsed=1.0s]
+Finished. moon: ran 8 tasks, now up to date
 Artifacts:
-Finished. moon: no work to do
-  Xcsa-ee/moonrst/cmd/rst2html           wasm-gc  <repo>\_build\wasm-gc\debug\build\cmd\rst2html\rst2html.wasm
-  Xcsa-ee/moonrst/examples/diagnostics   wasm-gc  <repo>\_build\wasm-gc\debug\build\examples\diagnostics\diagnostics.wasm
-  Xcsa-ee/moonrst/examples/fragment_api  wasm-gc  <repo>\_build\wasm-gc\debug\build\examples\fragment_api\fragment_api.wasm
+  Xcsa-ee/moonrst/cmd/rst2html           wasm-gc  <fresh-repo>\_build\wasm-gc\debug\build\cmd\rst2html\rst2html.wasm
+  Xcsa-ee/moonrst/examples/diagnostics   wasm-gc  <fresh-repo>\_build\wasm-gc\debug\build\examples\diagnostics\diagnostics.wasm
+  Xcsa-ee/moonrst/examples/fragment_api  wasm-gc  <fresh-repo>\_build\wasm-gc\debug\build\examples\fragment_api\fragment_api.wasm
 
-===== [4/10] moon test --target wasm-gc =====
+===== [6/14] moon test --target wasm-gc =====
+[exit=0 elapsed=1.9s]
+Total tests: 135, passed: 135, failed: 0.
+
+===== [7/14] moon test =====
 [exit=0 elapsed=0.4s]
 Total tests: 135, passed: 135, failed: 0.
 
-===== [5/10] moon test =====
-[exit=0 elapsed=0.4s]
-Total tests: 135, passed: 135, failed: 0.
-
-===== [6/10] python tests/diff.py =====
-[exit=0 elapsed=8.6s]
+===== [8/14] python tests/diff.py =====
+[exit=0 elapsed=10.4s]
 PASS 01-sections
 PASS 02-lists
 PASS 03-deflist-fieldlist
@@ -64,8 +123,8 @@ PASS 31-inline-nesting
 
 29 passed, 0 failed, 2 skipped, 31 total
 
-===== [7/10] python tests/cli_test.py =====
-[exit=0 elapsed=2.3s]
+===== [9/14] python tests/cli_test.py =====
+[exit=0 elapsed=2.1s]
 PASS F6.7 文件到 stdout
 PASS F6.7 -o 输出文件
 PASS F6.7 --fragment
@@ -77,7 +136,7 @@ PASS P0-2 多余参数非零退出
 
 CLI 检查全部通过
 
-===== [8/10] python tests/engineering_check.py =====
+===== [10/14] python tests/engineering_check.py =====
 [exit=0 elapsed=0.1s]
 PASS F7.3 示例存在 examples/single.ps1
 PASS F7.3 示例存在 examples/batch.ps1
@@ -102,14 +161,25 @@ PASS F7.2 每个 F 编号至少有 1 个用例
 
 工程项自检全部通过
 
-===== [9/10] pwsh -NoProfile -File examples/batch_fragment.ps1 =====
-[exit=0 elapsed=1.3s]
-OK: hello.rst -> examples\output\fragments\hello.html
-OK: nested\tables.rst -> examples\output\fragments\nested\tables.html
+===== [11/14] sh examples/single.sh =====
+[exit=0 elapsed=0.5s]
+rst2html examples/samples/hello.rst -> examples/output/hello.html (target=wasm-gc)
+OK: examples/output/hello.html
+
+===== [12/14] sh examples/batch.sh =====
+[exit=0 elapsed=1.2s]
+OK: hello.rst
+OK: nested/tables.rst
 共 2 个文件，失败 0 个
 
-===== [10/10] moon run examples/fragment_api --target wasm-gc =====
-[exit=0 elapsed=0.3s]
+===== [13/14] sh examples/batch_fragment.sh =====
+[exit=0 elapsed=1.2s]
+OK: hello.rst -> examples/output/fragments/hello.html
+OK: nested/tables.rst -> examples/output/fragments/nested/tables.html
+共 2 个文件，失败 0 个
+
+===== [14/14] moon run examples/fragment_api --target wasm-gc =====
+[exit=0 elapsed=0.2s]
 standalone=false output:
 <p><em>emphasis</em> and <strong>strong</strong>.</p>
 

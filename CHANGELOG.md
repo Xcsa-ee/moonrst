@@ -58,3 +58,4 @@
 - 2026-12-17 验收收尾（二）：`docs/demo-script.md` 与 README“演示”节改为正式口径——`docs/demo-recording.mp4` 仅作 `6a3817b` 终端第 1–6 步历史录屏，第 7–8 行以 `docs/demo-browser-hello.jpg`、`docs/demo-ci-run.jpg` 静态截图为证（后者更新为 HEAD `2c4b41b` 的 run `50069461530`），不再以“等待补拍”作为未完成前提；旧合成视频仍仅作历史。
 - 2026-12-17 验收收尾（三）：README 增列“当前不做”与 B1–B9 逐条未完成表；明确当前 0.2.2 不是“完整兼容”，0.3.0 的“完整兼容、规范不兼容项 0 条”只是完成阶段 1 后的目标口径。
 - 2026-12-18 验收收尾（四）：在全新目录（本地克隆）与全新空 USERPROFILE/HOME（无 `.moon` 缓存）中按 README 安装/验证/示例步骤复跑 14 条命令并全部 exit 0；`docs/verify-output.txt` 替换为本次原始输出（HEAD `f77630c`，39 条提交；`moon update` 首轮克隆 registry 561.0s，`moon check` 重新下载 `moonbitlang/x@0.5.7` 8.3s，其余见文件），无失败点；README 验证表同步为 14 条。
+- 2026-12-18 验收收尾（五）：将申报书验收状态与 README、`docs/verify-output.txt`、`docs/ci-evidence.md` 统一到当前 HEAD `b31eeeb`（40 条提交）与最新 CI run `50322811881`（双 job success）；清理本机/个人路径表述，确认无个人或本机信息进入仓库；B 类 9 项与 `tests/allowed-differences.md` 的 B1–B9 一一对应。

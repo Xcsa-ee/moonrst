@@ -1,4 +1,4 @@
-moonrst 验证输出（0.2.2，HEAD f77630c4e94023b5c76b0eb28510540889b40a30，提交数 39）
+moonrst 验证输出（0.2.2，全新无缓存复跑基线 HEAD f77630c4e94023b5c76b0eb28510540889b40a30，提交数 39；当前 HEAD b31eeebfc28cc12f8930ee7ecfaca9de1df0e4cc，提交数 40；最新 CI run 50322811881）
 取证时间：2026-12-18 22:52:43 +08:00（Asia/Shanghai）
 环境：Microsoft Windows NT 10.0.26200.0，PowerShell 7.6.6，moon 0.1.20261104 (940aa18 2026-11-04)，Python 3.14.6
 全新目录/无缓存说明：本地克隆到 <fresh-repo>；USERPROFILE/HOME/APPDATA/LOCALAPPDATA 指向新建空目录 <fresh-home>（运行前无 .moon 缓存），依赖由 moon update 重新解析。

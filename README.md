@@ -165,7 +165,7 @@ python tests/engineering_check.py          # F7.1–F7.6 工程项自检
 
 ### 验证命令与实测输出
 
-代码基线 `6a3817b`（0.2.2，共 22 条提交），文档基线 `926bc4f`（2026-12-13），**全新目录/无 ~/.moon 缓存复跑**的 HEAD 为 `f77630c`（2026-12-18，共 39 条提交；本地克隆到 `<fresh-repo>`，USERPROFILE/HOME/APPDATA/LOCALAPPDATA 指向新建空目录 `<fresh-home>`，依赖由 `moon update` 重新解析）。**14 条命令（README 安装步骤 + 12 条验证命令）的完整原始输出、退出码与耗时**见 [docs/verify-output.txt](docs/verify-output.txt)，取证时间 2026-12-18 22:52:43 +08:00。全部 exit 0：`moon version` 0.1s、`moon update` 561.0s（首次克隆 registry）、`moon fmt --check` 2.3s、`moon check --target wasm-gc --deny-warn` 8.3s、`moon build --target wasm-gc` 1.0s、`moon test --target wasm-gc` 1.9s、`moon test` 0.4s、`python tests/diff.py` 10.4s、`python tests/cli_test.py` 2.1s、`python tests/engineering_check.py` 0.1s、`sh examples/single.sh` 0.5s、`sh examples/batch.sh` 1.2s、`sh examples/batch_fragment.sh` 1.2s、`moon run examples/fragment_api --target wasm-gc` 0.2s；无失败点。
+代码基线 `6a3817b`（0.2.2，共 22 条提交），文档基线 `926bc4f`（2026-12-13），当前 HEAD `b31eeeb`（2026-12-18，共 40 条提交；最新 CI run `50322811881` 双 job success）。**全新目录/无 ~/.moon 缓存复跑**在 HEAD `f77630c`（39 条）上执行（`f77630c..b31eeeb` 仅 `README.md`/`docs/`/`CHANGELOG.md` 文档改动，代码与测试不变）：本地克隆到 `<fresh-repo>`，USERPROFILE/HOME/APPDATA/LOCALAPPDATA 指向新建空目录 `<fresh-home>`，依赖由 `moon update` 重新解析。**14 条命令（README 安装步骤 + 12 条验证命令）的完整原始输出、退出码与耗时**见 [docs/verify-output.txt](docs/verify-output.txt)，取证时间 2026-12-18 22:52:43 +08:00。全部 exit 0：`moon version` 0.1s、`moon update` 561.0s（首次克隆 registry）、`moon fmt --check` 2.3s、`moon check --target wasm-gc --deny-warn` 8.3s、`moon build --target wasm-gc` 1.0s、`moon test --target wasm-gc` 1.9s、`moon test` 0.4s、`python tests/diff.py` 10.4s、`python tests/cli_test.py` 2.1s、`python tests/engineering_check.py` 0.1s、`sh examples/single.sh` 0.5s、`sh examples/batch.sh` 1.2s、`sh examples/batch_fragment.sh` 1.2s、`moon run examples/fragment_api --target wasm-gc` 0.2s；无失败点。
 
 | # | 命令 | 退出码 | 耗时 |
 |---|---|---|---|
@@ -233,19 +233,20 @@ standalone starts with <!DOCTYPE html>: true
 
 ### CI、仓库公开性与基线口径
 
-仓库为 public（GitHub API 返回 `"private": false`，默认分支 `master`）。基线与 run 分开记录（2026-12-17 复核时当前验证 HEAD `a26abc4`）：
+仓库为 public（GitHub API 返回 `"private": false`，默认分支 `master`）。基线与 run 分开记录（2026-12-18 复核时当前 HEAD `b31eeeb`）：
 
 - **代码基线** `6a3817b`（0.2.2，`git rev-list --count 6a3817b` = 22 条；0.2.2 发布提交 `3e01b40` 为 21 条）：run `48989562632`，`head_sha=6a3817b0816c421efd48a3864d251c818d313338`，`check / build / test (wasm-gc)` 与 `build / test (native)` 均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/48989562632>。
 - **文档基线** `926bc4f`（2026-12-13 文档提交，共 4 条：`e5f316b`、`784c863`、`ee2d24f`、`926bc4f`）：run `49074216434` 两个 job success；其中 `784c863` 的 run `49074003779` 在 `no local absolute paths` 步骤失败（由 `e5f316b` 引入的本机绝对路径引起，`moon check/build/test` 仍 success），`ee2d24f` 修复后 run `49074113800` success。
 - **PR #4 合并 HEAD** `266f7d5`（30 条）：run `50054704985` 两个 job success：<https://github.com/Xcsa-ee/moonrst/actions/runs/50054704985>。
 - **PR #6 合并 HEAD** `bc181b5`（33 条）：run `50060658296`，`head_sha=bc181b5786323766a286532d4e8fd34fe8af5afe`，两个 job 均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/50060658296>；PR #6 自身的 PR run `50060652606` 与分支 push run `50060634399` 也 success，Issue #5 已关闭。
-- **当前验证 HEAD** `a26abc4`（2026-12-17，`git rev-list --count HEAD` = 35 条；PR #6 后的文档/证据提交 `7538e0a`、`a26abc4`）：run `50066548376`，`head_sha=a26abc48422e2b2cdf8f87a46fef9e752e76b530`，`status=completed`、`conclusion=success`，`check / build / test (wasm-gc)` 与 `build / test (native)` 均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/50066548376>；`7538e0a` 的 run `50065456897` 也 success。
+- **上一验证 HEAD** `a26abc4`（35 条）：run `50066548376`，`head_sha=a26abc48422e2b2cdf8f87a46fef9e752e76b530`，两个 job 均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/50066548376>；`7538e0a` 的 run `50065456897` 也 success；`2c4b41b`（36 条）run `50069461530` 也 success。
+- **当前 HEAD** `b31eeeb`（2026-12-18，`git rev-list --count HEAD` = 40 条；本轮验收收尾提交 `f81b2f4`、`d7e838d`、`f77630c`、`b31eeeb`）：run `50322811881`，`head_sha=b31eeebfc28cc12f8930ee7ecfaca9de1df0e4cc`，`status=completed`、`conclusion=success`，`check / build / test (wasm-gc)` 与 `build / test (native)` 均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/50322811881>。
 - 复核时间 2026-12-17 通过 GitHub REST API 与 `git` 本地命令取得以上 run/commit 数据；逐 job/step 原文见 [docs/ci-evidence.md](docs/ci-evidence.md)。
 
 
 ## 开发时间线与提交说明
 
-开发时间线（`git log --date=short`，+0800 本地日期）：2026-12-06 00:23 至 2026-12-17，当前 HEAD `a26abc4` 共 35 条提交。本地日期分布：12-06 14 条、12-07 3 条、12-08 3 条、12-12 2 条、12-13 4 条、12-14 3 条、12-17 6 条；按 GitHub/UTC 日期换算，首两条 00:23/00:27（+0800）落在 2026-12-05T16:xxZ，因此 UTC 分布为 12-05 2 条、12-06 12 条、12-07 3 条、12-08 3 条、12-12 2 条、12-13 4 条、12-14 3 条、12-17 6 条。没有倒签日期，也没有改写历史。GitHub API 显示仓库创建于 2026-12-05T16:22:38Z；实际提交高度集中在 2026-12-06（本地 14 条 / UTC 12 条），并非从首日起持续公开迭代。后续维护按真实日期提交，并保留工单/PR 记录，不补造历史记录。
+开发时间线（`git log --date=short`，+0800 本地日期）：2026-12-06 00:23 至 2026-12-18，当前 HEAD `b31eeeb` 共 40 条提交。本地日期分布：12-06 14 条、12-07 3 条、12-08 3 条、12-12 2 条、12-13 4 条、12-14 3 条、12-17 7 条、12-18 4 条；按 GitHub/UTC 日期换算，首两条 00:23/00:27（+0800）落在 2026-12-05T16:xxZ，因此 UTC 分布为 12-05 2 条、12-06 12 条、12-07 3 条、12-08 3 条、12-12 2 条、12-13 4 条、12-14 3 条、12-17 7 条、12-18 4 条。没有倒签日期，也没有改写历史。GitHub API 显示仓库创建于 2026-12-05T16:22:38Z；实际提交高度集中在 2026-12-06（本地 14 条 / UTC 12 条），并非从首日起持续公开迭代。后续维护按真实日期提交，并保留工单/PR 记录，不补造历史记录。
 
 **为什么集中在 12-06**：项目在本地从零实现，首日完成 L1–L4 主链路、指令与测试骨架后一次性推送，因此 00:23–23:51 之间有 14 条提交；随后按对拍失败和验收意见逐条修复，12-07、12-08、12-12 各有少量提交。该分布是实际开发与推送方式，未通过改写时间或拆分空提交平滑时间线；每条提交都对应可复现的代码差异与测试变化。
 
@@ -267,7 +268,7 @@ standalone starts with <!DOCTYPE html>: true
 | `533b3ab` / `e5f8759` / `9013942` | 12-07/08 | 差异清单登记与按最终范围重排 |
 | `6a3817b` | 12-12 | 验收证据：CHANGELOG、验证输出、CI 记录、诊断样例、演示 |
 
-其余 5 条为纯格式化（`1f32568`）、申报书增删（`7635c47`、`674f5e8`、`864b4a3`）与一次 merge（`a74679e`）。按此口径，`6a3817b` 的 22 条中 17 条为功能与工程实质变更；`6a3817b` 之后另有 13 条文档/示例/CI 记录提交（`e5f316b`、`784c863`、`ee2d24f`、`926bc4f`、`0e8f7dc`、`7aea8d3`、`43b0749`、`266f7d5`、`79a0960`、`3ea9dc5`、`bc181b5`、`7538e0a`、`a26abc4`），当前 HEAD 共 35 条，代码/测试仍与代码基线 `6a3817b` 相同。
+其余 5 条为纯格式化（`1f32568`）、申报书增删（`7635c47`、`674f5e8`、`864b4a3`）与一次 merge（`a74679e`）。按此口径，`6a3817b` 的 22 条中 17 条为功能与工程实质变更；`6a3817b` 之后另有 18 条文档/示例/CI 记录提交（`e5f316b`、`784c863`、`ee2d24f`、`926bc4f`、`0e8f7dc`、`7aea8d3`、`43b0749`、`266f7d5`、`79a0960`、`3ea9dc5`、`bc181b5`、`7538e0a`、`a26abc4`、`2c4b41b`、`f81b2f4`、`d7e838d`、`f77630c`、`b31eeeb`），当前 HEAD 共 40 条，代码/测试仍与代码基线 `6a3817b` 相同。
 
 **真实处理记录**（GitHub API 实测均在 2026-12-12T15:07Z 创建，早于验收/合并，未倒签）：
 

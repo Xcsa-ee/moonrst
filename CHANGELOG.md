@@ -54,3 +54,4 @@
 ## 未发布（文档）
 
 - 验收证据补齐：新增本文件、README「验证命令与实测输出」「演示」章节、`examples/diagnostics/` 可运行诊断样例；版本与测试数口径统一为 0.2.2 / 135。
+- 2026-12-17 验收收尾（一）：清理 README 示例命令与 `docs/enrollment-evidence.md` 中的本机路径表述；在 `docs/charter-discrepancies.md` 明确登记 mooncakes 0.2.2 包页 README 快照滞后（仍引用已删除的 `rst-功能清单-实现方式-依据.md`），仓库保持 0.2.2、未发布 0.2.3；报名与赛事群凭证维持“未提供”。

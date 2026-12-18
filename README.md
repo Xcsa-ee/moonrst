@@ -105,7 +105,7 @@ if "$moon" run cmd/rst2html --target "$target" -- "$f" --fragment -o "$dest"; th
 实测（2026-12-15）：
 
 ```text
-$ "C:/Program Files/Git/bin/sh.exe" examples/batch_fragment.sh
+$ sh examples/batch_fragment.sh
 OK: hello.rst -> examples/output/fragments/hello.html
 OK: nested/tables.rst -> examples/output/fragments/nested/tables.html
 共 2 个文件，失败 0 个

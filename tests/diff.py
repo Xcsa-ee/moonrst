@@ -15,6 +15,8 @@ import re
 import os
 import subprocess
 import sys
+import time
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -43,6 +45,13 @@ SKIP = {
     "19-roles-unknown": "错误路径：未注册角色，docutils 静默文本 / 本项目 problematic span",
 }
 
+# 项目扩展的独立校验：docutils 拒绝这些输入（或需要宿主注入），
+# 由 compare_project_only 按项目预期断言。
+PROJECT_ONLY = {
+    "38-raw-url": "raw :url: 走宿主注入 fetcher；CLI 默认无网络读取，校验受控拒绝诊断",
+    "39-contents-local-container": "docutils 禁止 compound 内 contents :local:；本项目按父链层级生成局部目录",
+}
+
 # 文档级内容（<header>/<footer>/文档标题/副标题）只在 standalone 输出，
 # fragment 里根本没有，拿 fragment 比会得到"两边都是空壳"的无效 PASS。
 STANDALONE_FIXTURES = {"13-header-footer", "14-title", "16-subtitle"}
@@ -60,26 +69,51 @@ _META = dict(
     syntax_highlight="none",
 )
 
+FIXED_DATE = (2026, 12, 19, 0, 0, 0, 5, 353, 0)
 
-def docutils_body(src: str) -> str:
+
+@contextmanager
+def fixed_clock():
+    """B5：固定 docutils 的 strftime 时钟，与 CLI 的 MOONRST_TODAY 对齐。"""
+    orig = time.strftime
+
+    def _patched(fmt, t=None):
+        return orig(fmt, FIXED_DATE if t is None else t)
+
+    time.strftime = _patched
+    try:
+        yield
+    finally:
+        time.strftime = orig
+
+
+def _publish_parts(src: str, source_path: Path = None):
     from docutils.core import publish_parts
 
-    return publish_parts(src, writer_name="html5", settings_overrides=_META)["body"]
+    return publish_parts(
+        src,
+        writer_name="html5",
+        settings_overrides=_META,
+        source_path=str(source_path) if source_path else None,
+    )
 
 
-def docutils_standalone(src: str) -> str:
+def docutils_body(src: str, source_path: Path = None) -> str:
+    parts = _publish_parts(src, source_path)
+    # B8：docutils 的 html5 writer 把 docinfo 放在 parts["docinfo"]，
+    # body 不含它；比较时按页面顺序把它拼回正文之前。
+    return parts.get("docinfo", "") + parts["body"]
+
+
+def docutils_standalone(src: str, source_path: Path = None) -> str:
     """docutils 侧拼出"文档级内容 + 正文"的顺序：header → 标题 → 副标题 → body → footer。"""
-    from docutils.core import publish_parts
-
-    parts = publish_parts(src, writer_name="html5", settings_overrides=_META)
+    parts = _publish_parts(src, source_path)
     return "".join(parts.get(k, "") for k in ("header", "html_title", "html_subtitle", "body", "footer"))
 
 
-def docutils_user_meta(src: str) -> str:
+def docutils_user_meta(src: str, source_path: Path = None) -> str:
     """docutils 侧去掉固定输出（generator / viewport）后的 meta 标签，保持原顺序。"""
-    from docutils.core import publish_parts
-
-    parts = publish_parts(src, writer_name="html5", settings_overrides=_META)
+    parts = _publish_parts(src, source_path)
     lines = [
         line for line in parts.get("meta", "").splitlines()
         if 'name="generator"' not in line and 'name="viewport"' not in line
@@ -104,8 +138,10 @@ def _run_cli(path: Path, standalone: bool) -> str:
     cmd = cli.split() + [str(path)]
     if not standalone:
         cmd.append("--fragment")
+    env = os.environ.copy()
+    env.setdefault("MOONRST_TODAY", "2026-12-19")
     proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True,
-                          encoding="utf-8", errors="replace")
+                          encoding="utf-8", errors="replace", env=env)
     if proc.returncode != 0:
         lines = [ln for ln in proc.stderr.splitlines() if ln.startswith("Error")]
         raise RuntimeError("CLI 失败: " + ("\n".join(lines[:5]) or proc.stderr[-800:]))
@@ -151,26 +187,56 @@ def strip_allowed(html: str) -> str:
     return html
 
 
+def compare_project_only(name: str) -> bool:
+    path = FIXTURES / (name + ".rst")
+    if name == "38-raw-url":
+        html = _run_cli(path, standalone=False)
+        if "cannot fetch URL" in html and "system-message" in html:
+            return True
+        print("FAIL 38-raw-url: 缺少受控拒绝诊断")
+        return False
+    if name == "39-contents-local-container":
+        html = _run_cli(path, standalone=False)
+        ok = (
+            '<nav class="contents local"' in html
+            and 'href="#alpha"' in html
+            and 'href="#beta"' in html
+            and 'href="#outside"' not in html
+        )
+        if ok:
+            return True
+        print("FAIL 39-contents-local-container: 局部目录未按父链层级生成")
+        return False
+    return False
+
+
 def compare(name: str, verbose: bool) -> bool:
     path = FIXTURES / (name + ".rst")
     src = path.read_text(encoding="utf-8")
+    if name in PROJECT_ONLY:
+        return compare_project_only(name)
     # 先给 standalone 兜底：META_FIXTURES 分支不走下面 else 里的赋值，
     # 但失败信息里会读它，未初始化会抛 UnboundLocalError。
     standalone = name in STANDALONE_FIXTURES
     if name in META_FIXTURES:
-        ref_html = docutils_user_meta(src) + docutils_standalone(src)
+        ref_html = docutils_user_meta(src, path) + docutils_standalone(src, path)
         full = _run_cli(path, standalone=True)
         got_html = moon_user_meta(full) + body_inner(full)
     else:
         if standalone:
-            ref_html = docutils_standalone(src)
+            ref_html = docutils_standalone(src, path)
             got_html = body_inner(_run_cli(path, standalone=True))
         else:
-            ref_html = docutils_body(src)
+            ref_html = docutils_body(src, path)
             got_html = moon_body(path)
     ref = tokens(strip_allowed(ref_html))
     got = tokens(strip_allowed(got_html))
     if ref == got:
+        if name == "14-title":
+            full = _run_cli(path, standalone=True)
+            if "<title>My Doc Title</title>" not in full:
+                print("FAIL 14-title: standalone <title> 未使用 .. title::")
+                return False
         return True
     print(f"FAIL {name}{' (standalone)' if standalone else ''}")
     limit = min(len(ref), len(got))
@@ -200,21 +266,22 @@ def main() -> int:
     if filters:
         names = [n for n in names if any(f in n for f in filters)]
     passed = failed = skipped = 0
-    for name in names:
-        if name in SKIP:
-            print(f"SKIP {name}: {SKIP[name]}")
-            skipped += 1
-            continue
-        try:
-            ok = compare(name, verbose)
-        except Exception as exc:  # noqa: BLE001
-            print(f"ERROR {name}: {exc}")
-            ok = False
-        if ok:
-            passed += 1
-            print(f"PASS {name}")
-        else:
-            failed += 1
+    with fixed_clock():
+        for name in names:
+            if name in SKIP:
+                print(f"SKIP {name}: {SKIP[name]}")
+                skipped += 1
+                continue
+            try:
+                ok = compare(name, verbose)
+            except Exception as exc:  # noqa: BLE001
+                print(f"ERROR {name}: {exc}")
+                ok = False
+            if ok:
+                passed += 1
+                print(f"PASS {name}" + (" (project-only)" if name in PROJECT_ONLY else ""))
+            else:
+                failed += 1
     print(f"\n{passed} passed, {failed} failed, {skipped} skipped, {len(names)} total")
     return 0 if failed == 0 else 1
 

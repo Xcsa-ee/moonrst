@@ -1,10 +1,21 @@
 ///|
-fn HtmlWriter::render_table(self : HtmlWriter, node : TableNode) -> Unit {
+fn HtmlWriter::render_table_ext(
+  self : HtmlWriter,
+  node : TableNode,
+  extra_classes : Array[String],
+) -> Unit {
   // P1：`:align:` → class="align-…"；`:width:` → style="width: …;"
-  self.w("<table")
+  let classes : Array[String] = []
   match node.align {
-    Some(a) => self.w(" class=\"align-" + esc_attr(a) + "\"")
+    Some(a) => classes.push("align-" + a)
     None => ()
+  }
+  for c in extra_classes {
+    classes.push(c)
+  }
+  self.w("<table")
+  if classes.length() > 0 {
+    self.w(" class=\"" + esc_attr(join_classes(classes)) + "\"")
   }
   match node.width {
     Some(v) => self.w(" style=\"width: " + esc_attr(v) + ";\"")

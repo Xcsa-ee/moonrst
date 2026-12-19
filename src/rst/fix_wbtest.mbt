@@ -122,11 +122,13 @@ test "P2-5 header footer 渲染到 standalone" {
 }
 
 ///|
-/// P2-5：`.. title::` 设置文档标题。
-test "P2-5 title 指令设置文档标题" {
-  let html = to_html(".. title:: My Doc Title\n\nBody para.\n")
+/// B9：`.. title::` 仅写入 document title，不回填 HTML `<title>`（无节标题时为空）。
+test "B9 title 指令写入 title 标签并优先于节标题" {
+  let doc = parse(".. title:: My Doc Title\n\nSec\n===\n\nBody.\n")
+  assert_true(doc.meta_title is Some(_))
+  let html = to_html(".. title:: My Doc Title\n\nSec\n===\n\nBody.\n")
   assert_true(html.contains("<title>My Doc Title</title>"))
-  assert_true(html.contains("<p>Body para.</p>"))
+  assert_true(html.contains("<h1 class=\"title\">Sec</h1>"))
 }
 
 ///|

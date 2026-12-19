@@ -71,18 +71,15 @@ test "合法简单表不产生诊断" {
 }
 
 ///|
-/// 阻断项 2（方案 b）：include 是唯一缺失的标准指令，用专用诊断说明，不退化成「未知指令」。
-test "include 指令给出专用缺口诊断" {
+/// B1：include 已实现受控读取；缺失文件给出可读诊断而不是旧缺口说明。
+test "include 指令缺失文件诊断" {
   let src = ".. include:: nope.rst\n"
   let doc = parse(src)
   assert_eq(doc.messages.length(), 1)
-  assert_eq(
-    doc.messages[0],
-    "Error in \"include\" directive: include is not implemented in this release; it is the only missing standard directive (see tests/allowed-differences.md B1).",
-  )
+  assert_true(doc.messages[0].contains("cannot read \"nope.rst\""))
   let html = frag(src)
   assert_true(html.contains("<div class=\"system-message\">"))
-  assert_true(html.contains("include is not implemented in this release"))
+  assert_true(html.contains("cannot read"))
   assert_true(
     html.contains("<pre class=\"literal-block\">.. include:: nope.rst"),
   )

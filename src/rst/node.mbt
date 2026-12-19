@@ -34,6 +34,10 @@ pub enum Inline {
   Problematic(String, String)
   // P1-4：`.. role::` 定义的自定义角色：标签, 纯文本内容, class 列表
   RoleEl(String, String, Array[String])
+  // B2：目录回链包裹（href, 标题内容）
+  TocBackref(String, Array[Inline])
+  // B7：给行内元素挂 class（例如 target-notes 的 bracket 引用）
+  ClassedInline(Array[String], Inline)
 }
 
 ///|
@@ -138,7 +142,8 @@ pub enum RstBlock {
   Image(ImageData)
   Figure(ImageData, Array[RstBlock], Array[RstBlock], String?)
   Topic(Array[Inline], Array[RstBlock])
-  Sidebar(Array[Inline], Array[RstBlock])
+  // title, subtitle?, kids
+  Sidebar(Array[Inline], Array[Inline]?, Array[RstBlock])
   Rubric(Array[Inline])
   Container(Array[RstBlock], Array[String])
   Compound(Array[RstBlock])
@@ -156,10 +161,15 @@ pub enum RstBlock {
   Named(String, RstBlock)
   // format, 原样内容：`.. raw::` 的原文，渲染期按格式决定是否直出
   RawBlock(String, String)
+  // include 展开后的多个块（在 parse_block_into 中展开，不作为包装容器）
+  BlockGroup(Array[RstBlock])
+  // B8：文首字段列表提升的 docinfo（字段列表, 是否 simple）
+  Docinfo(Array[Field], Bool)
   // `.. target-notes::` 占位：变换期在原位置替换为脚注列表
   TargetNotesPlaceholder
   // 目录 / 节编号指令占位，变换期替换
-  ContentsPlaceholder(Int32, Bool, String, Array[String])
+  // depth, local, title, classes, backlinks
+  ContentsPlaceholder(Int32, Bool, String, Array[String], String)
   SectnumPlaceholder(Int32, String, String)
   ContentsNav(Array[ContentsEntry], String, Bool, Bool, Bool, Array[String])
 }
@@ -167,6 +177,7 @@ pub enum RstBlock {
 ///|
 pub struct ContentsEntry {
   id : String
+  toc_id : String
   title : Array[Inline]
   children : Array[ContentsEntry]
 }
@@ -177,6 +188,8 @@ pub struct Document {
   title : Array[Inline]?
   // P0-1：标题是否来自节标题提升；`.. title::` 来的只进 <title>，不占 <h1>
   title_promoted : Bool
+  // B9：`.. title::` 显式设置的文档标题（用于 <title>，优先于节标题）
+  meta_title : Array[Inline]?
   // 副标题：(section id, 行内内容)
   subtitle : (String, Array[Inline])?
   body : Array[RstBlock]
@@ -218,6 +231,8 @@ fn inline_text_into(items : Array[Inline], buf : StringBuilder) -> Unit {
       SectNum(s) => buf.write_string(s)
       Problematic(s, _) => buf.write_string(s)
       RoleEl(_, t, _) => buf.write_string(t)
+      TocBackref(_, kids) => inline_text_into(kids, buf)
+      ClassedInline(_, inner) => inline_text_into([inner], buf)
     }
   }
 }

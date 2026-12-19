@@ -5,6 +5,9 @@ fn parse_code_directive(arg : String, body : Array[SrcLine]) -> RstBlock {
   let (opts, content) = split_options(body)
   let lang = trim_start(arg)
   let classes = if lang.is_empty() { ["code"] } else { ["code", lang] }
+  for c in class_list(opts) {
+    classes.push(c)
+  }
   match option_value(opts, "number-lines") {
     Some(v) => {
       let start = match parse_dec(trim_start(v)) {

@@ -73,6 +73,57 @@ pub fn HtmlWriter::render_blocks(
 }
 
 ///|
+fn HtmlWriter::render_figure(
+  self : HtmlWriter,
+  img : ImageData,
+  caption : Array[RstBlock],
+  legend : Array[RstBlock],
+  figwidth : String?,
+  extra_classes : Array[String],
+) -> Unit {
+  let attrs = StringBuilder()
+  let cls : Array[String] = []
+  match img.align {
+    Some(a) => cls.push("align-" + a)
+    None => ()
+  }
+  for c in extra_classes {
+    cls.push(c)
+  }
+  if cls.length() > 0 {
+    attrs.write_string(" class=\"" + esc_attr(join_classes(cls)) + "\"")
+  }
+  match figwidth {
+    Some(w) => attrs.write_string(" style=\"width: " + esc_attr(w) + "\"")
+    None => ()
+  }
+  self.w("<figure" + attrs.to_string() + ">\n<img")
+  let inner : ImageData = {
+    uri: img.uri,
+    alt: img.alt,
+    width: img.width,
+    height: img.height,
+    scale: img.scale,
+    align: None,
+    classes: img.classes,
+    target: img.target,
+  }
+  self.render_img_attrs(inner)
+  self.w(" />\n")
+  if caption.length() > 0 || legend.length() > 0 {
+    self.w("<figcaption>\n")
+    self.render_blocks(caption)
+    if legend.length() > 0 {
+      self.w("<div class=\"legend\">\n")
+      self.render_blocks(legend)
+      self.w("</div>\n")
+    }
+    self.w("</figcaption>\n")
+  }
+  self.w("</figure>\n")
+}
+
+///|
 pub fn HtmlWriter::render_block(self : HtmlWriter, b : RstBlock) -> Unit {
   match b {
     Section(level, id, title, kids) => {
@@ -113,6 +164,104 @@ pub fn HtmlWriter::render_block(self : HtmlWriter, b : RstBlock) -> Unit {
       }
       self.render_list_close("ul")
     }
+    Classed(classes, Topic(title, kids)) => {
+      self.w(
+        "<aside class=\"" +
+        esc_attr("topic " + join_classes(classes)) +
+        "\">\n<p class=\"topic-title\">",
+      )
+      self.render_inlines(title)
+      self.w("</p>\n")
+      self.render_blocks(kids)
+      self.w("</aside>\n")
+    }
+    Classed(classes, Sidebar(title, subtitle, kids)) => {
+      self.w(
+        "<aside class=\"" +
+        esc_attr(join_classes(classes) + " sidebar") +
+        "\">\n<p class=\"sidebar-title\">",
+      )
+      self.render_inlines(title)
+      self.w("</p>\n")
+      match subtitle {
+        Some(s) => {
+          self.w("<p class=\"sidebar-subtitle\">")
+          self.render_inlines(s)
+          self.w("</p>\n")
+        }
+        None => ()
+      }
+      self.render_blocks(kids)
+      self.w("</aside>\n")
+    }
+    Classed(classes, Compound(kids)) => {
+      self.w(
+        "<div class=\"" +
+        esc_attr(join_classes(classes) + " compound") +
+        "\">\n",
+      )
+      self.render_blocks(kids)
+      self.w("</div>\n")
+    }
+    Classed(classes, ParsedLiteral(lines)) => {
+      self.w(
+        "<pre class=\"" +
+        esc_attr(join_classes(classes) + " literal-block") +
+        "\">",
+      )
+      let mut first = true
+      for ln in lines {
+        if !first {
+          self.w("\n")
+        }
+        first = false
+        self.render_inlines(ln)
+      }
+      self.w("</pre>\n")
+    }
+    Classed(classes, Rubric(inlines)) => {
+      self.w(
+        "<p class=\"" + esc_attr(join_classes(classes) + " rubric") + "\">",
+      )
+      self.render_inlines(inlines)
+      self.w("</p>\n")
+    }
+    Classed(classes, LineBlock(items)) => {
+      self.w(
+        "<div class=\"" +
+        esc_attr(join_classes(classes) + " line-block") +
+        "\">\n",
+      )
+      for it in items {
+        self.w("<div class=\"line\">")
+        if it.text.is_empty() && it.children.length() == 0 {
+          self.w("<br />")
+        }
+        self.render_inlines(it.text)
+        self.w("</div>\n")
+        if it.children.length() > 0 {
+          self.render_line_items(it.children)
+        }
+      }
+      self.w("</div>\n")
+    }
+    Classed(classes, LiteralBlock(text, base)) => {
+      let merged = base.copy()
+      for c in classes {
+        merged.push(c)
+      }
+      self.literal_block(text, merged)
+    }
+    Classed(classes, NumberedCode(base, lines, start)) => {
+      let merged = base.copy()
+      for c in classes {
+        merged.push(c)
+      }
+      self.numbered_code(merged, lines, start)
+    }
+    Classed(classes, Table(node)) => self.render_table_ext(node, classes)
+    Classed(classes, Figure(img, caption, legend, figwidth)) =>
+      self.render_figure(img, caption, legend, figwidth, classes)
     Classed(classes, inner) => {
       self.w("<div class=\"" + esc_attr(join_classes(classes)) + "\">\n")
       self.render_block(inner)
@@ -247,7 +396,7 @@ pub fn HtmlWriter::render_block(self : HtmlWriter, b : RstBlock) -> Unit {
       self.w("\n</pre>\n")
     }
     Transition => self.w("<hr class=\"docutils\" />\n")
-    Table(node) => self.render_table(node)
+    Table(node) => self.render_table_ext(node, [])
     Admonition(kind, title, kids, classes) => {
       let cls = admonition_classes(kind, classes)
       self.w("<aside class=\"" + esc_attr(cls) + "\">\n")
@@ -264,42 +413,8 @@ pub fn HtmlWriter::render_block(self : HtmlWriter, b : RstBlock) -> Unit {
       self.render_img_attrs(img)
       self.w(" />\n")
     }
-    Figure(img, caption, legend, figwidth) => {
-      // 对齐类挂在 figure 上，img 自身不再带 align 类；缺陷2：:figwidth: 落到 figure 的 style
-      let attrs = StringBuilder()
-      match img.align {
-        Some(a) => attrs.write_string(" class=\"align-" + esc_attr(a) + "\"")
-        None => ()
-      }
-      match figwidth {
-        Some(w) => attrs.write_string(" style=\"width: " + esc_attr(w) + "\"")
-        None => ()
-      }
-      self.w("<figure" + attrs.to_string() + ">\n<img")
-      let inner : ImageData = {
-        uri: img.uri,
-        alt: img.alt,
-        width: img.width,
-        height: img.height,
-        scale: img.scale,
-        align: None,
-        classes: img.classes,
-        target: img.target,
-      }
-      self.render_img_attrs(inner)
-      self.w(" />\n")
-      if caption.length() > 0 || legend.length() > 0 {
-        self.w("<figcaption>\n")
-        self.render_blocks(caption)
-        if legend.length() > 0 {
-          self.w("<div class=\"legend\">\n")
-          self.render_blocks(legend)
-          self.w("</div>\n")
-        }
-        self.w("</figcaption>\n")
-      }
-      self.w("</figure>\n")
-    }
+    Figure(img, caption, legend, figwidth) =>
+      self.render_figure(img, caption, legend, figwidth, [])
     Topic(title, kids) => {
       self.w("<aside class=\"topic\">\n<p class=\"topic-title\">")
       self.render_inlines(title)
@@ -307,10 +422,18 @@ pub fn HtmlWriter::render_block(self : HtmlWriter, b : RstBlock) -> Unit {
       self.render_blocks(kids)
       self.w("</aside>\n")
     }
-    Sidebar(title, kids) => {
+    Sidebar(title, subtitle, kids) => {
       self.w("<aside class=\"sidebar\">\n<p class=\"sidebar-title\">")
       self.render_inlines(title)
       self.w("</p>\n")
+      match subtitle {
+        Some(s) => {
+          self.w("<p class=\"sidebar-subtitle\">")
+          self.render_inlines(s)
+          self.w("</p>\n")
+        }
+        None => ()
+      }
       self.render_blocks(kids)
       self.w("</aside>\n")
     }
@@ -374,7 +497,9 @@ pub fn HtmlWriter::render_block(self : HtmlWriter, b : RstBlock) -> Unit {
         self.w(text)
         self.w("\n")
       }
-    ContentsPlaceholder(_, _, _, _) | SectnumPlaceholder(_, _, _) => ()
+    ContentsPlaceholder(_, _, _, _, _) | SectnumPlaceholder(_, _, _) => ()
+    BlockGroup(kids) => self.render_blocks(kids)
+    Docinfo(fields, simple) => self.render_docinfo(fields, simple)
     TargetNotesPlaceholder => ()
     ContentsNav(entries, title, auto, is_local, top, classes) =>
       self.render_contents_nav(entries, title, auto, is_local, top, classes)

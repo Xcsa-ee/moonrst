@@ -40,6 +40,7 @@ pub struct ContentsSpec {
   depth : Int32
   local_only : Bool
   title : String
+  backlinks : String
 }
 
 ///|
@@ -106,6 +107,20 @@ fn parse_block_into(p : Parser, out : Array[RstBlock]) -> Unit {
   let before = out.length()
   let pending_len = p.pending_classes.length()
   parse_block_raw(p, out)
+  // B1：include 会把一组块插入当前位置；展开为独立块，避免额外包装节点
+  if out.length() > before {
+    match out[before] {
+      BlockGroup(kids) => {
+        let _ = out.pop()
+        let mut k = 0
+        for kid in kids {
+          out.insert(before + k, kid)
+          k = k + 1
+        }
+      }
+      _ => ()
+    }
+  }
   // 首个非 meta 块出现后，后续 meta 不再计入 head 逆序段
   if !p.saw_body && out.length() > before {
     let mut only_comment = true

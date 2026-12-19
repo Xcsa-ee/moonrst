@@ -134,7 +134,8 @@ fn relabel_footnotes(
       Compound(kids) => Compound(relabel_footnotes(kids, ctx))
       Container(kids, cls) => Container(relabel_footnotes(kids, ctx), cls)
       Topic(title, kids) => Topic(title, relabel_footnotes(kids, ctx))
-      Sidebar(title, kids) => Sidebar(title, relabel_footnotes(kids, ctx))
+      Sidebar(title, sub, kids) =>
+        Sidebar(title, sub, relabel_footnotes(kids, ctx))
       Admonition(kind, title, kids, cls) =>
         Admonition(kind, title, relabel_footnotes(kids, ctx), cls)
       BulletList(items, simple) => {

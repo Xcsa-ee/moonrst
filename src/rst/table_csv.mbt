@@ -60,7 +60,7 @@ fn parse_csv_table(p : Parser, arg : String, body : Array[SrcLine]) -> RstBlock 
   // P1：`:stub-columns:` 把每行前 N 个单元格标成行首（<th class="stub">）
   let cols = max_columns([head, body_rows])
   let stub = stub_columns(opts, cols, "csv-table", p)
-  RstBlock::Table({
+  let block = RstBlock::Table({
     caption,
     head: mark_stub_rows(head, stub),
     body: mark_stub_rows(body_rows, stub),
@@ -68,6 +68,7 @@ fn parse_csv_table(p : Parser, arg : String, body : Array[SrcLine]) -> RstBlock 
     align: table_align(opts),
     width: table_width(opts),
   })
+  maybe_class(block, opts)
 }
 
 ///|
@@ -335,7 +336,7 @@ fn parse_list_table(
   // P1：`:stub-columns:`（list-table 与 csv-table 同规则）
   let cols = max_columns([head, body_rows])
   let stub = stub_columns(opts, cols, "list-table", p)
-  RstBlock::Table({
+  let block = RstBlock::Table({
     caption,
     head: mark_stub_rows(head, stub),
     body: mark_stub_rows(body_rows, stub),
@@ -343,4 +344,5 @@ fn parse_list_table(
     align: table_align(opts),
     width: table_width(opts),
   })
+  maybe_class(block, opts)
 }

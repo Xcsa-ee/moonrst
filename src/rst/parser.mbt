@@ -13,7 +13,7 @@ struct Parser {
   contents : Array[ContentsSpec]
   sectnum : Array[SectnumSpec]
   // 共享可写标记：子解析器与父解析器共用一个数组，写入才能被 api 读到
-  target_notes : Array[Bool]
+  target_notes : Array[Array[String]]
   // P2-5：`.. class::` 挂起，等下一个元素
   pending_classes : Array[String]
   // P2-5：`.. header::` / `.. footer::` 的段落，属文档级内容
@@ -27,12 +27,14 @@ struct Parser {
   meta_blocks : Array[(Int32, Int32)]
   // 是否已遇到首个非 meta 块
   mut saw_body : Bool
+  load : LoadCtx
 }
 
 ///|
-fn Parser::new(lines : Array[SrcLine]) -> Parser {
+fn Parser::new(lines : Array[SrcLine], load : LoadCtx) -> Parser {
   {
     lines,
+    load,
     n: lines.length(),
     pos: 0,
     msgs: [],
@@ -80,6 +82,7 @@ fn Parser::sub(self : Parser, lines : Array[SrcLine]) -> Parser {
     meta: self.meta,
     meta_blocks: self.meta_blocks,
     saw_body: self.saw_body,
+    load: self.load,
   }
 }
 

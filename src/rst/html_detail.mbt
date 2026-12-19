@@ -26,7 +26,11 @@ fn HtmlWriter::render_contents(
   }
   for e in entries {
     self.w(
-      "<li><p><a class=\"reference internal\" href=\"#" + esc_attr(e.id) + "\">",
+      "<li><p><a class=\"reference internal\" href=\"#" +
+      esc_attr(e.id) +
+      "\" id=\"" +
+      esc_attr(e.toc_id) +
+      "\">",
     )
     self.render_inlines(e.title)
     self.w("</a></p>\n")
@@ -320,6 +324,32 @@ pub fn HtmlWriter::render_inline(self : HtmlWriter, it : Inline) -> Unit {
     SectNum(t) => self.w("<span class=\"sectnum\">" + esc(t) + "</span>")
     Problematic(text, _) =>
       self.w("<span class=\"problematic\">" + esc(text) + "</span>")
+    TocBackref(href, kids) => {
+      self.w(
+        "<a class=\"toc-backref\" href=\"" +
+        esc_attr(href) +
+        "\" role=\"doc-backlink\">",
+      )
+      self.render_inlines(kids)
+      self.w("</a>")
+    }
+    ClassedInline(classes, FnRef(href, label, ref_id)) =>
+      self.w(
+        "<a class=\"brackets " +
+        esc_attr(join_classes(classes)) +
+        "\" href=\"" +
+        esc_attr(href) +
+        "\" id=\"" +
+        esc_attr(ref_id) +
+        "\" role=\"doc-noteref\"><span class=\"fn-bracket\">[</span>" +
+        esc(label) +
+        "<span class=\"fn-bracket\">]</span></a>",
+      )
+    ClassedInline(classes, inner) => {
+      self.w("<span class=\"" + esc_attr(join_classes(classes)) + "\">")
+      self.render_inline(inner)
+      self.w("</span>")
+    }
   }
 }
 

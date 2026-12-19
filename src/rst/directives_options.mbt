@@ -53,6 +53,11 @@ fn allowed_options(name : String) -> Array[String]? {
     "role" => Some(["class"])
     "target-notes" => Some(["class", "name"])
     "raw" => Some(["file", "url", "encoding", "class", "name"])
+    "include" =>
+      Some([
+        "literal", "code", "encoding", "parser", "tab-width", "start-line", "end-line",
+        "start-after", "end-before", "number-lines", "class", "name",
+      ])
     _ => None
   }
 }
@@ -244,7 +249,29 @@ fn parse_figure(p : Parser, arg : String, body : Array[SrcLine]) -> RstBlock {
     }
     i = i + 1
   }
-  RstBlock::Figure(image, caption, legend, option_value(opts, "figwidth"))
+  let block = RstBlock::Figure(
+    image,
+    caption,
+    legend,
+    option_value(opts, "figwidth"),
+  )
+  match option_value(opts, "figclass") {
+    Some(v) => {
+      let classes : Array[String] = []
+      for part in v.split(" ") {
+        let cls = trim_start(part.to_owned())
+        if !cls.is_empty() {
+          classes.push(cls)
+        }
+      }
+      if classes.is_empty() {
+        block
+      } else {
+        RstBlock::Classed(classes, block)
+      }
+    }
+    None => block
+  }
 }
 
 ///|
@@ -281,4 +308,14 @@ fn col_widths(opts : Array[(String, String)]) -> Array[String] {
     }
   }
   out
+}
+
+///|
+fn maybe_class(block : RstBlock, opts : Array[(String, String)]) -> RstBlock {
+  let classes = class_list(opts)
+  if classes.is_empty() {
+    block
+  } else {
+    RstBlock::Classed(classes, block)
+  }
 }

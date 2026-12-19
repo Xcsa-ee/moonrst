@@ -1,9 +1,20 @@
 ///|
 /// 对外入口：解析 reStructuredText 源码为文档树。
 pub fn parse(source : String) -> Document {
+  parse_with(source)
+}
+
+///|
+/// 带宿主选项的解析入口（B1 include / B3 raw file / B4 raw url / B5 date）。
+pub fn parse_with(
+  source : String,
+  base_dir~ : String = "",
+  clock~ : (() -> DateTime)? = None,
+  url_fetcher~ : ((String) -> String?)? = None,
+) -> Document {
   reset_roles()
   let lines = preprocess(source)
-  let p = Parser::new(lines)
+  let p = Parser::new(lines, LoadCtx::new(base_dir, clock, url_fetcher))
   let raw_body = parse_sequence(p, None)
   // P2-5：文档结束时仍有挂起的 class，说明后面没有可作用的元素
   if p.pending_classes.length() > 0 {
@@ -12,7 +23,8 @@ pub fn parse(source : String) -> Document {
     raw_body.push(RstBlock::SystemMessage(msg))
     p.pending_classes.clear()
   }
-  let (promoted, subtitle, body) = promote_title(raw_body)
+  let (promoted, subtitle, body0) = promote_title(raw_body)
+  let body = promote_docinfo(body0)
   // P2-5：`.. title::` 只在没有提升标题时生效（对齐 docutils：节标题优先）
   let title_promoted = promoted is Some(_)
   let title = match promoted {
@@ -25,7 +37,12 @@ pub fn parse(source : String) -> Document {
   }
   let mut blocks = transform_blocks(body, ctx)
   if !p.target_notes.is_empty() {
-    blocks = apply_target_notes(blocks, ctx, p.targets)
+    let note_classes = if p.target_notes[0].length() > 0 {
+      p.target_notes[0]
+    } else {
+      []
+    }
+    blocks = apply_target_notes(blocks, ctx, p.targets, note_classes)
   }
   blocks = relabel_footnotes(blocks, ctx)
   blocks = apply_placeholders(
@@ -41,6 +58,11 @@ pub fn parse(source : String) -> Document {
     } else {
       "Contents"
     },
+    if p.contents.length() > 0 {
+      p.contents[0].backlinks
+    } else {
+      "entry"
+    },
     if p.sectnum.length() > 0 {
       Some(p.sectnum[0])
     } else {
@@ -51,6 +73,7 @@ pub fn parse(source : String) -> Document {
   {
     title,
     title_promoted,
+    meta_title: p.doc_title,
     subtitle,
     body: blocks,
     header: p.header,
@@ -204,9 +227,18 @@ pub fn render_document(doc : Document, standalone~ : Bool = true) -> String {
   if !standalone {
     return inner
   }
-  let doc_title = match doc.title {
+  // B9：`.. title::` 写入 `<title>` 并优先于节标题；否则用提升的节标题
+  let doc_title = match doc.meta_title {
     Some(t) => inline_text(t)
-    None => ""
+    None =>
+      if doc.title_promoted {
+        match doc.title {
+          Some(t) => inline_text(t)
+          None => ""
+        }
+      } else {
+        ""
+      }
   }
   let buf = StringBuilder()
   buf.write_string(
@@ -283,4 +315,19 @@ pub fn render_document(doc : Document, standalone~ : Bool = true) -> String {
 /// 便捷入口：源码 → HTML。
 pub fn to_html(source : String, standalone~ : Bool = true) -> String {
   render_document(parse(source), standalone~)
+}
+
+///|
+/// 带宿主选项的便捷入口。
+pub fn to_html_with(
+  source : String,
+  standalone~ : Bool = true,
+  base_dir~ : String = "",
+  clock~ : (() -> DateTime)? = None,
+  url_fetcher~ : ((String) -> String?)? = None,
+) -> String {
+  render_document(
+    parse_with(source, base_dir~, clock~, url_fetcher~),
+    standalone~,
+  )
 }

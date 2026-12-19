@@ -89,7 +89,8 @@ test "F2.6 定义列表" {
 ///|
 /// F2.7 字段列表
 test "F2.7 字段列表" {
-  let html = frag(":Name: value\n")
+  // 文首字段列表属于 docinfo（B8）；正文中的字段列表才渲染为 field-list
+  let html = frag("Intro paragraph.\n\n:Name: value\n")
   assert_true(html.contains("<dl class=\"field-list"))
   assert_true(html.contains("<span class=\"colon\">:</span>"))
 }

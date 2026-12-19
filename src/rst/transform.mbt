@@ -102,6 +102,17 @@ fn transform_block(b : RstBlock, ctx : TransformCtx) -> RstBlock {
         transform_blocks(kids, ctx),
       )
     Paragraph(inlines, cls) => Paragraph(resolve_inlines(inlines, ctx), cls)
+    Docinfo(fields, simple) => {
+      let out : Array[Field] = []
+      for f in fields {
+        out.push({
+          name: resolve_inlines(f.name, ctx),
+          body: transform_blocks(f.body, ctx),
+        })
+      }
+      Docinfo(out, simple)
+    }
+    BlockGroup(kids) => BlockGroup(transform_blocks(kids, ctx))
     // P2-5：class:: 包裹的节点要递归进去
     Classed(classes, inner) => Classed(classes, transform_block(inner, ctx))
     // P3：`:name:` 包裹的节点同样递归
@@ -181,8 +192,15 @@ fn transform_block(b : RstBlock, ctx : TransformCtx) -> RstBlock {
       )
     Topic(title, kids) =>
       Topic(resolve_inlines(title, ctx), transform_blocks(kids, ctx))
-    Sidebar(title, kids) =>
-      Sidebar(resolve_inlines(title, ctx), transform_blocks(kids, ctx))
+    Sidebar(title, sub, kids) =>
+      Sidebar(
+        resolve_inlines(title, ctx),
+        match sub {
+          Some(s) => Some(resolve_inlines(s, ctx))
+          None => None
+        },
+        transform_blocks(kids, ctx),
+      )
     Rubric(inlines) => Rubric(resolve_inlines(inlines, ctx))
     Container(kids, classes) => Container(transform_blocks(kids, ctx), classes)
     Compound(kids) => Compound(transform_blocks(kids, ctx))
@@ -260,6 +278,19 @@ fn resolve_inline(it : Inline, ctx : TransformCtx, out : Array[Inline]) -> Unit 
     Emph(kids) => out.push(Emph(resolve_inlines(kids, ctx)))
     Strong(kids) => out.push(Strong(resolve_inlines(kids, ctx)))
     Ref(_, _) | FnRef(_, _, _) | CiteRef(_, _, _) => out.push(it)
+    TocBackref(href, kids) =>
+      out.push(TocBackref(href, resolve_inlines(kids, ctx)))
+    ClassedInline(classes, inner) => {
+      let tmp : Array[Inline] = []
+      resolve_inline(inner, ctx, tmp)
+      match tmp {
+        [one] => out.push(ClassedInline(classes, one))
+        _ =>
+          for x in tmp {
+            out.push(x)
+          }
+      }
+    }
     NamedRef(kids, name) => out.push(resolve_named(kids, name, ctx))
     AnonRef(kids) => out.push(resolve_anon(kids, ctx))
     UriRef(kids, uri) => out.push(Ref(resolve_inlines(kids, ctx), uri))

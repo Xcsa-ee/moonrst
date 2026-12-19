@@ -69,7 +69,7 @@ fn parse_directive(
     "figure" => parse_figure(p, arg, body)
     "code" | "code-block" => parse_code_directive(arg, body)
     "parsed-literal" => {
-      let (_, content) = split_options(body)
+      let (opts, content) = split_options(body)
       let lines : Array[Array[Inline]] = []
       let mut started = false
       for l in content {
@@ -86,31 +86,47 @@ fn parse_directive(
             }) {
         let _ = lines.pop()
       }
-      RstBlock::ParsedLiteral(lines)
+      maybe_class(RstBlock::ParsedLiteral(lines), opts)
     }
     "math" => {
-      let (_, content) = split_options(body)
+      let (opts, content) = split_options(body)
       let text = if trim_start(arg).is_empty() {
         join_raw(content)
       } else {
         trim_start(arg)
       }
-      RstBlock::Container([RstBlock::LiteralBlock(text, ["math"])], ["math"])
+      let classes = ["math"]
+      for c in class_list(opts) {
+        classes.push(c)
+      }
+      RstBlock::Container([RstBlock::LiteralBlock(text, ["math"])], classes)
     }
-    "rubric" => RstBlock::Rubric(parse_inline(trim_start(arg), p.msgs))
-    "topic" | "sidebar" => {
-      let (_, content) = split_options(body)
+    "rubric" => {
+      let (opts, _) = split_options(body)
+      let block = RstBlock::Rubric(parse_inline(trim_start(arg), p.msgs))
+      maybe_class(block, opts)
+    }
+    "topic" => {
+      let (opts, content) = split_options(body)
       let blocks = parse_sequence(p.sub(content), None)
       let title = parse_inline(trim_start(arg), p.msgs)
-      if name == "topic" {
-        RstBlock::Topic(title, blocks)
-      } else {
-        RstBlock::Sidebar(title, blocks)
+      let block = RstBlock::Topic(title, blocks)
+      maybe_class(block, opts)
+    }
+    "sidebar" => {
+      let (opts, content) = split_options(body)
+      let blocks = parse_sequence(p.sub(content), None)
+      let title = parse_inline(trim_start(arg), p.msgs)
+      let subtitle = match option_value(opts, "subtitle") {
+        Some(s) => Some(parse_inline(s, p.msgs))
+        None => None
       }
+      let block = RstBlock::Sidebar(title, subtitle, blocks)
+      maybe_class(block, opts)
     }
     "epigraph" | "pull-quote" | "highlights" => {
-      let (_, content) = split_options(body)
-      let blocks = parse_sequence(p.sub(content), None)
+      // docutils 0.23.1 的这些引用指令 option_spec 为 None，:class: 不是选项
+      let blocks = parse_sequence(p.sub(body), None)
       RstBlock::BlockQuote(blocks, [name])
     }
     "container" => {
@@ -130,26 +146,36 @@ fn parse_directive(
       RstBlock::Container(blocks, classes)
     }
     "compound" => {
-      let (_, content) = split_options(body)
-      RstBlock::Compound(parse_sequence(p.sub(content), None))
+      let (opts, content) = split_options(body)
+      let block = RstBlock::Compound(parse_sequence(p.sub(content), None))
+      maybe_class(block, opts)
     }
     "contents" => {
       let (opts, _) = split_options(body)
       let depth = int_option(opts, "depth", 0)
       let lo = bool_option(opts, "local")
       let title = trim_start(arg)
-      // P2：`:backlinks:` 取值校验（渲染层不实现 toc-backref，见允许差异第 1/2 条）
+      // B2：`:backlinks:` 默认 entry；显式 none 表示不回链
+      let mut backlinks = "entry"
       match option_value(opts, "backlinks") {
         Some(v) =>
-          if v != "top" && v != "entry" && v != "none" {
+          if v == "top" || v == "entry" || v == "none" {
+            backlinks = v
+          } else {
             p.msgs.push(
               "Error in \"contents\" directive: \"backlinks\" must be one of \"top\", \"entry\", or \"none\".",
             )
           }
         None => ()
       }
-      p.contents.push({ depth, local_only: lo, title, })
-      RstBlock::ContentsPlaceholder(depth, lo, title, class_list(opts))
+      p.contents.push({ depth, local_only: lo, title, backlinks, })
+      RstBlock::ContentsPlaceholder(
+        depth,
+        lo,
+        title,
+        class_list(opts),
+        backlinks,
+      )
     }
     "sectnum" => {
       let (opts, _) = split_options(body)
@@ -187,7 +213,7 @@ fn parse_directive(
           } else {
             Some(parse_inline(trim_start(arg), p.msgs))
           }
-          RstBlock::Table({
+          let block = RstBlock::Table({
             caption,
             head: node.head,
             body: node.body,
@@ -195,18 +221,14 @@ fn parse_directive(
             align: table_align(opts),
             width: table_width(opts),
           })
+          maybe_class(block, opts)
         }
       }
     }
     "csv-table" => parse_csv_table(p, arg, body)
     "list-table" => parse_list_table(p, arg, body)
-    // 阻断项 2（方案 b）：include 是唯一缺失的标准指令。
-    // 不做文件系统语义，但也不退化成「未知指令」——用专用诊断说明缺口。
-    "include" => {
-      let msg = "Error in \"include\" directive: include is not implemented in this release; it is the only missing standard directive (see tests/allowed-differences.md B1)."
-      p.msgs.push(msg)
-      directive_error_block("include", arg, body, msg)
-    }
+    // B1：受控 include（限定根目录、拒绝路径穿越、限制大小/深度）
+    "include" => parse_include(p, arg, body)
     // P2-5：给下一个元素加 class（累积到挂起表，由 parse_block_into 消费）
     "class" => {
       for c in trim_start(arg).split(" ") {
@@ -257,9 +279,10 @@ fn parse_directive(
     }
     // P1-4：`.. line-block::`（与 `| line` 行块语法是两回事）
     "line-block" => {
+      let (opts, content) = split_options(body)
       // body 首尾的空行只是指令与正文的分隔，不参与渲染；内部空行渲染成 <br />
       let texts : Array[String] = []
-      for l in body {
+      for l in content {
         texts.push(trim_start(l.text))
       }
       let mut start = 0
@@ -285,7 +308,7 @@ fn parse_directive(
       if items.is_empty() {
         RstBlock::Comment
       } else {
-        RstBlock::LineBlock(items)
+        maybe_class(RstBlock::LineBlock(items), opts)
       }
     }
     // P1-4：默认解释文本角色
@@ -331,37 +354,14 @@ fn parse_directive(
       RstBlock::Paragraph(parse_inline(trim_start(arg), p.msgs), None)
     "meta" => parse_meta(p, body)
     "target-notes" => {
-      // F5.6：把"被引用过的外部目标"在文档末尾转成脚注列表。
-      // 真正的节点在变换期由 apply_target_notes 生成，这里只置标记。
+      let (opts, _) = split_options(body)
+      // F5.6/B7：记录 target-notes 的 class，变换期挂到生成的引用标记上。
       if p.target_notes.is_empty() {
-        p.target_notes.push(true)
+        p.target_notes.push(class_list(opts))
       }
       RstBlock::TargetNotesPlaceholder
     }
-    "raw" => {
-      let (opts, content) = split_options(body)
-      let format = trim_start(arg)
-      if format.is_empty() {
-        let msg = "Raw directive requires a format argument."
-        p.msgs.push(msg)
-        RstBlock::SystemMessage(msg)
-      } else {
-        let text = join_raw(content)
-        let has_file = option_value(opts, "file") is Some(_)
-        let has_url = option_value(opts, "url") is Some(_)
-        if has_file || has_url {
-          // F3.7：:file:/:url: 属于文件系统与网络语义，超出本项目边界（见 README 已知不支持项）
-          let msg = "Raw directive :file:/:url: options are not supported."
-          p.msgs.push(msg)
-          RstBlock::Compound([
-            RstBlock::SystemMessage(msg),
-            RstBlock::RawBlock(format, text),
-          ])
-        } else {
-          RstBlock::RawBlock(format, text)
-        }
-      }
-    }
+    "raw" => parse_raw_directive(p, arg, body)
     _ => {
       let msg = "Unknown directive type \"" + name + "\"."
       p.msgs.push(msg)
@@ -403,7 +403,7 @@ fn parse_directive(
 fn wrappable_name(block : RstBlock) -> Bool {
   match block {
     Comment | SystemMessage(_) | TargetNotesPlaceholder => false
-    ContentsPlaceholder(_, _, _, _) | SectnumPlaceholder(_, _, _) => false
+    ContentsPlaceholder(_, _, _, _, _) | SectnumPlaceholder(_, _, _) => false
     _ => true
   }
 }

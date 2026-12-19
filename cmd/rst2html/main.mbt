@@ -5,6 +5,21 @@ fn usage() -> Unit {
 }
 
 ///|
+fn parent_dir(path : String) -> String {
+  let mut cut = -1
+  for i, c in path {
+    if c == '/' || c == '\\' {
+      cut = i
+    }
+  }
+  if cut < 0 {
+    ""
+  } else {
+    path[:cut].to_owned()
+  }
+}
+
+///|
 fn main {
   let args = @env.args()
   let mut input = ""
@@ -53,7 +68,16 @@ fn main {
     @env.exit(1)
     return
   }
-  let html = @rst.to_html(src, standalone=!fragment)
+  let base_dir = parent_dir(input)
+  let clock = match @env.get_env_var("MOONRST_TODAY") {
+    Some(d) =>
+      match @rst.parse_iso_date(d) {
+        Some(dt) => Some(fn() { dt })
+        None => None
+      }
+    None => None
+  }
+  let html = @rst.to_html_with(src, standalone=!fragment, base_dir~, clock~)
   if output == "" {
     println(html)
   } else {

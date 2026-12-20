@@ -99,10 +99,20 @@ steps：1 Set up job / 2 checkout / 3 Install MoonBit / 4 moon version / 5 moon 
 - run id：`50618649211`（run_number 40），head_sha `628cab9d70e80942baa599de05ed4a6909cd1956`，event push，status/conclusion `completed`/`success`（created_at `2026-12-20T11:22:25Z`）：<https://github.com/Xcsa-ee/moonrst/actions/runs/50618649211>
 - job `build / test (native)` id `156191029377`（8 个 step，全部 success）；job `check / build / test (wasm-gc)` id `156191029637`（12 个 step，全部 success）。
 
+
+## 0.3.0 最终 HEAD（4dfa599，第 46 条）CI run
+
+- run id：`50618849541`，head_sha `4dfa59997c5244e6bcbc24f8e6cd9f2f6ef09e56`，event push，status/conclusion `completed`/`success`（created_at `2026-12-20T11:24:37Z`），run_number 41：<https://github.com/Xcsa-ee/moonrst/actions/runs/50618849541>
+- 复核方式：2026-12-20 通过 GitHub REST API（`gh api`）读取本 run 的 `job/step` 列表，与本地 `git rev-parse HEAD` 一致。
+- job `check / build / test (wasm-gc)` id `156191653195`，completed/success：Set up job、checkout、Install MoonBit、moon version、moon update、moon fmt --check、moon check --deny-warn、moon build、moon test、no local absolute paths、Post checkout、Complete job 全部 success。
+- job `build / test (native)` id `156191653507`，completed/success：Set up job、checkout、Install MoonBit、moon update、moon build (native)、moon test (native)、Post checkout、Complete job 全部 success。
+- 结构说明：本文件记录的 `4dfa599` run 只能由后续文档提交写入（提交无法记录自身 run）；本文件由本地提交 `docs: record 4dfa599 final CI run and current-HEAD demo evidence` 后推送触发的新 run 复核，最新 run 可在运行列表查看。
+
 ## 运行列表（2026-12-20 `actions/runs` API 摘要）
 
 | run id | head_sha | branch / event | conclusion | created_at | html_url |
 |---|---|---|---|---|---|
+| `50618849541` | `4dfa599` | master / push | completed/success | `2026-12-20T11:24:37Z` | <https://github.com/Xcsa-ee/moonrst/actions/runs/50618849541> |
 | `50618649211` | `628cab9` | master / push | completed/success | `2026-12-20T11:22:25Z` | <https://github.com/Xcsa-ee/moonrst/actions/runs/50618649211> |
 | `50618297818` | `dc7efbc` | master / push | completed/success | `2026-12-20T11:18:46Z` | <https://github.com/Xcsa-ee/moonrst/actions/runs/50618297818> |
 | `50504372173` | `50fcccc` | master / push | completed/success | `2026-12-19T15:22:13Z` | <https://github.com/Xcsa-ee/moonrst/actions/runs/50504372173> |

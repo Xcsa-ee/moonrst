@@ -30,6 +30,7 @@
 | 0.3.0 功能提交 | `ac367b9` | 42 | 2026-12-19；实现 B1–B9（受控 loading、date 时钟、docinfo、回链、class 挂载） |
 | **0.3.0 验证基线（代码+测试+fixture）** | **`50fcccc`** | **43** | 2026-12-19；新增 B1–B9 fixture 与单测，`moon test` 150 条、`diff.py` 39 fixture |
 | **0.3.0 发布准备（文档/版本）** | **`dc7efbc`** | **44** | 2026-12-20；README/CHANGELOG/allowed-differences/证据同步，`moon.mod` 升 0.3.0；run 50618297818 |
+| 0.3.0 证据收尾（文档） | `628cab9` | 45 | 2026-12-20；记录 dc7efbc run 并最终化证据状态；run 50618649211（docs 提交，只改 docs/README） |
 
 ## 当前验证基线（50fcccc）CI run
 
@@ -93,10 +94,16 @@ job id：`156189970852`；job 页面：<https://github.com/Xcsa-ee/moonrst/actio
 
 steps：1 Set up job / 2 checkout / 3 Install MoonBit / 4 moon version / 5 moon update / 6 moon fmt --check / 7 moon check --deny-warn / 8 moon build / 9 moon test / 10 no local absolute paths / 20 Post Run checkout / 21 Complete job，全部 completed/success。
 
+## 0.3.0 证据收尾提交（628cab9）CI run
+
+- run id：`50618649211`（run_number 40），head_sha `628cab9d70e80942baa599de05ed4a6909cd1956`，event push，status/conclusion `completed`/`success`（created_at `2026-12-20T11:22:25Z`）：<https://github.com/Xcsa-ee/moonrst/actions/runs/50618649211>
+- job `build / test (native)` id `156191029377`（8 个 step，全部 success）；job `check / build / test (wasm-gc)` id `156191029637`（12 个 step，全部 success）。
+
 ## 运行列表（2026-12-20 `actions/runs` API 摘要）
 
 | run id | head_sha | branch / event | conclusion | created_at | html_url |
 |---|---|---|---|---|---|
+| `50618649211` | `628cab9` | master / push | completed/success | `2026-12-20T11:22:25Z` | <https://github.com/Xcsa-ee/moonrst/actions/runs/50618649211> |
 | `50618297818` | `dc7efbc` | master / push | completed/success | `2026-12-20T11:18:46Z` | <https://github.com/Xcsa-ee/moonrst/actions/runs/50618297818> |
 | `50504372173` | `50fcccc` | master / push | completed/success | `2026-12-19T15:22:13Z` | <https://github.com/Xcsa-ee/moonrst/actions/runs/50504372173> |
 | `50324828852` | `06dd16d` | master / push | completed/success | `2026-12-18T15:17:58Z` | <https://github.com/Xcsa-ee/moonrst/actions/runs/50324828852> |

@@ -31,7 +31,7 @@
 | 7 | 终端 | `export MOON_CLI=...`；`python tests/diff.py` | `37 passed, 0 failed, 2 skipped, 39 total`（2 个 skip 原因见脚本与差异清单） | `docs/verify-output.txt` 第 8 条；旧录屏为 29/2/31 |
 | 8 | 终端 | `moon run examples/fragment_api --target wasm-gc` | 三项输出正常 | `docs/verify-output.txt` 第 15 条 |
 | 9 | 浏览器 | 打开 `examples/output/hello.html` | 旧静态截图仍为 `docs/demo-browser-hello.jpg`（2026-12-17）；当前 HEAD 下未重新截图 | 旧截图仅历史；未重拍 |
-| 10 | 浏览器 | 打开最新 CI run 页面 | run `50504372173`（head `50fcccc`）双 job success，逐 step 见 `docs/ci-evidence.md`；当前 HEAD 下未重新截图 | API 文本证据 `docs/ci-evidence.md`；截图未更新 |
+| 10 | 浏览器 | 打开最新 CI run 页面 | 代码基线 run `50504372173`（`50fcccc`）、发布准备 run `50618297818`（`dc7efbc`）与证据收尾 run `50618649211`（`628cab9`）均双 job success，逐 step 见 `docs/ci-evidence.md`；当前 HEAD 下未重新截图 | API 文本证据 `docs/ci-evidence.md`；截图未更新 |
 
 ## 未完成项（如实说明，不写“已通过”）
 

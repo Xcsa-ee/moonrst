@@ -2,6 +2,24 @@
 
 本仓库未打 git tag。分节依据 mooncakes 上的发布版本、提交信息中的版本声明，以及 `0.1.0` 包内实测功能边界（`0.1.0` 的 `table_csv.mbt` 尚无 `:delim:` 支持，即不含 70cdbba）。条目逐条转写自 `git log`，未补写未发生的变更。
 
+## v0.3.0 — 2026-12-19
+
+发布状态：**0.3.0 尚未发布**（`moon publish --dry-run` 打包与检查通过，但实际发布因本机认证账号与模块所有者 `Xcsa-ee` 不一致返回 403；详见 `docs/publish-evidence.md`）
+
+- `ac367b9` `feat: implement staged B1-B9 items (guarded loading, date clock, docinfo, backlinks, classes)`
+  - B1：新增受控 `include`（根目录限定、拒绝绝对路径与 `..`、上限 200000 字符、递归深度上限 8；支持 literal/code/行切片/marker 切片），源码 `src/rst/load.mbt`、`src/rst/include.mbt`。
+  - B3/B4：`raw :file:` 复用路径守卫；`raw :url:` 仅允许 http/https 并交由宿主注入的可选 `url_fetcher`（大小上限 200000 字符），未注入时输出受控诊断，不静默联网。
+  - B5：替换定义内 `date` 支持宿主注入时钟（`parse_with` / `to_html_with` 增加 `clock` 参数），未注入时保留诊断并替换为空文本；`DateTime`/strftime 子集随 `load.mbt` 提供；CLI 增加 `MOONRST_TODAY` 可复现钩子。
+  - B2/B6：`contents` 的 `toc-entry-N` id 与 `:backlinks: top|entry|none` 回链落地；目录替换递归进入容器并沿真实父链计算 `:local:` 直接子节。
+  - B7：指令 `:class:`（topic/sidebar/compound/parsed-literal/rubric/math/line-block/target-notes/raw/table/csv-table/list-table/code）、`figure :figclass:`、`sidebar :subtitle:` 挂载到元素/节点；订正 docutils 0.23.1 中引用/header/footer 指令无 `:class:` 选项。
+  - B8：文首字段列表提升为 `<dl class="docinfo">`，规范字段（Author/Version 等）输出专用标签与 class；新增 `src/rst/docinfo.mbt`。
+  - B9：`.. title::` 写入 `<title>` 且优先于提升的节标题（按 docutils 0.23.1 实测对齐）；`meta_title` 随 `Document` 暴露。
+  - 更新既有单测对 title/docinfo/include 新语义的期望；`moon test --target wasm-gc` 通过（150 条）。
+- `50fcccc` `test: add B1-B9 differential fixtures and unit coverage`
+  - 新增 `tests/fixtures/32-include*`、`33-raw-file*`、`34-class-options.rst`、`35-contents-backlinks.rst`、`36-docinfo.rst`、`37-date-subst.rst`、`38-raw-url.rst`、`39-contents-local-container.rst` 与 `src/rst/b_features_wbtest.mbt`。
+  - `tests/diff.py` 支持 docinfo 拼回 body、include/raw-file 的 `source_path`、固定时钟对拍 date；新增 2 条 project-only 用例（38/39）；当前 39 fixture：37 passed、2 skipped（15-date、19-roles-unknown 原因保留在脚本/差异清单）。
+  - `moon test --target wasm-gc`：150 条全部通过；`tests/allowed-differences.md` 同步：B 类 0 条未完成，A1 已对齐保留编号。
+
 ## v0.2.2 — 2026-12-12
 
 发布：2026-12-12T14:31:45Z（mooncakes，`build_status=success`）
@@ -58,4 +76,5 @@
 - 2026-12-17 验收收尾（二）：`docs/demo-script.md` 与 README“演示”节改为正式口径——`docs/demo-recording.mp4` 仅作 `6a3817b` 终端第 1–6 步历史录屏，第 7–8 行以 `docs/demo-browser-hello.jpg`、`docs/demo-ci-run.jpg` 静态截图为证（后者更新为 HEAD `2c4b41b` 的 run `50069461530`），不再以“等待补拍”作为未完成前提；旧合成视频仍仅作历史。
 - 2026-12-17 验收收尾（三）：README 增列“当前不做”与 B1–B9 逐条未完成表；明确当前 0.2.2 不是“完整兼容”，0.3.0 的“完整兼容、规范不兼容项 0 条”只是完成阶段 1 后的目标口径。
 - 2026-12-18 验收收尾（四）：在全新目录（本地克隆）与全新空 USERPROFILE/HOME（无 `.moon` 缓存）中按 README 安装/验证/示例步骤复跑 14 条命令并全部 exit 0；`docs/verify-output.txt` 替换为本次原始输出（HEAD `f77630c`，39 条提交；`moon update` 首轮克隆 registry 561.0s，`moon check` 重新下载 `moonbitlang/x@0.5.7` 8.3s，其余见文件），无失败点；README 验证表同步为 14 条。
-- 2026-12-18 验收收尾（五）：将申报书验收状态与 README、`docs/verify-output.txt`、`docs/ci-evidence.md` 统一到当前 HEAD `b31eeeb`（40 条提交）与最新 CI run `50322811881`（双 job success）；清理本机/个人路径表述，确认无个人或本机信息进入仓库；B 类 9 项与 `tests/allowed-differences.md` 的 B1–B9 一一对应。
+- 2026-12-18 验收收尾（五，0.2.2 历史记录）：将当时申报书验收状态与 README、`docs/verify-output.txt`、`docs/ci-evidence.md` 统一到当时的 HEAD `b31eeeb`（40 条提交）与 CI run `50322811881`（双 job success）；清理本机/个人路径表述。该条为 0.2.2 历史记录，当前验证基线见 0.3.0 的 `50fcccc` 与 run `50504372173`。
+- 2026-12-19/20 0.3.0 验收更新：实现 B1–B9 并补齐 39 fixture / 150 单测（`ac367b9`、`50fcccc`）；CI run `50504372173` 双 job success；`docs/verify-output.txt` 重跑记录（见文件）；`moon.mod` 升至 0.3.0，`moon publish --dry-run` 通过打包/检查但实际发布因认证账号与 `Xcsa-ee` 不一致被 403 拒绝，0.3.0 尚未发布（`docs/publish-evidence.md`）；演示未重录/截图未重拍、报名凭证未提供，均如实登记。

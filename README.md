@@ -1,15 +1,17 @@
 # moonrst — 纯 MoonBit 的 reStructuredText 解析器 + HTML5 渲染器
 
-[更新日志](CHANGELOG.md) · [完整验证输出](docs/verify-output.txt) · [演示](#演示) · [发布证据](docs/publish-evidence.md) · [开发时间线](#开发时间线与提交说明) · [诊断样例](examples/diagnostics/) · [章程口径差异](docs/charter-discrepancies.md)
+[更新日志](CHANGELOG.md) · [完整验证输出](docs/verify-output.txt) · [演示](docs/demo-script.md) · [发布证据](docs/publish-evidence.md) · [开发时间线与提交说明](#开发时间线与提交说明) · [诊断样例](examples/diagnostics/) · [章程口径差异](docs/charter-discrepancies.md) · [CI 证据](docs/ci-evidence.md)
 
 按本项目自定的 F1–F7 功能编号实现：F1 行预处理、F2 块级结构、F3 显式标记与指令、F4 行内标记、F5 变换、F6 API 与 CLI、F7 对拍与工程门禁。输入 RST 文本，输出 HTML5。
 不依赖 Python，不调用 docutils，全部逻辑用 MoonBit 编写。F 编号只用于测试文件、提交信息与差异清单定位，不依赖仓库外文档。
+
+0.3.0 起 B1–B9 阶段性未完成项已全部实现（受控 `include`、`raw :file:/:url:`、替换 `date` 时钟注入、`contents :backlinks:`、`:local:` 父链、指令 `:class:` 挂载、`docinfo` 提升、`.. title::` 对齐）；允许差异清单 B 类当前 0 条。
 
 ## 目标规范
 
 **目标规范：reStructuredText Markup Specification，以 docutils 0.23.1 的解析与 HTML5 输出行为为实现基准。**
 
-后续所有行为判断以 docutils 0.23.1 的实测输出为准，不以「直觉更合理」为准。与基准的输出差异只允许两类，且必须登记在 `tests/allowed-differences.md`：结构等价、锚点形态不同的纯输出差异，以及有明确计划与理由的阶段性未完成项；规范不兼容项不允许保留。
+所有行为判断以 docutils 0.23.1 的实测输出为准，不以「直觉更合理」为准。与基准的输出差异只允许两类，且必须登记在 `tests/allowed-differences.md`：结构等价、锚点形态不同的纯输出差异，以及有明确计划与理由的阶段性未完成项；规范不兼容项不允许保留。
 
 ## 目标
 
@@ -32,6 +34,8 @@ cmd/rst2html/main.mbt     CLI 入口
 src/rst/
   preprocess.mbt          L1 行预处理
   parser.mbt              Parser 结构与构造
+  load.mbt / include.mbt  B1/B3/B4/B5：受控文件/URL 读取、日期时钟、路径守卫
+  docinfo.mbt             B8：文首字段列表提升为 docinfo
   block.mbt / block_lists.mbt         L2 块级状态机（列表类拆分）
   markup.mbt / markup_block.mbt       L2 行级标记识别（行块/doctest 拆分）
   explicit.mbt / directives.mbt       L2 显式标记与指令
@@ -41,7 +45,7 @@ src/rst/
   roles_state.mbt                     L2 角色注册表（default-role / role）
   table.mbt / table_csv.mbt           表格（csv/list-table 拆分）
   transform.mbt / transform_foot.mbt  L3 变换（脚注拆分）
-  toc.mbt                             L3 目录与节编号
+  toc.mbt                             L3 目录、回链与节编号
   html.mbt / html_detail.mbt / html_escape.mbt   L4 HTML 渲染
   node.mbt util.mbt id.mbt api.mbt    文档树、工具、id、对外 API
 ```
@@ -70,6 +74,14 @@ native 目标需 C 工具链，由 CI 的 native job 显式验证。
 let html = @rst.to_html(source, standalone=true)   // 完整文档
 let body = @rst.to_html(source, standalone=false)  // 只有 body 片段
 let doc  = @rst.parse(source)                      // 文档树 + messages
+
+// 0.3.0 宿主选项（B1/B3/B4/B5）：
+let doc2 = @rst.parse_with(
+  source,
+  base_dir="docs",                 // include / raw :file: 的根目录限制
+  clock=Some(() => @rst.DateTime::new(2026, 12, 19)),
+  url_fetcher=Some(url => None),   // raw :url: 由宿主提供；未提供时受控拒绝
+)
 ```
 
 ### 命令行
@@ -85,6 +97,7 @@ moon run cmd/rst2html --target wasm-gc -- doc.rst --fragment  # 只输出片段
 ```
 
 读取失败时打印 `rst2html: cannot read "<path>"` 并以非零码退出；无参数时打印 usage。
+CLI 将输入文件所在目录作为 `base_dir` 传给 `include` / `raw :file:` 的路径守卫；默认不提供网络 fetcher（`raw :url:` 输出受控诊断）。需要可复现日期的对拍/演示可设置环境变量 `MOONRST_TODAY=YYYY-MM-DD`（`tests/diff.py` 自动固定为 `2026-12-19`）。
 
 ## 示例
 
@@ -93,7 +106,7 @@ moon run cmd/rst2html --target wasm-gc -- doc.rst --fragment  # 只输出片段
 - 单文件转换：`pwsh examples/single.ps1` / `sh examples/single.sh`
 - 目录批量转换（完整 HTML）：`pwsh examples/batch.ps1` / `sh examples/batch.sh`
 - HTML5 片段批量转换（`--fragment`）：`pwsh examples/batch_fragment.ps1` / `sh examples/batch_fragment.sh`
-- 诊断样例：`moon run examples/diagnostics`，读取 `examples/diagnostics/bad.rst`（含非法 `:delim:`、`.. include::`、截断网格表），打印 `Document.messages` 与渲染结果中的 system-message 节点数。
+- 诊断样例：`moon run examples/diagnostics`，读取 `examples/diagnostics/bad.rst`（含非法 `:delim:`、`.. include:: nope.rst`、截断网格表），打印 `Document.messages` 与渲染结果中的 system-message 节点数。
 - 库 API 最小样例：`moon run examples/fragment_api --target wasm-gc`，直接调用 `@rst.to_html(source, standalone=false)`。
 
 原 `examples/batch.sh` / `examples/batch.ps1` 生成完整 HTML（不含 `--fragment`）；场景 1 的片段批量样例是 `examples/batch_fragment.sh` / `examples/batch_fragment.ps1`，关键行：
@@ -131,7 +144,7 @@ pwsh examples/batch.ps1           # 递归转换 examples/samples 下所有 .rst
 
 产物写入 `examples/output/`（已在 `.gitignore` 中忽略）。
 
-诊断样例 `moon run examples/diagnostics` 的实际输出：
+诊断样例 `moon run examples/diagnostics` 的实际输出（0.3.0，包含 `include` 受控读取后的缺失文件诊断）：
 
 ```text
 input: examples/diagnostics/bad.rst
@@ -139,7 +152,7 @@ Document.messages: 3
   [1] Error in "csv-table" directive:
 invalid option value: (option: "delim"; value: 'ab')
 'ab' invalid; must be a single character or a Unicode code.
-  [2] Error in "include" directive: include is not implemented in this release; it is the only missing standard directive (see tests/allowed-differences.md B1).
+  [2] Error in "include" directive: cannot read "nope.rst".
   [3] Malformed table. Bottom border missing or corrupt.
 system-message nodes in body: 3
 body contains <table>: false
@@ -150,60 +163,68 @@ body contains <table>: false
 ## 测试
 
 ```bash
-moon test                                  # native
+moon test                                  # preferred_target=wasm-gc
 moon test --target wasm-gc                 # 无 C 工具链时
-python tests/diff.py                       # F7.1 差分对拍（需要 docutils）
+python tests/diff.py                       # F7.1 差分对拍（需要 docutils 0.23.1）
 python tests/cli_test.py                   # F6.7 CLI 端到端
 python tests/engineering_check.py          # F7.1–F7.6 工程项自检
 ```
 
 - `src/rst/f1_f2_wbtest.mbt`、`f3_f4_wbtest.mbt`、`f5_f6_wbtest.mbt`：按 F 编号一一对应的单元测试。
-- `src/rst/fix_wbtest.mbt`：缺陷回归测试（间接目标、多行 replace、副标题、五个指令、未注册角色）。
-- `tests/fixtures/*.rst`：31 个对拍用例，覆盖节、列表、定义/字段/选项列表、行内（含"行内标记不可嵌套"的边界）、块与指令、表格、提示块与图片、目录与编号、间接目标、多行替换、副标题、新指令（line-block/default-role/role）、contents 深度/局部目录/anonymous 引用、csv-table 的 `delim/quote/escape`、`number-lines/widths/figwidth` 选项、表格的 `align/width/header-rows/stub-columns`、`sectnum :start:`、`meta` 指令。其中 `15-date`、`19-roles-unknown` 是错误路径，按 `tests/diff.py` 的 `SKIP` 表跳过（原因写在脚本里）；`13-header-footer`、`14-title`、`16-subtitle` 含文档级内容，走 standalone 对拍（fragment 下这些内容不渲染，会被误判为通过）；`30-meta` 额外对拍 `<head>` 内的 meta 标签。
+- `src/rst/fix_wbtest.mbt`：缺陷回归测试（间接目标、多行 replace、副标题、五个指令、未注册角色、title 语义）。
+- `src/rst/b_features_wbtest.mbt`：B1–B9 新增单测（include 守卫/切片、raw file/url（含注入 fetcher）、date 时钟、class/figclass/subtitle、target-notes class、contents 回链/局部容器、docinfo、title 优先级）；当前 `moon test --target wasm-gc` 为 **150 条全部通过**。
+- `tests/fixtures/*.rst`：**39 个对拍用例**，覆盖节、列表、定义/字段/选项列表、行内（含"行内标记不可嵌套"的边界）、块与指令、表格、提示块与图片、目录与编号、间接目标、多行替换、副标题、新指令（line-block/default-role/role）、contents 深度/局部目录/anonymous 引用、csv-table 的 `delim/quote/escape`、`number-lines/widths/figwidth` 选项、表格的 `align/width/header-rows/stub-columns`、`sectnum :start:`、`meta` 指令，以及 0.3.0 新增的 `32-include`、`33-raw-file`、`34-class-options`、`35-contents-backlinks`、`36-docinfo`、`37-date-subst`、`38-raw-url`、`39-contents-local-container`。
+- `tests/diff.py` 当前输出：`37 passed, 0 failed, 2 skipped, 39 total`。其中 `15-date`、`19-roles-unknown` 是错误路径，按 `SKIP` 表跳过（原因写在脚本与差异清单：docutils `report_level=5` 不输出 system-message；未注册角色退化为文本）；`13-header-footer`、`14-title`、`16-subtitle` 走 standalone 对拍；`30-meta` 额外对拍 `<head>` 内 meta；`38-raw-url`、`39-contents-local-container` 为 project-only 用例（docutils 无法/禁止同类行为，按项目预期断言并在脚本标注）。
 - 对拍脚本通过环境变量 `MOON_CLI` 指定 CLI 前缀，例如
   `$env:MOON_CLI="moon run cmd/rst2html --target wasm-gc --"`。
 
 ### 验证命令与实测输出
 
-代码基线 `6a3817b`（0.2.2，共 22 条提交），文档基线 `926bc4f`（2026-12-13），当前 HEAD `b31eeeb`（2026-12-18，共 40 条提交；最新 CI run `50322811881` 双 job success）。**全新目录/无 ~/.moon 缓存复跑**在 HEAD `f77630c`（39 条）上执行（`f77630c..b31eeeb` 仅 `README.md`/`docs/`/`CHANGELOG.md` 文档改动，代码与测试不变）：本地克隆到 `<fresh-repo>`，USERPROFILE/HOME/APPDATA/LOCALAPPDATA 指向新建空目录 `<fresh-home>`，依赖由 `moon update` 重新解析。**14 条命令（README 安装步骤 + 12 条验证命令）的完整原始输出、退出码与耗时**见 [docs/verify-output.txt](docs/verify-output.txt)，取证时间 2026-12-18 22:52:43 +08:00。全部 exit 0：`moon version` 0.1s、`moon update` 561.0s（首次克隆 registry）、`moon fmt --check` 2.3s、`moon check --target wasm-gc --deny-warn` 8.3s、`moon build --target wasm-gc` 1.0s、`moon test --target wasm-gc` 1.9s、`moon test` 0.4s、`python tests/diff.py` 10.4s、`python tests/cli_test.py` 2.1s、`python tests/engineering_check.py` 0.1s、`sh examples/single.sh` 0.5s、`sh examples/batch.sh` 1.2s、`sh examples/batch_fragment.sh` 1.2s、`moon run examples/fragment_api --target wasm-gc` 0.2s；无失败点。
+**0.3.0 验证基线 `50fcccc`（第 43 条提交）**：2026-12-20 19:12:42 +08:00 在全新目录/无 `~/.moon` 缓存环境复跑：本地克隆到 `<fresh-repo>`，USERPROFILE/HOME/APPDATA/LOCALAPPDATA 指向新建空目录 `<fresh-home>`，依赖由 `moon update` 重新解析。**15 条命令（README 安装步骤 + 验证 + 示例 + 诊断样例）完整原始输出、退出码与耗时**见 [docs/verify-output.txt](docs/verify-output.txt)，全部 exit 0；`moon test --target wasm-gc` 与 `moon test` 均为 `Total tests: 150, passed: 150, failed: 0.`；`python tests/diff.py` 为 `37 passed, 0 failed, 2 skipped, 39 total`。
 
 | # | 命令 | 退出码 | 耗时 |
 |---|---|---|---|
 | 1 | `moon version` | 0 | 0.1s |
-| 2 | `moon update` | 0 | 561.0s |
-| 3 | `moon fmt --check` | 0 | 2.3s |
-| 4 | `moon check --target wasm-gc --deny-warn` | 0 | 8.3s |
-| 5 | `moon build --target wasm-gc` | 0 | 1.0s |
-| 6 | `moon test --target wasm-gc` | 0 | 1.9s |
-| 7 | `moon test` | 0 | 0.4s |
-| 8 | `python tests/diff.py` | 0 | 10.4s |
-| 9 | `python tests/cli_test.py` | 0 | 2.1s |
+| 2 | `moon update` | 0 | 280.3s（首次克隆 registry index） |
+| 3 | `moon fmt --check` | 0 | 2.5s |
+| 4 | `moon check --target wasm-gc --deny-warn` | 0 | 6.1s |
+| 5 | `moon build --target wasm-gc` | 0 | 1.6s |
+| 6 | `moon test --target wasm-gc` | 0 | 2.0s |
+| 7 | `moon test` | 0 | 0.5s |
+| 8 | `python tests/diff.py` | 0 | 11.5s |
+| 9 | `python tests/cli_test.py` | 0 | 2.2s |
 | 10 | `python tests/engineering_check.py` | 0 | 0.1s |
-| 11 | `sh examples/single.sh` | 0 | 0.5s |
-| 12 | `sh examples/batch.sh` | 0 | 1.2s |
-| 13 | `sh examples/batch_fragment.sh` | 0 | 1.2s |
-| 14 | `moon run examples/fragment_api --target wasm-gc` | 0 | 0.2s |
+| 11 | `sh examples/single.sh` | 0 | 0.6s |
+| 12 | `sh examples/batch.sh` | 0 | 1.4s |
+| 13 | `sh examples/batch_fragment.sh` | 0 | 1.3s |
+| 14 | `moon run examples/diagnostics` | 0 | 0.3s |
+| 15 | `moon run examples/fragment_api --target wasm-gc` | 0 | 0.3s |
 
-第 6、7 条均为 `Total tests: 135, passed: 135, failed: 0.`；`moon.mod` 的 `preferred_target = "wasm-gc"`，因此 `moon test` 走 wasm-gc，native 目标由 CI 的 native job 单独执行。第 2 条 `moon update` 耗时 561.0s 是全新缓存首次克隆 registry 所致，exit 0；全部 14 条命令无失败点。
+说明：`moon.mod` 的 `preferred_target = "wasm-gc"`，因此 `moon test` 走 wasm-gc；native 目标由 CI 的 native job 单独验证（见 [docs/ci-evidence.md](docs/ci-evidence.md)）。`moon fmt --check` 的 `LF will be replaced by CRLF` 是 `_build` 临时目录的 Git 行尾提示，不影响退出码 0。`tests/diff.py` 的 2 个 skipped 是 `15-date` 与 `19-roles-unknown`（错误路径：docutils 在 `report_level=5` 下不输出 system-message / 未注册角色退化为文本；本项目保留诊断节点，原因在脚本与 `tests/allowed-differences.md` 中写明），原始输出保留了 SKIP 行与汇总；`38-raw-url`、`39-contents-local-container` 为 project-only 通过项（已在脚本标注）。
 
-全新目录/无缓存复跑核心原始输出（完整 14 条见 `docs/verify-output.txt`）：
+全新目录/无缓存复跑核心原始输出（完整 15 条见 `docs/verify-output.txt`）：
 
 ```text
-$ moon check --target wasm-gc --deny-warn
-Downloading moonbitlang/x@0.5.7
-Finished. moon: ran 14 tasks, now up to date
-# exit 0（首次无缓存，重新下载依赖）
+$ moon update
+Registry index cloned successfully
+Symbols updated successfully
+# exit 0（全新空 HOME，280.3s）
 
 $ moon test --target wasm-gc
-Total tests: 135, passed: 135, failed: 0.
+Total tests: 150, passed: 150, failed: 0.
 # exit 0
 
 $ moon test
-Total tests: 135, passed: 135, failed: 0.
+Total tests: 150, passed: 150, failed: 0.
 # exit 0
 
 $ python tests/diff.py
-29 passed, 0 failed, 2 skipped, 31 total
+...
+SKIP 15-date: 错误路径：docutils 在 report_level=5 下不输出 system-message
+...
+SKIP 19-roles-unknown: 错误路径：未注册角色，docutils 静默文本 / 本项目 problematic span
+...
+37 passed, 0 failed, 2 skipped, 39 total
 # exit 0
 
 $ sh examples/single.sh
@@ -222,6 +243,17 @@ OK: nested/tables.rst -> examples/output/fragments/nested/tables.html
 共 2 个文件，失败 0 个
 # exit 0
 
+$ moon run examples/diagnostics
+Document.messages: 3
+  [1] Error in "csv-table" directive:
+invalid option value: (option: "delim"; value: 'ab')
+'ab' invalid; must be a single character or a Unicode code.
+  [2] Error in "include" directive: cannot read "nope.rst".
+  [3] Malformed table. Bottom border missing or corrupt.
+system-message nodes in body: 3
+body contains <table>: false
+# exit 0
+
 $ moon run examples/fragment_api --target wasm-gc
 standalone=false output:
 <p><em>emphasis</em> and <strong>strong</strong>.</p>
@@ -233,22 +265,17 @@ standalone starts with <!DOCTYPE html>: true
 
 ### CI、仓库公开性与基线口径
 
-仓库为 public（GitHub API 返回 `"private": false`，默认分支 `master`）。基线与 run 分开记录（2026-12-18 复核时当前 HEAD `b31eeeb`）：
+仓库为 public（GitHub API 返回 `"private": false`，默认分支 `master`）。0.3.0 代码/测试验证基线为 `50fcccc`（2026-12-19，第 43 条提交；此前 0.2.2 历史基线保留如下）：
 
-- **代码基线** `6a3817b`（0.2.2，`git rev-list --count 6a3817b` = 22 条；0.2.2 发布提交 `3e01b40` 为 21 条）：run `48989562632`，`head_sha=6a3817b0816c421efd48a3864d251c818d313338`，`check / build / test (wasm-gc)` 与 `build / test (native)` 均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/48989562632>。
-- **文档基线** `926bc4f`（2026-12-13 文档提交，共 4 条：`e5f316b`、`784c863`、`ee2d24f`、`926bc4f`）：run `49074216434` 两个 job success；其中 `784c863` 的 run `49074003779` 在 `no local absolute paths` 步骤失败（由 `e5f316b` 引入的本机绝对路径引起，`moon check/build/test` 仍 success），`ee2d24f` 修复后 run `49074113800` success。
-- **PR #4 合并 HEAD** `266f7d5`（30 条）：run `50054704985` 两个 job success：<https://github.com/Xcsa-ee/moonrst/actions/runs/50054704985>。
-- **PR #6 合并 HEAD** `bc181b5`（33 条）：run `50060658296`，`head_sha=bc181b5786323766a286532d4e8fd34fe8af5afe`，两个 job 均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/50060658296>；PR #6 自身的 PR run `50060652606` 与分支 push run `50060634399` 也 success，Issue #5 已关闭。
-- **上一验证 HEAD** `a26abc4`（35 条）：run `50066548376`，`head_sha=a26abc48422e2b2cdf8f87a46fef9e752e76b530`，两个 job 均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/50066548376>；`7538e0a` 的 run `50065456897` 也 success；`2c4b41b`（36 条）run `50069461530` 也 success。
-- **当前 HEAD** `b31eeeb`（2026-12-18，`git rev-list --count HEAD` = 40 条；本轮验收收尾提交 `f81b2f4`、`d7e838d`、`f77630c`、`b31eeeb`）：run `50322811881`，`head_sha=b31eeebfc28cc12f8930ee7ecfaca9de1df0e4cc`，`status=completed`、`conclusion=success`，`check / build / test (wasm-gc)` 与 `build / test (native)` 均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/50322811881>。
-- 复核时间 2026-12-17 通过 GitHub REST API 与 `git` 本地命令取得以上 run/commit 数据；逐 job/step 原文见 [docs/ci-evidence.md](docs/ci-evidence.md)。
-
+- **0.3.0 验证基线** `50fcccc`：run `50504372173`（run_number 38），`head_sha=50fcccca42bcca62aa3dfab691258021bdd2bc4d`，`status=completed`、`conclusion=success`；`check / build / test (wasm-gc)`（job `155834486386`，steps 1–10 与收尾 step 20/21 全部 success）与 `build / test (native)`（job `155834486118`，steps 1–6 与收尾 step 12/13 全部 success）：<https://github.com/Xcsa-ee/moonrst/actions/runs/50504372173>。逐 step 原文见 [docs/ci-evidence.md](docs/ci-evidence.md)。
+- **0.3.0 提交**：`ac367b9`（功能，第 42 条）：B1–B9 源码与旧测试期望更新；`50fcccc`（测试/fixture，第 43 条）：新增 B1–B9 fixture、`b_features_wbtest.mbt`、diff.py 更新。`50fcccc` 之后的版本号/README/证据文档提交只改文档与元数据，不改 `src/`、`cmd/`、`tests/`。
+- 历史 0.2.2 基线（保留）：`6a3817b`（第 22 条）run `48989562632` 双 job success；`926bc4f`（第 26 条）run `49074216434` success（`784c863` 的 run `49074003779` 因本机绝对路径失败，`ee2d24f` run `49074113800` 修复后 success）；PR #4 `266f7d5` run `50054704985` success；PR #6 `bc181b5` run `50060658296` success；`a26abc4` run `50066548376` success；`2c4b41b` run `50069461530` success；`06dd16d`（第 41 条）run `50324828852` success；`b31eeeb`（第 40 条）run `50322811881` success。完整列表与失败说明见 [docs/ci-evidence.md](docs/ci-evidence.md)。
 
 ## 开发时间线与提交说明
 
-开发时间线（`git log --date=short`，+0800 本地日期）：2026-12-06 00:23 至 2026-12-18，当前 HEAD `b31eeeb` 共 40 条提交。本地日期分布：12-06 14 条、12-07 3 条、12-08 3 条、12-12 2 条、12-13 4 条、12-14 3 条、12-17 7 条、12-18 4 条；按 GitHub/UTC 日期换算，首两条 00:23/00:27（+0800）落在 2026-12-05T16:xxZ，因此 UTC 分布为 12-05 2 条、12-06 12 条、12-07 3 条、12-08 3 条、12-12 2 条、12-13 4 条、12-14 3 条、12-17 7 条、12-18 4 条。没有倒签日期，也没有改写历史。GitHub API 显示仓库创建于 2026-12-05T16:22:38Z；实际提交高度集中在 2026-12-06（本地 14 条 / UTC 12 条），并非从首日起持续公开迭代。后续维护按真实日期提交，并保留工单/PR 记录，不补造历史记录。
+开发时间线（`git log --date=short`，+0800 本地日期）：2026-12-06 00:23 至 2026-12-19。0.3.0 验证基线 `50fcccc` 为第 43 条提交；其后版本/证据文档提交在 git log 单列，不改代码。历史 0.2.2 时期共 40 条（`b31eeeb`）并在其后有第 41 条文档收尾 `06dd16d`。没有倒签日期，也没有改写历史。
 
-**为什么集中在 12-06**：项目在本地从零实现，首日完成 L1–L4 主链路、指令与测试骨架后一次性推送，因此 00:23–23:51 之间有 14 条提交；随后按对拍失败和验收意见逐条修复，12-07、12-08、12-12 各有少量提交。该分布是实际开发与推送方式，未通过改写时间或拆分空提交平滑时间线；每条提交都对应可复现的代码差异与测试变化。
+**如实说明提交分布**：项目在本地从零实现，首日（12-06）完成 L1–L4 主链路后一次性推送 14 条；随后按对拍失败和验收意见逐条修复，12-07、12-08、12-12、12-13、12-17、12-18 有集中修复/证据提交。按验收反馈 0.3.0 起改为按功能/测试/证据分离的小步提交：`ac367b9`（B1–B9 实现）→ `50fcccc`（fixture 与单测）→ 后续文档/发布证据提交；没有拆分空提交，也未改写旧历史。
 
 **功能性提交与解决的问题**：
 
@@ -266,9 +293,11 @@ standalone starts with <!DOCTYPE html>: true
 | `3e01b40` | 12-12 | 第三方声明、表格负向诊断、`include` 缺口显式化（0.2.2） |
 | `beb8be4` / `197f0f7` / `9d073bb` | 12-06 | CI：锁定 wasm-gc、增加 native job、本地绝对路径守卫 |
 | `533b3ab` / `e5f8759` / `9013942` | 12-07/08 | 差异清单登记与按最终范围重排 |
-| `6a3817b` | 12-12 | 验收证据：CHANGELOG、验证输出、CI 记录、诊断样例、演示 |
+| `6a3817b` | 12-12 | 0.2.2 验收证据：CHANGELOG、验证输出、CI 记录、诊断样例、演示 |
+| `ac367b9` | 12-19 | **0.3.0：B1–B9 全部实现**（受控 include/raw file/raw url/date 时钟、contents 回链与父链局部目录、指令 class/figclass/subtitle、docinfo、title 语义），150 单测通过 |
+| `50fcccc` | 12-19 | 0.3.0 对拍 fixture 与单测补齐（39 fixture：37 pass + 2 skip；新增 project-only 38/39） |
 
-其余 5 条为纯格式化（`1f32568`）、申报书增删（`7635c47`、`674f5e8`、`864b4a3`）与一次 merge（`a74679e`）。按此口径，`6a3817b` 的 22 条中 17 条为功能与工程实质变更；`6a3817b` 之后另有 18 条文档/示例/CI 记录提交（`e5f316b`、`784c863`、`ee2d24f`、`926bc4f`、`0e8f7dc`、`7aea8d3`、`43b0749`、`266f7d5`、`79a0960`、`3ea9dc5`、`bc181b5`、`7538e0a`、`a26abc4`、`2c4b41b`、`f81b2f4`、`d7e838d`、`f77630c`、`b31eeeb`），当前 HEAD 共 40 条，代码/测试仍与代码基线 `6a3817b` 相同。
+旧 0.2.2 时期 22 条中 17 条为功能与工程实质变更；`6a3817b` 之后至 `06dd16d` 的 19 条主要为文档/示例/CI 记录提交（`e5f316b`、`784c863`、`ee2d24f`、`926bc4f`、`0e8f7dc`、`7aea8d3`、`43b0749`、`266f7d5`、`79a0960`、`3ea9dc5`、`bc181b5`、`7538e0a`、`a26abc4`、`2c4b41b`、`f81b2f4`、`d7e838d`、`f77630c`、`b31eeeb`、`06dd16d`）。0.3.0 起功能提交（`ac367b9`）与测试/fixture 提交（`50fcccc`）分离，版本/证据文档提交另列。
 
 **真实处理记录**（GitHub API 实测均在 2026-12-12T15:07Z 创建，早于验收/合并，未倒签）：
 
@@ -282,70 +311,69 @@ Issue #1/#2 与 PR #3 均创建于 2026-12-12 15:07 UTC（北京时间 23:07）�
 
 ## 发布证据
 
-- 包页面：<https://mooncakes.io/docs/Xcsa-ee/moonrst>，页面显示 `0.2.2 (latest)` 与 `moon add Xcsa-ee/moonrst@0.2.2`。
-- 清单 API：`version=0.2.2`、`latest_version=0.2.2`、`build_status=success`、`created_at=2026-12-12T14:31:45.716855+00:00`。
-- 干净空模块 `moon add Xcsa-ee/moonrst@0.2.2` + `moon build` 的原始输出、页面截图与取证时间见 [docs/publish-evidence.md](docs/publish-evidence.md)。
-- 注意：mooncakes 0.2.2 页面展示的是发布时（2026-12-12）的 README 快照，其中仍有 `rst-功能清单-实现方式-依据.md` 的旧引用；该引用已在本仓库 HEAD 删除并改为直接描述 F1–F7。本次未发布新版本，因此包页 README 与仓库 HEAD 仍不一致，**仅 README 快照滞后**；0.2.2 包内源码与发布源码不受影响。若需包页文本与仓库一致，需发布新版本（如 0.2.3）。
+- 当前 mooncakes 已发布版本仍为 `0.2.2`（包页面 <https://mooncakes.io/docs/Xcsa-ee/moonrst>），页面展示 0.2.2 的旧 README 快照，仍含已删除的旧引用。
+- 本轮已将 `moon.mod` 升至 `0.3.0`，`moon publish --dry-run` 通过打包与解包 `moon check`，但实际发布因本机认证用户名与模块所有者 `Xcsa-ee` 不一致被服务器 403 拒绝；**0.3.0 尚未发布，包页 README 快照仍未刷新**。需参赛者本人以 `Xcsa-ee` 登录 mooncakes 后执行 `moon publish` 并补做 `moon add Xcsa-ee/moonrst@0.3.0` 干净工程验证；完整记录、历史 0.2.2 证据与待补步骤见 [docs/publish-evidence.md](docs/publish-evidence.md)。
 
-## 演示
+## 演示与证据范围
 
-- 真实窗口录屏（3 分 48 秒，1 fps 采样，无声，历史基线 `6a3817b`）：[docs/demo-recording.mp4](docs/demo-recording.mp4)。**为什么是 1 fps**：采集脚本用 Windows GDI `PrintWindow` 每秒抓取 1 帧窗口像素（mp4 `stts` 记录 228 帧 × 1 秒，合计 228 秒），再由 ffmpeg 编码成 mp4；不是剪辑，也不是从更高帧率抽帧。录制对象是仓库根目录的独立终端窗口，像素来自实际窗口渲染，未剪辑、未拼接、未用截图合成；第一帧为 `git rev-parse HEAD` 输出 `6a3817b0816c421efd48a3864d251c818d313338`，随后依次执行 `moon test`、`sh examples/single.sh`、`sh examples/batch.sh`、`moon run examples/diagnostics`、`python tests/diff.py`，保留各自退出码与原始输出。**证据范围仅为上述终端命令段**：录屏未包含浏览器打开 `examples/output/hello.html` 与 CI run 页面两段；这两段正式以下方静态截图为准（录屏本身不覆盖），不能据此录屏声称已覆盖。
-- 旧版 4 分 10 秒视频保留为 [docs/demo-synthetic-not-recording.mp4](docs/demo-synthetic-not-recording.mp4)：文件名已显式标注 synthetic / not recording。它是按命令输出与页面截图**合成**的无声演示，**不是桌面录制**，只保留为历史，不作为“关键场景得到验证”的证据。
-- 浏览器渲染截图：[docs/demo-browser-hello.jpg](docs/demo-browser-hello.jpg)，为 `examples/output/hello.html` 的渲染结果（第 7 行，2026-12-17）。
-- 官网赛事必读栏目截图（2026-12-17）：[docs/demo-official-must-read.jpg](docs/demo-official-must-read.jpg) 与 [docs/demo-official-must-read-2.jpg](docs/demo-official-must-read-2.jpg)，为官网 OSC2026“参赛必读/重要信息清单”栏目的上、下两段（含“基础激励为 150 元启动支持 + 350 元完成支持”）；官网口径与本地章程第六章差异见 [docs/charter-discrepancies.md](docs/charter-discrepancies.md)。
-- GitHub Actions run 页面截图（2026-12-17）：[docs/demo-ci-run.jpg](docs/demo-ci-run.jpg)，对应 run [50069461530](https://github.com/Xcsa-ee/moonrst/actions/runs/50069461530)（HEAD `2c4b41b`）；页面显示 `Success`，两个 job 均 completed successfully。该截图不属于终端录屏范围。
-- 录屏覆盖顺序、未录段落与复现步骤：[docs/demo-script.md](docs/demo-script.md)。
+- 现有 `docs/demo-recording.mp4` 是 2026-12-13 录制、基线 `6a3817b` 的 1 fps 历史录屏，仅覆盖旧终端命令段（未含 `batch_fragment.sh`、浏览器与 CI 页面）；`docs/demo-synthetic-not-recording.mp4` 已移出 README 与证据引用，不是桌面录制。
+- 0.3.0 验证基线 `50fcccc` 的终端操作路径已于 2026-12-20 19:12:42 +08:00 在全新目录/无缓存环境实际执行，原始输出与耗时记录在 [docs/verify-output.txt](docs/verify-output.txt)（文本证据，**不是新录屏**）。
+- 浏览器渲染与 CI 页面截图仍是旧静态图（2026-12-17）；当前 CI run `50504372173` 的双 job/step 结果以 [docs/ci-evidence.md](docs/ci-evidence.md) 的 API 原文为准。本轮未重录视频、未重拍截图，原因与复现步骤明确记录在 [docs/demo-script.md](docs/demo-script.md)，不声称已完成重录。
+- 官网“参赛必读”截图（`docs/demo-official-must-read*.jpg`，2026-12-17）与章程口径差异单列说明见 [docs/charter-discrepancies.md](docs/charter-discrepancies.md)。
 
 ## 支持范围
 
-已实现（F1.x–F6.x）：
+已实现（F1.x–F6.x；0.3.0 B1–B9）：
 
 | 层 | 内容 |
 |---|---|
 | L1 | 行切分、尾随空白、制表符 8 列展开、`\r\n`/`\r` 归一、BOM、公共缩进剥离、空行归一 |
 | L2 块级 | 节与标题（含上下装饰线、层级冲突检测）、段落、项目符号/枚举/定义/字段/选项列表、块引用、行块、字面块、引用式字面块、doctest、过渡线、网格表、简单表 |
 | L2 显式 | 注释/空注释、超链接目标（含续行 URI）、脚注与引文、替换定义、指令分派与整体回退 |
-| 指令 | 9 种提示块 + `admonition`、`image`、`figure`、`code`/`code-block`、`parsed-literal`、`math`、`rubric`、`topic`、`sidebar`、`epigraph`/`pull-quote`/`highlights`、`container`、`compound`、`contents`、`sectnum`、`table`、`csv-table`、`list-table`、`replace`、`target-notes`、`raw`（html 格式）、`class`、`header`、`footer`、`title`、`line-block`、`default-role`、`role`、`date`（仅报上下文错误，见下）、`meta`（standalone 写入 `<head>`，fragment 丢弃） |
+| 指令 | 9 种提示块 + `admonition`、`image`、`figure`、`code`/`code-block`、`parsed-literal`、`math`、`rubric`、`topic`、`sidebar`、`epigraph`/`pull-quote`/`highlights`、`container`、`compound`、`contents`（含 `:backlinks:`/`:local:`）、`sectnum`、`table`、`csv-table`、`list-table`、`replace`、`target-notes`、`raw`（html 格式；`:file:` 受控、`:url:` 宿主注入）、`include`（受控只读）、`class`、`header`、`footer`、`title`、`line-block`、`default-role`、`role`、`date`（替换定义可注入时钟）、`meta`（standalone 写入 `<head>`，fragment 丢弃） |
 | L2 行内 | 强调/加粗、行内字面、解释文本与两种角色词序、命名/匿名/内联引用、脚注与引文引用、替换引用、上下标、缩写、行内数学/代码/原文、转义、未闭合恢复；**行内标记不可嵌套**（内层按字面文本处理，对拍 fixture 31） |
-| L3 | 替换展开（深度上限 8）、引用解析（命名 / 匿名 FIFO / 内联）、脚注编号与符号序列、目录生成、节编号、`target-notes` 反向脚注（只对"被引用过且有 URI"的目标生成，插在指令位置） |
+| L3 | 替换展开（深度上限 8）、引用解析（命名 / 匿名 FIFO / 内联）、脚注编号与符号序列、目录生成与回链、节编号、`target-notes` 反向脚注（只对"被引用过且有 URI"的目标生成，插在指令位置）、docinfo 字段提升 |
 | L4 | 元素→标签映射、`& < >` 转义（属性另加引号）、standalone/fragment、class/id、表格 `thead/tbody` + `colspan/rowspan`、诊断渲染 |
 
 ## 已知不支持项、当前不做与阶段性未完成
 
-差异分级与逐条计划见 `tests/allowed-differences.md`：A 类为纯输出形态差异（15 条），B 类为阶段性未完成（9 条），C 类为规范不兼容项（现有已登记清单 0 条）。
-
-**当前状态（0.2.2）**：B 类 9 项未完成，因此当前**不是“完整兼容”**；`0.3.0` 的“完整兼容、规范不兼容项 0 条”是完成阶段 1 后的目标节点，不是当前达成状态。
+差异分级与逐条计划见 `tests/allowed-differences.md`：A 类为纯输出形态差异（A1 已由 B2 对齐并保留编号；其余 A2–A15 为形态差异），**B 类阶段性未完成当前 0 条（B1–B9 已在 0.3.0 全部实现）**，C 类规范不兼容项当前 0 条。
 
 ### 当前不做（不属于 RST 规范）
 
 - **不做 Sphinx 扩展**：`:ref:`、`:doc:`、toctree、domain 等均不在范围（F4.10 约定第一版不做 `ref`）。
 - **不做本地化**：仅英文；指令名/角色名不接受本地化别名。
 - **不做非 HTML writer**：LaTeX/ODT/man 等不实现。
+- **不做网络访问默认开启**：`raw :url:` 需要宿主注入 `url_fetcher`（scheme 仅 http/https，大小上限 200000 字符；超时由宿主 fetcher 负责）；CLI 默认不联网。
 
-### B 类 9 项未完成（逐条对应 `tests/allowed-differences.md` B1–B9）
+### B1–B9 完成清单（对应 `tests/allowed-differences.md`）
 
-| 编号 | 项目 | 当前状态 | 计划阶段 |
+| 编号 | 项目 | 0.3.0 状态 | 测试/fixture 定位 |
 |---|---|---|---|
-| B1 | `include` 指令（唯一缺失的标准指令） | 专用诊断分支产出 `system_message` + 原文；不读取文件 | 阶段 1（0.3.0）受控只读：限定根目录、拒绝 `..` 与绝对路径、限制大小/递归深度 |
-| B2 | `contents :backlinks:` 真实回链 | 只校验 top/entry/none；无 `toc-entry-N` id 与 `toc-backref` | 阶段 2（0.4.0） |
-| B3 | `raw :file:` | 拒绝并产出 `system_message` | 阶段 1（0.3.0）复用 B1 路径守卫 |
-| B4 | `raw :url:` | 拒绝并产出 `system_message` | 阶段 3（0.5.0）scheme 白名单与超时/大小限制 |
-| B5 | 替换定义里的 `date` | 产出诊断、替换为空文本；不回显格式串 | 阶段 3（0.5.0）宿主注入可选时钟 |
-| B6 | `contents :local:` 容器层级 | 在 blockquote/compound 内层级推断退回 0 | 阶段 2（0.4.0）渲染期传入父链/容器栈 |
-| B7 | 指令 `:class:` 等选项挂载 | 白名单接受但部分未消费（topic/sidebar/epigraph/compound/parsed-literal/rubric/math/header/footer/line-block/target-notes/raw/table 系/code；`:figclass:`/`:subtitle:`） | 阶段 1（0.3.0）逐元素挂载并补 fixture |
-| B8 | 文首字段列表提升为 `docinfo` | 统一渲染为 `field-list`，未提升 | 阶段 2（0.4.0） |
-| B9 | `.. title::` 的 HTML 呈现 | 无节标题时填入 `<title>`；与 docutils 的 `document['title']` 语义未完全对齐 | 阶段 2（0.4.0） |
+| B1 | `include` 指令 | 已实现：受控只读、根目录限制、拒绝绝对路径与 `..`、大小/递归深度上限，支持 literal/code/切片 | `b_features_wbtest.mbt`；`32-include.rst`+`32-include.inc.txt` |
+| B2 | `contents :backlinks:` | 已实现：`toc-entry-N` id 与 top/entry/none `toc-backref` 回链 | `35-contents-backlinks.rst`；单测 |
+| B3 | `raw :file:` | 已实现：复用 B1 守卫 | `33-raw-file.rst`+`33-raw-file.html`；单测 |
+| B4 | `raw :url:` | 已实现：http/https 白名单 + 宿主注入 fetcher + 大小上限；CLI 默认受控拒绝 | `38-raw-url.rst`（project-only）；单测含注入成功路径 |
+| B5 | 替换定义 `date` | 已实现：宿主注入时钟；无时钟保留诊断；strftime 子集 | `37-date-subst.rst`（固定时钟对拍）；单测 |
+| B6 | `contents :local:` 容器层级 | 已实现：容器递归 + 真实父链层级 | `39-contents-local-container.rst`（project-only）；单测 |
+| B7 | 指令 `:class:` / `:figclass:` / `:subtitle:` | 已实现：docutils 接受的指令选项均挂载（topic/sidebar/compound/parsed-literal/rubric/math/line-block/target-notes/raw/table 系/code/figure）；订正引用/header/footer 无此选项 | `34-class-options.rst`；单测 |
+| B8 | 文首字段列表 → `docinfo` | 已实现：`<dl class="docinfo[ simple]">`、规范字段标签/class | `36-docinfo.rst`；单测 |
+| B9 | `.. title::` | 已实现（按 docutils 0.23.1 实测）：写入 `<title>` 且优先于节标题，不产生 `<h1>` | `14-title.rst`+单测 |
 
 ### 行为边界（已实现，形态差异见 A 类）
 
 - **`raw` 指令只支持 `html` 格式**：`html` 格式原样直出；其它格式（latex/rst/man 等）在 HTML 输出中丢弃，与 docutils 的 writer 匹配规则一致。`:raw:` 行内角色仍按转义文本输出。
-- **`class` 只合并到段落与列表标签**：段落、项目符号列表能落到 `<p class>` / `<ul class>`；其它元素退化为 `<div class>` 包裹（A13）。
-- **`title` 的优先级**：`.. title::` 只在没有可提升的节标题时生效（与 docutils 的"节标题优先"一致）。
-- **`target-notes` 只处理外部目标**：仅把"被引用过且有 URI"的命名目标转成脚注；内部目标（无 URI）不转，与 docutils 一致。同一目标被多次登记时只生成一条。
+- **class 挂载**：0.3.0 已把 B7 覆盖的指令 class 挂到元素自身；其余未列元素仍可能退化为 `<div class>` 包裹（A11）。
+- **title 优先级**：`.. title::` 写入 `<title>` 并优先于提升的节标题；`<h1 class="title">` 只来自节标题提升；无节标题且无 `.. title::` 时 `<title>` 为空（docutils 源码路径标题不输出，A 类差异）。
+- **target-notes 只处理外部目标**：仅把"被引用过且有 URI"的命名目标转成脚注；内部目标不转；`:class:` 按 docutils 形态挂到生成的引用标记上。
 - **MathML 不输出**：数学内容保留原始 TeX 文本（A3）。
-- **目录/脚注锚点细节**：不输出 `toc-entry-N` id 与 `toc-backref` 回链（A1/B2）。
-- **角色表是解析器级全局状态**：`.. role::` 与 `.. default-role::` 的生效范围是整个文档（docutils 的 roles 表同样是进程级注册，差异只在于它按文档顺序注册、影响后续文本；本项目在 `parse()` 入口重置，不做跨文档保留）。
-- **`meta` 指令已实现**：`.. meta::` 的 `:key: value`（含 `:attr=value:` 与续行）收集为 `<head>` 的 meta 标签，standalone 输出、fragment 丢弃（fixture 30 与 docutils 逐字对拍）。`unicode`、`role` / `default-role` 也已实现。
+- **目录/脚注锚点**：0.3.0 起 `contents` 输出 `toc-entry-N` 与 `toc-backref`（A1 已对齐）；脚注引用编号仍按 A2/A6 形态。
+- **角色表是解析器级全局状态**：`.. role::` 与 `.. default-role::` 的生效范围是整个文档，`parse()` 入口重置。
+- **`meta` 指令已实现**：`.. meta::` 的 `:key: value`（含 `:attr=value:` 与续行）收集为 `<head>` 的 meta 标签，standalone 输出、fragment 丢弃（fixture 30 与 docutils 逐字对拍）。
+
+## 章程与官网口径差异
+
+章程原文同时出现两套基础激励表述：5.1 阶段一 150 元启动支持、阶段三 350 元完成支持且合计 500 元/项目（第 179、231–233 行）；六、激励机制又写“26年 12月起，激励机制调整为总结价值 800 元的：启动支持：价值 300 元的 MoonBit365 Token 使用额度；验收奖励：500 元”（第 266–268 行），并在第 301–302 行表格仍列 2050 元/350 元、第 308 行注明 12 月后调整。官网“参赛必读”截图（2026-12-17）仍显示 150 元启动支持 + 350 元完成支持。引用以章程原文为准，不自行选择适用口径；逐字原文、行号与官网截图说明见 [docs/charter-discrepancies.md](docs/charter-discrepancies.md)。
 
 ## 参考实现范围
 
@@ -353,10 +381,7 @@ Issue #1/#2 与 PR #3 均创建于 2026-12-12 15:07 UTC（北京时间 23:07）�
 以 **flying-sheep/rust-rst**（Rust，MIT OR Apache-2.0 双许可，document_tree / parser / renderer 三段分层）为第二基准。
 
 参考范围严格限定为：状态机分层思路、元素/节点集合、HTML 标签与类名约定、转义规则。
-**未复制任何源代码**：所有 MoonBit 代码为按规范与实测输出重写；未移植 Sphinx 扩展、未移植本地化资源、
-未移植 `raw`/`include` 的文件系统语义。Docutils 主体为公有领域，例外文件为 BSD-2-Clause /
-BSD-3-Clause / GPL-3.0-or-later（逐项见 `THIRD_PARTY_NOTICES.md`）；rust-rst 为 MIT 与 Apache-2.0 双许可（各 crate `Cargo.toml` 标注 `MIT OR Apache-2.0`）。
-本项目只对齐行为与输出结构，不引入其代码。
+**未复制任何源代码**：所有 MoonBit 代码为按规范与实测输出重写；未移植 Sphinx 扩展、未移植本地化资源。B1/B3/B4 的 include/raw 文件与 URL 读取是按本项目安全边界（根目录限制、路径穿越拒绝、大小/深度上限、宿主注入 fetcher）独立实现的，不复制 docutils 实现。Docutils 主体为公有领域，例外文件为 BSD-2-Clause / BSD-3-Clause / GPL-3.0-or-later（逐项见 `THIRD_PARTY_NOTICES.md`）；rust-rst 为 MIT 与 Apache-2.0 双许可（各 crate `Cargo.toml` 标注 `MIT OR Apache-2.0`）。本项目只对齐行为与输出结构，不引入其代码。
 
 ## 许可证
 

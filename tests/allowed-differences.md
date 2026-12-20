@@ -9,23 +9,26 @@
 2. `tokens()` 把 HTML 拆成「标签 / 文本」序列，`<pre>` 内文本原样保留，其余文本空白归一化；
 3. 逐 token 严格相等才算 PASS。
 
-当前状态：31 个 fixture 中 29 个 PASS、2 个 SKIP（`15-date`、`19-roles-unknown`），见 `python tests/diff.py`。
+当前状态（2026-12-19，0.3.0）：39 个 fixture 中 37 个 PASS、2 个 SKIP（`15-date`、`19-roles-unknown`），
+`python tests/diff.py` 输出 `37 passed, 0 failed, 2 skipped, 39 total`。其中 `38-raw-url`、
+`39-contents-local-container` 为 project-only 用例（原因见下文与脚本 `PROJECT_ONLY` 表），
+仍计入 fixture 总数与通过数。MoonBit 单元测试 150 条（`moon test --target wasm-gc`）。
 
 > 说明：本清单只覆盖"已用 fixture 验证过"的差异；未在 fixture 中出现的构造，其差异不在本清单承诺范围内。
 
 ## 差异分类
 
 - **A 纯输出形态差异**：合法输入下文档结构与语义等价，仅标签形态、锚点 id 或错误恢复输出不同。可保留，逐条注明。
-- **B 阶段性未完成**：规范/基准中存在、当前版本尚未实现的功能。每条给出计划阶段与做法；不属于"规范不兼容"，但最终范围要求清零。
+- **B 阶段性未完成**：规范/基准中存在、当前版本尚未实现的功能。0.3.0 起 B1–B9 全部实现，当前 0 条。
 - **C 规范不兼容**：合法输入下与规范或 docutils 0.23.1 行为冲突。**当前 0 条**；此类条目不允许保留。
 
 ## A. 纯输出形态差异
 
 | # | 差异 | docutils 输出 | 本项目输出 | 说明 |
 |---|---|---|---|---|
-| A1 | 目录条目 id | `<a ... id="toc-entry-1">` | 无该 id，href 直接指向节 id | 结构等价、锚点差异；目录跳转可用 |
+| A1 | 目录条目 id 与回链 | `<a ... id="toc-entry-N">` 与节标题 `<a class="toc-backref">` | **已对齐（0.3.0，B2）**：同样输出 `toc-entry-N` 与 `toc-backref`（top/entry/none 按选项） | 保留编号仅作历史记录，不再构成差异；`strip_allowed()` 仍兼容旧规则 |
 | A2 | 脚注/引文引用 id | `id="footnote-reference-1"` / `id="citation-reference-1"` | 有，但编号可能不同 | 本项目按引用出现顺序编号，docutils 用文档级计数器；href 与定义一致，锚点差异 |
-| A3 | MathML | `<math xmlns="...">…</math>` | `<span class="math">a^2</span>` / `<div class="math">…</div>` | 内容保留 TeX 文本，不引入 MathML；文本等价、标记形态不同 |
+| A3 | MathML | `<math xmlns="...">…</math>` | 块级 `<div class="math …"><pre class="math literal-block">TeX</pre></div>`，行内 `<span class="math">TeX</span>` | 内容保留 TeX 文本，不引入 MathML；仅形态差异。块级 math 未纳入 docutils 对拍 fixture（`math` 的 class 由 B7 单测覆盖） |
 | A4 | `system_message` 结构 | `<aside class="system-message">` 内含 `ERROR/3 (<string>, line N)` 与原文 `<pre>` | `<div class="system-message">` + 兄弟 `<pre class="literal-block">`，标题不含行号 | 错误信息文本一致，DOM 形态不同；未知指令同此 |
 | A5 | 目标 id 挂载 | 挂到 section/table 等元素自身 | 无 URI 内部目标挂到紧随段落；其余（含指令 `:name:`）渲染为元素前 `<span id="…">` | 锚点位置差异，引用可解析 |
 | A6 | 符号脚注 id | `footnote-N` 只统计自动生成 id 的脚注 | 按同类脚注顺序计数 | 极端混合场景编号可能不同，锚点差异 |
@@ -33,25 +36,25 @@
 | A8 | 畸形行内标记 | 如 `:code:`x`` 的边界判定不同 | 同左 | 仅非法行内输入；错误恢复策略不同 |
 | A9 | 标题层级 | 顶层小节恒 `h2` | 相同（由 `shift_levels` 实现） | 已对齐，保留为行为说明，不构成差异 |
 | A10 | `<main>` 属性 | `<main id="doc-title">` | `<main>` | 锚点差异；标题 id 未回填到容器 |
-| A11 | `class` 挂载点 | 一律挂元素自身 | 段落与项目符号列表挂元素自身；其它元素退化为 `<div class="…">` 包裹 | 类名保留，挂载点不同 |
+| A11 | `class` 挂载点 | 一律挂元素自身 | B7 涉及的指令已挂元素自身；其余未列元素仍退化为 `<div class="…">` 包裹 | 类名保留，挂载点差异 |
 | A12 | 错误路径可见性 | `report_level=5` 下不输出 `system-message`，未注册角色退化为纯文本 | 始终产出诊断节点与 `problematic` | 错误输入的可观测性差异；`15-date`、`19-roles-unknown` 因此 SKIP |
 | A13 | `uri-reference` | 0.23.1 未注册该角色，静默输出原文 | 输出 `problematic` span（A14 的表现） | 复核结论：无独立差异 |
 | A14 | 语法高亮不参与对拍 | 依赖 Pygments 版本 | 不实现高亮，只输出 `<pre class="code …">` + `<code>` | 对拍口径（`syntax_highlight="none"`），不是差异；结构由 fixture 27 覆盖 |
 | A15 | `:stub-columns:` 超列数 / `:header-rows:` 超行数 | 丢弃整张表 | 保留表格并产出诊断 | 仅非法参数；错误恢复策略不同（不丢数据） |
 
-## B. 阶段性未完成（含计划与顺序）
+## B. 阶段性未完成（0.3.0 已全部实现）
 
-| # | 项目 | 当前状态 | 计划阶段 | 做法与理由 |
-|---|---|---|---|---|
-| B1 | `include` 指令（唯一缺失的标准指令） | 专用诊断分支产出 `system_message` + 原文，不产出内容 | 阶段 1（0.3.0） | **安全边界下延后实现**：只读、限定根目录、拒绝 `..` 路径穿越与绝对路径，限制文件大小与递归深度；先落地路径守卫与对拍用例，再开放文件系统 |
-| B2 | `contents :backlinks:` 真实回链 | 只校验 top/entry/none 取值，输出一致；无 `toc-entry-N` id 与 `toc-backref` | 阶段 2（0.4.0） | 先给目录条目补 id，再把节标题包成 `<a class="toc-backref">`，最后按 top/entry/none 选择回链位置 |
-| B3 | `raw :file:` | 按边界拒绝并报 `system_message` | 阶段 1（0.3.0） | 复用 B1 的路径守卫（限定根目录、拒绝路径穿越与绝对路径、限制大小/递归深度），再开放本地文件读取 |
-| B4 | `raw :url:` | 按边界拒绝并报 `system_message` | 阶段 3（0.5.0） | `:url:` 需网络访问，做 scheme 白名单与超时/大小限制后再开放 |
-| B5 | 替换定义里的 `date` | 产出诊断、替换为空文本 | 阶段 3（0.5.0） | wasm-gc 无 `now()`；由宿主注入可选时钟（`parse`/`to_html` 增加 clock 参数），无注入时保留诊断 |
-| B6 | `contents :local:` 在非 section 容器内 | 层级推断退回 0（目录嵌在 blockquote/compound 内时可能列出过多条目） | 阶段 2（0.4.0） | 与 B2 同一渲染层改造：渲染期传入父链/容器栈，按真实父链取直接子节 |
-| B7 | 指令 `:class:` 等选项挂载 | 白名单接受但部分未消费：topic/sidebar/epigraph/pull-quote/highlights/compound/parsed-literal/rubric/math/header/footer/line-block/target-notes/raw/table/csv-table/list-table/code 的 `:class:`；figure 的 `:figclass:`；sidebar 的 `:subtitle:` | 阶段 1（0.3.0） | 扩展节点的 class/subtitle 字段并逐元素挂载；按元素分批加 fixture |
-| B8 | 文首字段列表提升为 `docinfo` | 统一渲染为 `field-list`，未提升 | 阶段 2（0.4.0） | 渲染结构差异（非锚点差异）：识别文档首个非 bibliographic 块之前的字段列表，按 docutils 规则提升为 `<dl class="docinfo">` 并补 `:Author:`/`:Version:` 等已知字段的专门标签 |
-| B9 | `.. title::` 的 HTML 呈现 | 无节标题时填入 `<title>`；docutils 只存进 `document['title']`，html5 不显示 | 阶段 2（0.4.0） | 渲染结构差异：改为与 docutils 一致——`.. title::` 仅写入 `document['title']`，不再回填 `<title>`；无节标题时 `<title>` 取空串或首个节标题 |
+| # | 项目 | 0.3.0 状态与实现位置 | 验证（源码 / 测试 / fixture） |
+|---|---|---|---|
+| B1 | `include` 指令 | **已实现**：受控只读，限定根目录、拒绝绝对路径与 `..` 穿越、单文件上限 200000 字符、递归深度上限 8；支持 `literal`/`code`/行切片/marker 切片 | `src/rst/load.mbt`、`src/rst/include.mbt`、`src/rst/directives.mbt`；`src/rst/b_features_wbtest.mbt`；`tests/fixtures/32-include.rst` + `32-include.inc.txt` |
+| B2 | `contents :backlinks:` 真实回链 | **已实现**：目录条目输出 `toc-entry-N` id；节标题按 `top`/`entry`/`none` 包装 `toc-backref` 回链（默认 `entry`），导航 id 取标题 slug | `src/rst/toc.mbt`、`src/rst/node.mbt`（`TocBackref`）、`src/rst/html_detail.mbt`、`src/rst/directives.mbt`；`b_features_wbtest.mbt`；`tests/fixtures/35-contents-backlinks.rst`（另 29 含局部目录默认回链） |
+| B3 | `raw :file:` | **已实现**：复用 B1 路径守卫、大小上限与受控只读，按 raw 格式输出 | `src/rst/include.mbt`（`parse_raw_directive`）；`b_features_wbtest.mbt`；`tests/fixtures/33-raw-file.rst` + `33-raw-file.html` |
+| B4 | `raw :url:` | **已实现**：仅允许 `http`/`https` 且拒绝空白/控制字符；由宿主注入可选 `url_fetcher`，限制返回大小；未注入时 CLI 输出受控诊断，不静默联网。超时由宿主的 fetcher 负责 | `src/rst/load.mbt`（`url_allowed`/`fetch_guarded`）、`src/rst/include.mbt`；`b_features_wbtest.mbt`；`tests/fixtures/38-raw-url.rst`（project-only，CLI 校验受控拒绝；单测注入 fetcher 校验成功路径） |
+| B5 | 替换定义里的 `date` | **已实现**：`parse_with`/`to_html_with` 增加可选 `clock` 宿主注入；未注入时保留诊断并替换为空文本；实现常用 strftime 子集（`%Y-%m-%d` 默认） | `src/rst/load.mbt`（`DateTime`/`format_datetime`/`format_today`）、`src/rst/explicit.mbt`、`src/rst/api.mbt`、`cmd/rst2html/main.mbt`（`MOONRST_TODAY` 可复现钩子）；`b_features_wbtest.mbt`；`tests/fixtures/37-date-subst.rst`（diff.py 固定时钟 2026-12-19 对拍） |
+| B6 | `contents :local:` 容器层级 | **已实现**：目录替换递归进入 Section/BlockQuote/Compound/Container/Topic/Sidebar/Admonition/列表等容器，并沿真实父链传入 `parent_level` 计算局部目录直接子节 | `src/rst/toc.mbt`（`replace_in_list`/`build_contents`）；`b_features_wbtest.mbt`；`tests/fixtures/39-contents-local-container.rst`（project-only：docutils 禁止 compound 内 contents，本项目按父链生成） |
+| B7 | 指令 `:class:` 等选项挂载 | **已实现**：topic/sidebar（含 `:subtitle:`）/compound/parsed-literal/rubric/math/line-block/target-notes/raw/table/csv-table/list-table/code 的 `:class:`，figure 的 `:figclass:` 挂载到元素自身或对应节点；target-notes class 按 docutils 形态挂到生成的引用标记。注：docutils 0.23.1 中 epigraph/pull-quote/highlights/header/footer 的 `option_spec` 为 None，不存在可消费的 `:class:` 选项（原清单误列，已订正） | `src/rst/html.mbt`、`src/rst/html_detail.mbt`、`src/rst/node.mbt`（`ClassedInline`）、`src/rst/directives*.mbt`、`src/rst/transform_notes.mbt`；`b_features_wbtest.mbt`；`tests/fixtures/34-class-options.rst`（逐字对拍；含 target-notes class） |
+| B8 | 文首字段列表提升为 `docinfo` | **已实现**：识别文档首个非 PreBibliographic 块之前的字段列表，提升为 `<dl class="docinfo[ simple]">`；`:Author:`/`:Version:` 等规范字段输出专用标签与 class，其它字段按 `make_id` 归一化 class | `src/rst/docinfo.mbt`、`src/rst/api.mbt`、`src/rst/html.mbt`（docinfo 渲染）、`src/rst/transform.mbt`；`b_features_wbtest.mbt`；`tests/fixtures/36-docinfo.rst`（diff.py 将 `docinfo` 段拼回 body 比较） |
+| B9 | `.. title::` 的 HTML 呈现 | **已实现（按 docutils 0.23.1 实测订正）**：`.. title::` 写入 `<title>`，且优先于提升的节标题；无 `.. title::` 时用提升的节标题；`.. title::` 不产生 `<h1>`。docutils 0.23.1 实测确认 `<title>` 使用 `.. title::`（原清单“不回填”描述与实测不符，已订正） | `src/rst/api.mbt`（`meta_title` 与 `<title>` 优先级）、`src/rst/node.mbt`；`src/rst/fix_wbtest.mbt`、`b_features_wbtest.mbt`；`tests/fixtures/14-title.rst`（diff.py 额外校验 standalone `<title>My Doc Title</title>`） |
 
 ## C. 规范不兼容项
 
@@ -61,13 +64,14 @@
 
 ## 复跑方式
 
-在仓库根目录执行（`cd` 到 `rst-moonbit` 所在目录即可，路径不作硬编码）：
+在仓库根目录执行（`cd` 到 `moonrst` 所在目录即可，路径不作硬编码）：
 
 ```powershell
 $env:MOON_CLI="moon run cmd/rst2html --target wasm-gc --"
-python tests/diff.py            # 全部用例
+python tests/diff.py            # 全部用例（39）
 python tests/diff.py 06-tables  # 单用例
 python tests/diff.py -v         # 打印上下文
 ```
 
-`tests/diff.py` 需要可导入 `docutils` 的 Python（0.23.1 实测通过）。
+`tests/diff.py` 需要可导入 `docutils` 的 Python（0.23.1 实测通过）；脚本内固定 `MOONRST_TODAY=2026-12-19` 并在 docutils 侧固定 `time.strftime` 时钟，使 `37-date-subst.rst` 可复现。
+`SKIP` 表保留 2 条错误路径（`15-date`：docutils 在 `report_level=5` 下不输出 system-message；`19-roles-unknown`：未注册角色在 docutils 静默为文本而本项目输出 problematic span），均有对应单元测试覆盖。`PROJECT_ONLY` 表 2 条：`38-raw-url`（CLI 默认无网络读取，校验受控拒绝诊断）与 `39-contents-local-container`（docutils 禁止 compound 内 contents，按项目预期校验局部目录）。

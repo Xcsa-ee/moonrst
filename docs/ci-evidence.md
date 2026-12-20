@@ -1,4 +1,4 @@
-# CI 证据（0.3.0 验证基线 50fcccc；run 50504372173 双 job success）
+# CI 证据（0.3.0 代码/测试基线 50fcccc，run 50504372173；发布准备 dc7efbc，run 50618297818，双 job success）
 
 取证时间：2026-12-13（Asia/Shanghai）；2026-12-14、2026-12-15、2026-12-17、2026-12-18 复核；2026-12-19 通过 GitHub REST API（`gh api`）复核 0.3.0 验证基线。数据源为 GitHub REST API，仓库 `private: false`、默认分支 `master`：
 
@@ -8,7 +8,7 @@
 - 当前验证基线 run：<https://api.github.com/repos/Xcsa-ee/moonrst/actions/runs/50504372173>
 - 当前验证基线 run 的 job/step：<https://api.github.com/repos/Xcsa-ee/moonrst/actions/runs/50504372173/jobs>
 
-说明：50fcccc 是 0.3.0 的代码/测试验证基线（第 43 条提交）。其后的版本号、README、证据文档提交只改文档/版本元数据，不改 `src/`、`cmd/`、`tests/`；最终推送后的最新 run 可在运行列表查看。
+说明：50fcccc 是 0.3.0 的代码/测试验证基线（第 43 条提交；run 50504372173 双 job success）；dc7efbc 是 0.3.0 的文档/版本发布准备提交（第 44 条提交；run 50618297818 双 job success），只改 `README.md`、`CHANGELOG.md`、`docs/`、`tests/allowed-differences.md`、`moon.mod` 版本号与 `docs/verify-output.txt`，不改 `src/`、`cmd/`、`tests/` 用例。其后的证据文档提交只改 `docs/`；最新 run 可在运行列表查看。
 
 ## 基线与提交数（2026-12-19 复核）
 
@@ -29,6 +29,7 @@
 | 0.2.2 收尾（五） | `06dd16d` | 41 | 2026-12-18；统一 0.2.2 文档口径（历史） |
 | 0.3.0 功能提交 | `ac367b9` | 42 | 2026-12-19；实现 B1–B9（受控 loading、date 时钟、docinfo、回链、class 挂载） |
 | **0.3.0 验证基线（代码+测试+fixture）** | **`50fcccc`** | **43** | 2026-12-19；新增 B1–B9 fixture 与单测，`moon test` 150 条、`diff.py` 39 fixture |
+| **0.3.0 发布准备（文档/版本）** | **`dc7efbc`** | **44** | 2026-12-20；README/CHANGELOG/allowed-differences/证据同步，`moon.mod` 升 0.3.0；run 50618297818 |
 
 ## 当前验证基线（50fcccc）CI run
 
@@ -72,10 +73,31 @@ job id：`155834486386`；job 页面：<https://github.com/Xcsa-ee/moonrst/actio
 | 20 | Post Run actions/checkout@v4 | completed/success |
 | 21 | Complete job | completed/success |
 
-## 运行列表（2026-12-19 `actions/runs` API 摘要）
+## 0.3.0 发布准备提交（dc7efbc）CI run
+
+- run id：`50618297818`（run_number 39）
+- head_sha：`dc7efbc65042ca402d3e956f5969e25f88e6ee59`
+- event / name：`push` / `ci`
+- status / conclusion：`completed` / `success`（created_at `2026-12-20T11:18:46Z`，updated_at `2026-12-20T11:19:17Z`）
+- html_url：<https://github.com/Xcsa-ee/moonrst/actions/runs/50618297818>
+
+### Job：`build / test (native)` — completed/success
+
+job id：`156189970488`；job 页面：<https://github.com/Xcsa-ee/moonrst/actions/runs/50618297818/job/156189970488>
+
+steps：1 Set up job / 2 checkout / 3 Install MoonBit / 4 moon update / 5 moon build (native) / 6 moon test (native) / 12 Post Run checkout / 13 Complete job，全部 completed/success。
+
+### Job：`check / build / test (wasm-gc)` — completed/success
+
+job id：`156189970852`；job 页面：<https://github.com/Xcsa-ee/moonrst/actions/runs/50618297818/job/156189970852>
+
+steps：1 Set up job / 2 checkout / 3 Install MoonBit / 4 moon version / 5 moon update / 6 moon fmt --check / 7 moon check --deny-warn / 8 moon build / 9 moon test / 10 no local absolute paths / 20 Post Run checkout / 21 Complete job，全部 completed/success。
+
+## 运行列表（2026-12-20 `actions/runs` API 摘要）
 
 | run id | head_sha | branch / event | conclusion | created_at | html_url |
 |---|---|---|---|---|---|
+| `50618297818` | `dc7efbc` | master / push | completed/success | `2026-12-20T11:18:46Z` | <https://github.com/Xcsa-ee/moonrst/actions/runs/50618297818> |
 | `50504372173` | `50fcccc` | master / push | completed/success | `2026-12-19T15:22:13Z` | <https://github.com/Xcsa-ee/moonrst/actions/runs/50504372173> |
 | `50324828852` | `06dd16d` | master / push | completed/success | `2026-12-18T15:17:58Z` | <https://github.com/Xcsa-ee/moonrst/actions/runs/50324828852> |
 | `50322811881` | `b31eeeb` | master / push | completed/success | `2026-12-18T15:07:24Z` | <https://github.com/Xcsa-ee/moonrst/actions/runs/50322811881> |

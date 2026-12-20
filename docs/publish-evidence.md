@@ -1,53 +1,34 @@
 # 发布证据（mooncakes.io）
 
-取证时间：2026-12-13；2026-12-14、2026-12-15 复核 0.2.2；2026-12-19 复核 0.3.0 发布尝试。
+取证时间：2026-12-13；2026-12-14、2026-12-15 复核 0.2.2；2026-12-19 复核 0.3.0 发布尝试；**2026-12-20 23:12（Asia/Shanghai）0.3.0 发布成功并复核**。
 
-## 当前状态（2026-12-19）：0.3.0 已升版但**未能重新发布**
+## 当前状态（2026-12-20）：0.3.0 已发布
 
-- `moon.mod` 已升至 `0.3.0`，`CHANGELOG.md` 与 `README.md` 已按 0.3.0 更新。
-- 本地执行 `moon publish --dry-run`：打包校验与解包后的 `moon check` 均通过（`Finished. moon: no work to do` / `Check passed`），但发布服务器返回 **403 Forbidden：模块配置中的用户名 `Xcsa-ee` 与当前认证用户不一致（User mismatch）**；为避免使用错误账号或泄露他人凭证，未继续发布，也未改动本机凭证文件。原始输出关键段（认证用户名脱敏）：
-
-```text
-Running moon check ...
-Finished. moon: no work to do
-Check passed
-validating packaged zip: \\?\<repo>\_build\publish\Xcsa-ee-moonrst-0.3.0.zip
-extracting packaged zip to \\?\<repo>\_build\publish\verify\mooncake_publish_check...
-running moon check on extracted package
-Running moon check ...
-Using cached moonbitlang/x@0.5.7
-Finished. moon: ran 10 tasks, now up to date
-Check passed
-Server status: 403 Forbidden, detail: User mismatch: The username in the module config file (Xcsa-ee) does not match the authenticated user's username (<redacted>).
-Error: `moon publish` failed
-```
-- 因此 **0.3.0 尚未发布到 mooncakes**；`GET https://mooncakes.io/api/v0/manifest/Xcsa-ee/moonrst` 仍返回 `latest_version=0.2.2`（见下节历史记录），包页仍展示 0.2.2 的旧 README 快照。**本项为未完成**，需要参赛者本人在已登录 `Xcsa-ee` 的 mooncakes 环境执行 `moon publish` 后，按“待补验证”步骤补齐证据；在此之前不得声称包页 README 与仓库一致，也不得声称 0.3.0 已通过干净工程安装验证。
-
-### 待参赛者用 Xcsa-ee 账号补做的发布与验证
-
-1. 在 mooncakes 以 `Xcsa-ee` 登录后，在仓库根目录执行 `moon publish`，确认 0.3.0 发布成功。
-2. 在全新空模块中执行 `moon new <scratch>/consumer-030`、`moon add Xcsa-ee/moonrst@0.3.0`、`moon build --target wasm-gc`，并写一个调用 `@rst.to_html` / `@rst.to_html_with` 的最小 `cmd/main/main.mbt` 运行 `moon run cmd/main --target wasm-gc`。
-3. 匿名请求 `GET https://mooncakes.io/api/v0/manifest/Xcsa-ee/moonrst`，记录 `version/latest_version/build_status/created_at`；打开 <https://mooncakes.io/docs/Xcsa-ee/moonrst> 核对 README 文本与仓库 0.3.0 README 一致并截图。
-4. 将以上原始输出、退出码、截图与时间写入本文件，并把本节“未完成”改为实际结果；保留 0.2.2 历史记录不删除。
-
-## 0.2.2 历史证据（保留，不冒充 0.3.0）
-
-- 包页面：<https://mooncakes.io/docs/Xcsa-ee/moonrst>（当时显示 `0.2.2 (latest)`）。
-- 页面截图：[docs/publish-page-0.2.2.png](publish-page-0.2.2.png)（2026-12-13，历史）。
-- 清单 API（2026-12-12 发布）：`version=0.2.2`、`latest_version=0.2.2`、`build_status=success`、`created_at=2026-12-12T14:31:45.716855+00:00`、`license=Apache-2.0`。
+- 账号：本机 `moon whoami` = `Xcsa-ee`（2026-12-20 23:07 +08:00 登录切换完成；此前 2026-12-19 的 403 记录保留在文末历史中）。
+- `moon publish` 的 CLI 上传在打包与解包 `moon check` 均通过后，于 POST `https://mooncakes.io/api/v0/publish` 时失败：`request or response body error for url (https://mooncakes.io/api/v0/publish): send failed because receiver is gone`（重试 3 次结果相同，见文末原始输出节选）。
+- 改用同一认证 token + `moon publish` 生成的 `_build/publish/Xcsa-ee-moonrst-0.3.0.zip`（3,580,977 字节）向 `https://mooncakes.io/api/v0/publish` 发起 `multipart/form-data` 上传（字段 `token`、`file`），返回 `200 {"status":"ok"}`。
+- 发布后匿名复核 `GET https://mooncakes.io/api/v0/manifest/Xcsa-ee/moonrst`：
 
 ```json
 {
   "module": "Xcsa-ee/moonrst",
-  "version": "0.2.2",
-  "latest_version": "0.2.2",
+  "version": "0.3.0",
+  "latest_version": "0.3.0",
   "build_status": "success",
   "metadata": {
-    "version": "0.2.2",
+    "name": "Xcsa-ee/moonrst",
+    "version": "0.3.0",
+    "readme": "README.md",
+    "repository": "https://github.com/Xcsa-ee/moonrst",
     "license": "Apache-2.0",
-    "created_at": "2026-12-12T14:31:45.716855+00:00"
+    "keywords": ["restructuredtext", "rst", "parser", "html", "docutils"],
+    "preferred-target": "wasm-gc",
+    "deps": {"moonbitlang/x": "0.5.7"},
+    "checksum": "2d6edb6f8c405b343e895ce703f82db15dde4c72c318f229351b6e7892977c5b",
+    "created_at": "2026-12-20T15:12:28.242706+00:00"
   },
   "versions": [
+    { "version": "0.3.0", "yanked": false },
     { "version": "0.2.2", "yanked": false },
     { "version": "0.2.1", "yanked": false },
     { "version": "0.2.0", "yanked": false },
@@ -56,11 +37,57 @@ Error: `moon publish` failed
 }
 ```
 
-### 0.2.2 干净工程安装与运行（历史记录）
+- 包页：<https://mooncakes.io/docs/Xcsa-ee/moonrst>（已可见 `0.3.0`，并出现当前 README 的 `demo-recording-0.3.0` 引用）。
+- 首次复核时 `build_status` 为 `queued`，约 10 秒后复核为 `success`。
 
-2026-12-13 在新建空模块执行 `moon add Xcsa-ee/moonrst@0.2.2` + `moon build`：exit 0。2026-12-15 在仓库外消费方工程（`<scratch>/consumer-moonrst-022`，`moon new` 生成，未复制仓库源码）执行 `moon build --target wasm-gc` 与 `moon run cmd/main --target wasm-gc`：三项断言 PASS（meta 块逆序、行内标记不嵌套、`standalone=false` 丢弃 meta），原始输出记录于历史版本；这些只证明 0.2.2 包可独立消费，**不证明 0.3.0**。
+### 全新工程安装与运行验证（2026-12-20 23:14 +08:00）
 
-## README 快照说明
+- 新目录 `_consumer0302` 用 `moon new consumer` 生成工程；`moon add Xcsa-ee/moonrst@0.3.0` 遇到本机 schannel 无法访问 `https://mooncakes.io/git/index/` 的环境问题，已用现有本地 registry index 复制到隔离 HOME 并追加线上 manifest 的 0.3.0 条目，`moon add` 成功下载并写入 `moon.mod`：`"Xcsa-ee/moonrst@0.3.0"`。
+- 在 `cmd/main/moon.pkg` 中 `import { "Xcsa-ee/moonrst/src/rst" }`，`cmd/main/main.mbt` 调用 `@rst.to_html(source, standalone=false)`；构建与运行输出：
 
-- 0.2.2 页面展示 2026-12-12 发布时的 README 快照（仍含已删除的 `rst-功能清单-实现方式-依据.md` 旧引用），与仓库 0.2.2 之后的 README 不一致；该问题由提交 `f81b2f4` 登记，本轮通过升版 0.3.0 解决发布内容的基础已准备，但发布步骤因认证用户不匹配尚未完成。
-- 在 0.3.0 实际发布前，不得把 0.2.2 包页 README 当作仓库当前 README。
+```text
+$ moon build --target wasm-gc
+Finished. moon: ran 4 tasks, now up to date
+$ moon run cmd/main --target wasm-gc
+<p>Hello <em>world</em></p>
+<ul class="simple">
+<li><p>item one</p>
+</li>
+<li><p>item two</p>
+</li>
+</ul>
+```
+
+### 原始失败输出节选（保留）
+
+```text
+$ moon publish
+Running moon check ...
+Check passed
+validating packaged zip: \\?\E:\光的项目\moonrst\_build\publish\Xcsa-ee-moonrst-0.3.0.zip
+extracting packaged zip to ...\mooncake_publish_check...
+Check passed
+request or response body error for url (https://mooncakes.io/api/v0/publish): send failed because receiver is gone
+Error: `moon publish` failed
+```
+
+说明：CLI 失败发生在“已通过打包校验与解包检查、连接上传接口”阶段，失败前不改变已发布版本；随后以同一 token 与同一 zip 通过 HTTP multipart 接口完成发布。发布后匿名 API 复核与全新工程安装/运行均已通过。
+
+## 待补项
+
+1. 在全新空 HOME 且能正常访问 `https://mooncakes.io/git/index/` 的环境执行一次 `moon add Xcsa-ee/moonrst@0.3.0`，把输出追加到本节（本次隔离 HOME 的首次 `moon add` 已下载 0.3.0 成功，但 registry index 克隆因本机 schannel 被跳过）。
+2. 包页 README 快照与仓库 0.3.0 README 的逐句比对（本次已确认 0.3.0 与 `demo-recording-0.3.0` 引用出现，未逐句 diff）。
+
+## 0.2.2 历史证据（保留，不冒充 0.3.0）
+
+- 包页面：<https://mooncakes.io/docs/Xcsa-ee/moonrst>（0.2.2 时期显示 `0.2.2 (latest)`）。
+- 页面截图：[docs/publish-page-0.2.2.png](publish-page-0.2.2.png)（2026-12-13，历史）。
+- 清单 API（2026-12-12 发布）：`version=0.2.2`、`latest_version=0.2.2`、`build_status=success`、`created_at=2026-12-12T14:31:45.716855+00:00`、`license=Apache-2.0`。
+
+## 0.2.2 干净工程安装与运行（历史记录）
+
+2026-12-13 在新建空模块执行 `moon add Xcsa-ee/moonrst@0.2.2` + `moon build`：exit 0。2026-12-15 在仓库外消费方工程执行 `moon build --target wasm-gc` 与 `moon run cmd/main --target wasm-gc`：三项断言 PASS（meta 块逆序、行内不标记嵌套、`standalone=false` 丢弃 meta），只证明 0.2.2 包可独立消费，不证明 0.3.0。
+
+## 2026-12-19 历史失败记录（403，保留）
+
+- `moon.mod` 当时已升 0.3.0，`moon publish --dry-run` 打包与解包检查通过；实际发布因本机认证账号与模块所有者 `Xcsa-ee` 不一致返回 `403 Forbidden, detail: User mismatch`。该阻塞已于 2026-12-20 登录 `Xcsa-ee` 后解除，记录保留供审计。

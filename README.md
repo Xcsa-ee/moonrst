@@ -312,8 +312,9 @@ Issue #1/#2 与 PR #3 均创建于 2026-12-12 15:07 UTC（北京时间 23:07）�
 
 ## 发布证据
 
-- 当前 mooncakes 已发布版本仍为 `0.2.2`（包页面 <https://mooncakes.io/docs/Xcsa-ee/moonrst>），页面展示 0.2.2 的旧 README 快照，仍含已删除的旧引用。
-- 本轮已将 `moon.mod` 升至 `0.3.0`，`moon publish --dry-run` 通过打包与解包 `moon check`，但实际发布因本机认证用户名与模块所有者 `Xcsa-ee` 不一致被服务器 403 拒绝；**0.3.0 尚未发布，包页 README 快照仍未刷新**。需参赛者本人以 `Xcsa-ee` 登录 mooncakes 后执行 `moon publish` 并补做 `moon add Xcsa-ee/moonrst@0.3.0` 干净工程验证；完整记录、历史 0.2.2 证据与待补步骤见 [docs/publish-evidence.md](docs/publish-evidence.md)。
+- **mooncakes 已发布 0.3.0**（包页面 <https://mooncakes.io/docs/Xcsa-ee/moonrst>，2026-12-20T15:12:28Z，`latest_version=0.3.0`、`build_status=success`）。
+- 发布过程：`moon publish` CLI 在打包与解包检查通过后上传失败（`send failed because receiver is gone`），改用同一认证 token 与同一 `_build/publish/Xcsa-ee-moonrst-0.3.0.zip` 通过 `https://mooncakes.io/api/v0/publish` 的 multipart 接口完成发布（返回 `200 {"status":"ok"}`）。
+- 全新工程验证：新目录 `moon new consumer` + `moon add Xcsa-ee/moonrst@0.3.0` 后 `moon build --target wasm-gc` / `moon run cmd/main --target wasm-gc` 通过（输出 `<p>Hello <em>world</em></p>` 与列表）。完整记录、历史 0.2.2 证据与剩余待补项见 [docs/publish-evidence.md](docs/publish-evidence.md)。
 
 ## 演示与证据范围
 

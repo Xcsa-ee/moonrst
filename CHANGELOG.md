@@ -2,6 +2,12 @@
 
 本仓库未打 git tag。分节依据 mooncakes 上的发布版本、提交信息中的版本声明，以及 `0.1.0` 包内实测功能边界（`0.1.0` 的 `table_csv.mbt` 尚无 `:delim:` 支持，即不含 70cdbba）。条目逐条转写自 `git log`，未补写未发生的变更。
 
+## 未发布（工作区，2026-12-20）
+
+- `a4913d5` `docs: record 4dfa599 final CI run in evidence and README` — 记录 `4dfa599` 的 run `50618849541`（双 job success）。
+- 2026-12-20 22:48 +08:00：按当前 HEAD 重录 `docs/demo-recording-0.3.0.mp4`（991×518，70 帧），重拍 `docs/demo-browser-hello-0.3.0.png`、`docs/demo-ci-run-0.3.0.png`（run `50638421509`），更新 `docs/demo-script.md` 与 README「演示与证据范围」。
+- 0.3.0 发布状态仍为**未发布**（`moon publish` 因本机认证账号 `cp15695540483` 与模块所有者 `Xcsa-ee` 不一致被 403 拒绝），见 `docs/publish-evidence.md`。
+
 ## v0.3.0 — 2026-12-19
 
 发布状态：**0.3.0 尚未发布**（`moon publish --dry-run` 打包与检查通过，但实际发布因本机认证账号与模块所有者 `Xcsa-ee` 不一致返回 403；详见 `docs/publish-evidence.md`）

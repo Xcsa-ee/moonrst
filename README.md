@@ -320,9 +320,9 @@ Issue #1/#2 与 PR #3 均创建于 2026-12-12 15:07 UTC（北京时间 23:07）�
 
 ## 演示与证据范围
 
-- **当前 HEAD（`a4913d5`，2026-12-20 22:48 +08:00）**：`docs/demo-recording-0.3.0.mp4` 为当前 HEAD 实际终端窗口录屏（991×518，70 帧 × 1 fps，经 PrintWindow 逐帧采集，无剪辑），画面顺序为：`git rev-parse HEAD`（首帧显示 `a4913d5bcdbe7d0719515853a659816e38b76f53`）→ `moon test --target wasm-gc`（`Total tests: 150, passed: 150, failed: 0.`）→ `sh examples/single.sh` → `sh examples/batch.sh` → `sh examples/batch_fragment.sh` → `moon run examples/diagnostics` → `python tests/diff.py`（`37 passed, 0 failed, 2 skipped, 39 total`）→ `moon run examples/fragment_api --target wasm-gc`。范围：仅终端命令段，不含浏览器与 CI 页面。
-- **当前 HEAD 浏览器渲染截图**：`docs/demo-browser-hello-0.3.0.png`（2026-12-20，Edge 打开 `examples/output/hello.html` 的实际截图，1256×808，可见标题、行内标记、列表与代码块）。
-- **当前 CI 页面截图**：`docs/demo-ci-run-0.3.0.png`（2026-12-20，run `50638421509` / head `a4913d5`，页面显示 Success 与两个 job 绿色通过）。逐 job/step 见 [docs/ci-evidence.md](docs/ci-evidence.md)。
+- **演示/录屏基线 `a4913d5`（第 47 条），当前 HEAD `a14741b`（第 50 条），其后 3 条仅 docs 提交、不改 `src/`、`cmd/`、`tests/`（2026-12-20 22:48 +08:00 录制）**：`docs/demo-recording-0.3.0.mp4` 为演示基线 `a4913d5` 实际终端窗口录屏（991×518，70 帧 × 1 fps，经 PrintWindow 逐帧采集，无剪辑），画面顺序为：`git rev-parse HEAD`（首帧显示 `a4913d5bcdbe7d0719515853a659816e38b76f53`）→ `moon test --target wasm-gc`（`Total tests: 150, passed: 150, failed: 0.`）→ `sh examples/single.sh` → `sh examples/batch.sh` → `sh examples/batch_fragment.sh` → `moon run examples/diagnostics` → `python tests/diff.py`（`37 passed, 0 failed, 2 skipped, 39 total`）→ `moon run examples/fragment_api --target wasm-gc`。范围：仅终端命令段，不含浏览器与 CI 页面。
+- **演示基线浏览器渲染截图（当前 HEAD 仅 docs 提交，不改渲染结果）**：`docs/demo-browser-hello-0.3.0.png`（2026-12-20，Edge 打开 `examples/output/hello.html` 的实际截图，1256×808，可见标题、行内标记、列表与代码块）。
+- **演示基线 CI 页面截图**：`docs/demo-ci-run-0.3.0.png`（2026-12-20，演示基线 `a4913d5` 的 run `50638421509`，页面显示 Success 与两个 job 绿色通过；当前 HEAD `a14741b` 的 run `50643402465` 见 [docs/ci-evidence.md](docs/ci-evidence.md)）。
 - **历史材料（仅存档，不作当前证据）**：`docs/demo-recording.mp4`（2026-12-13，基线 `6a3817b`）、`docs/demo-browser-hello.jpg`、`docs/demo-ci-run.jpg`（2026-12-17，基线 `2c4b41b`）、`docs/demo-synthetic-not-recording.mp4`（旧合成视频，非桌面录制，已移出证据引用）。
 - 0.3.0 验证基线 `50fcccc` 的终端操作路径已于 2026-12-20 19:12:42 +08:00 在全新目录/无缓存环境实际执行，原始输出与耗时记录在 [docs/verify-output.txt](docs/verify-output.txt)（文本证据）。
 - 官网“参赛必读”截图（`docs/demo-official-must-read*.jpg`，2026-12-17）与章程口径差异单列说明见 [docs/charter-discrepancies.md](docs/charter-discrepancies.md)。

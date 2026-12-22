@@ -2,15 +2,17 @@
 
 本仓库未打 git tag。分节依据 mooncakes 上的发布版本、提交信息中的版本声明，以及 `0.1.0` 包内实测功能边界（`0.1.0` 的 `table_csv.mbt` 尚无 `:delim:` 支持，即不含 70cdbba）。条目逐条转写自 `git log`，未补写未发生的变更。
 
-## 未发布（工作区，2026-12-20）
+## 0.3.0 发布后文档与验收证据（2026-12-20）
 
 - `a4913d5` `docs: record 4dfa599 final CI run in evidence and README` — 记录 `4dfa599` 的 run `50618849541`（双 job success）。
-- 2026-12-20 22:48 +08:00：按当前 HEAD 重录 `docs/demo-recording-0.3.0.mp4`（991×518，70 帧），重拍 `docs/demo-browser-hello-0.3.0.png`、`docs/demo-ci-run-0.3.0.png`（run `50638421509`），更新 `docs/demo-script.md` 与 README「演示与证据范围」。
-- 0.3.0 已于 2026-12-20T15:12:28Z 发布到 mooncakes（`latest_version=0.3.0`、`build_status=success`）；`moon publish` CLI 因上传接口连接失败，改用同一 token 与同一发布 zip 通过 multipart API 完成，见 `docs/publish-evidence.md`。
+- `6ed879b` `docs: record 4dfa599 final CI run and current-HEAD demo evidence (video, browser, CI screenshot)` — 2026-12-20 22:48 +08:00 按当前 HEAD 重录 `docs/demo-recording-0.3.0.mp4`（991×518，70 帧），重拍 `docs/demo-browser-hello-0.3.0.png`、`docs/demo-ci-run-0.3.0.png`（run `50638421509`），更新 `docs/demo-script.md` 与 README「演示与证据范围」。
+- `e4880f7` `docs: 0.3.0 published to mooncakes (latest 0.3.0, build success); clean consumer verified` — 记录 0.3.0 发布成功与全新工程验证，见 `docs/publish-evidence.md`。
+- `a14741b` `docs: finalize 0.3.0 publish and demo evidence; drop stray trace.json` — 最终化发布/演示证据并删除临时 `trace.json`。
+- 0.3.0 已于 2026-12-20T15:12:28Z 发布到 mooncakes（`latest_version=0.3.0`、`build_status=success`）；`moon publish` CLI 在打包与解包检查通过后上传失败（`send failed because receiver is gone`），改用同一认证 token 与同一 `_build/publish/Xcsa-ee-moonrst-0.3.0.zip` 通过 `https://mooncakes.io/api/v0/publish` 的 multipart 接口完成（返回 `200 {"status":"ok"}`），见 `docs/publish-evidence.md`。
 
-## v0.3.0 — 2026-12-19
+## v0.3.0 — 2026-12-20（已发布；代码/测试基线 2026-12-19）
 
-发布状态：**0.3.0 尚未发布**（`moon publish --dry-run` 打包与检查通过，但实际发布因本机认证账号与模块所有者 `Xcsa-ee` 不一致返回 403；详见 `docs/publish-evidence.md`）
+发布状态：**已发布**（mooncakes 2026-12-20T15:12:28Z，`latest_version=0.3.0`、`build_status=success`）；`moon publish` CLI 在打包与解包检查通过后上传失败（`send failed because receiver is gone`），改用同一认证 token 与同一发布 zip 通过 `https://mooncakes.io/api/v0/publish` 的 multipart 接口上传完成（返回 `200 {"status":"ok"}`）；详见 `docs/publish-evidence.md`。
 
 - `ac367b9` `feat: implement staged B1-B9 items (guarded loading, date clock, docinfo, backlinks, classes)`
   - B1：新增受控 `include`（根目录限定、拒绝绝对路径与 `..`、上限 200000 字符、递归深度上限 8；支持 literal/code/行切片/marker 切片），源码 `src/rst/load.mbt`、`src/rst/include.mbt`。
@@ -75,7 +77,7 @@
 - beb8be4 `ci: pin wasm-gc target, add moon update before resolving deps` — CI 固定 wasm-gc 目标，解析依赖前执行 `moon update`。
 - 0a241a9 `moonrst: reStructuredText parser and HTML5 renderer in MoonBit` — 初始实现：L1 预处理、L2 块级/显式/行内解析、L3 变换、L4 HTML 渲染、CLI 与对拍脚本。
 
-## 未发布（文档）
+## 验收与证据文档记录（2026-12-12 至 2026-12-20，历史保留）
 
 - 验收证据补齐：新增本文件、README「验证命令与实测输出」「演示」章节、`examples/diagnostics/` 可运行诊断样例；版本与测试数口径统一为 0.2.2 / 135。
 - 2026-12-17 验收收尾（一）：清理 README 示例命令与 `docs/enrollment-evidence.md` 中的本机路径表述；在 `docs/charter-discrepancies.md` 明确登记 mooncakes 0.2.2 包页 README 快照滞后（仍引用已删除的 `rst-功能清单-实现方式-依据.md`），仓库保持 0.2.2、未发布 0.2.3；报名与赛事群凭证维持“未提供”。
@@ -83,4 +85,4 @@
 - 2026-12-17 验收收尾（三）：README 增列“当前不做”与 B1–B9 逐条未完成表；明确当前 0.2.2 不是“完整兼容”，0.3.0 的“完整兼容、规范不兼容项 0 条”只是完成阶段 1 后的目标口径。
 - 2026-12-18 验收收尾（四）：在全新目录（本地克隆）与全新空 USERPROFILE/HOME（无 `.moon` 缓存）中按 README 安装/验证/示例步骤复跑 14 条命令并全部 exit 0；`docs/verify-output.txt` 替换为本次原始输出（HEAD `f77630c`，39 条提交；`moon update` 首轮克隆 registry 561.0s，`moon check` 重新下载 `moonbitlang/x@0.5.7` 8.3s，其余见文件），无失败点；README 验证表同步为 14 条。
 - 2026-12-18 验收收尾（五，0.2.2 历史记录）：将当时申报书验收状态与 README、`docs/verify-output.txt`、`docs/ci-evidence.md` 统一到当时的 HEAD `b31eeeb`（40 条提交）与 CI run `50322811881`（双 job success）；清理本机/个人路径表述。该条为 0.2.2 历史记录，当前验证基线见 0.3.0 的 `50fcccc` 与 run `50504372173`。
-- 2026-12-19/20 0.3.0 验收更新：实现 B1–B9 并补齐 39 fixture / 150 单测（`ac367b9`、`50fcccc`）；CI run `50504372173` 双 job success；`docs/verify-output.txt` 重跑记录（见文件）；`moon.mod` 升至 0.3.0，`moon publish --dry-run` 通过打包/检查但实际发布因认证账号与 `Xcsa-ee` 不一致被 403 拒绝，0.3.0 尚未发布（`docs/publish-evidence.md`）；演示未重录/截图未重拍、报名凭证未提供，均如实登记。
+- 2026-12-19/20 0.3.0 验收更新：实现 B1–B9 并补齐 39 fixture / 150 单测（`ac367b9`、`50fcccc`）；CI run `50504372173` 双 job success；`docs/verify-output.txt` 重跑记录（见文件）；`moon.mod` 升至 0.3.0，`moon publish --dry-run` 通过打包/检查但实际发布因认证账号与 `Xcsa-ee` 不一致被 403 拒绝，当时尚未发布；0.3.0 随后于 2026-12-20T15:12:28Z 经 `https://mooncakes.io/api/v0/publish` 的 multipart 接口发布成功（`latest_version=0.3.0`、`build_status=success`，见 `docs/publish-evidence.md`）；演示已于 2026-12-20 重录/重拍，报名凭证仍未提供（见 `docs/enrollment-evidence.md`）。

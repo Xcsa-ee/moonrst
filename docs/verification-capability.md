@@ -1,6 +1,6 @@
 # 开发与验证能力证据（按《MoonBit 黑客松大赛章程》4.3 第 4 项）
 
-整理时间：2026-12-22（Asia/Shanghai）。验收基线：HEAD `a14741b`（第 50 条提交）、`moon test` 150/150、`tests/diff.py` 37 passed / 0 failed / 2 skipped / 39 total、mooncakes `Xcsa-ee/moonrst` 0.3.0（`created_at=2026-12-20T15:12:28Z`、`build_status=success`）、CI run `50643402465` 双 job success。
+整理时间：2026-12-22（Asia/Shanghai）。验收基线：HEAD `a14741b`（第 50 条提交）、`moon test` 150/150、`tests/diff.py` 37 passed / 0 failed / 2 skipped / 39 total、mooncakes `Xcsa-ee/moonrst` 0.3.0（`created_at=2026-12-20T15:12:28Z`、`build_status=success`）、CI run `50643402465` 双 job success；2026-12-22 文档整改后复跑结果见第 3 节与 `docs/reverify-2026-12-22.txt`。
 
 ## 1. 自评结论：良好（当前不自评“优秀”）
 
@@ -36,6 +36,6 @@
 - **GitHub REST API（`gh api`）复核**：仓库 `private: false`、默认分支 `master`；run `50643402465`（head_sha `a14741ba9523880dfdf8811c6ba0d93db6e9fa25`、run_number 44、completed/success），job `check / build / test (wasm-gc)` id `156268477850` steps 1–10 与 20/21 全部 success，job `build / test (native)` id `156268477547` steps 1–6 与 12/13 全部 success；run `50638421509`（a4913d5，run_number 42）与 `50639634797`（6ed879b，run_number 43）均为 completed/success。
 - **Mooncakes 复核**：`https://mooncakes.io/api/v0/manifest/Xcsa-ee/moonrst` 返回 `latest_version=0.3.0`、`build_status=success`、`created_at=2026-12-20T15:12:28.242706+00:00`；`resource.json` 的 `readme_content` 与仓库 README 比对结果及差异范围见 `docs/publish-evidence.md` 与 `docs/charter-discrepancies.md` §4；`moonbitlang/x@0.5.7` 的 `meta_info.license = "Apache-2.0"` 与上游 `moon.mod` 的 `license = "Apache-2.0"` 双源核对，见 `THIRD_PARTY_NOTICES.md` §3。
 - **阻断项复核**：扫描仓库 `docs/`、工作区与本机常见图片目录，未发现报名回执或赛事群截图；按红线维持“未提供”，不生成占位图或替代截图，见 `docs/enrollment-evidence.md`。
-- **未在本会话重跑**：`python tests/diff.py`、`python tests/cli_test.py`、`python tests/engineering_check.py`。这三项采用 `docs/verify-output.txt` 中 0.3.0 基线 `50fcccc`（2026-12-20）的原始记录与 CI run `50643402465` 的 `moon test` success，不把未重跑写成已重跑。
+- **2026-12-22 复跑（文档整改后确认）**：在仓库根目录实际执行 `moon test --target wasm-gc`、`moon test` 均为 `Total tests: 150, passed: 150, failed: 0.`（exit 0）；`moon fmt --check` exit 0；`moon check --target wasm-gc --deny-warn` exit 0；`python -X utf8 tests/diff.py` → `37 passed, 0 failed, 2 skipped, 39 total`（exit 0）；`python -X utf8 tests/cli_test.py` → `CLI 检查全部通过`（exit 0）；`python -X utf8 tests/engineering_check.py` → `工程项自检全部通过`（exit 0）。完整原始输出与退出码见 `docs/reverify-2026-12-22.txt`（Windows 控制台以 `-X utf8` 执行同一批 Python 脚本）。未执行项：未在全新空 HOME 重新克隆 registry、未在本机重跑 native 构建（native 由 CI run `50643402465` 验证），不写成已完成。
 - **本轮 AI 校验的实际发现与防止错误**：发现并阻止了 4 类不实陈述/口径矛盾——（1）报名与赛事群凭证缺失却要求改为“已提供”；（2）当前 HEAD `a14741b` 的 CI 记录缺失且运行列表漏记 `50638421509`；（3）CHANGELOG 与 `docs/charter-discrepancies.md` §4 仍写“0.3.0 尚未发布”且发布内容放在“未发布”标题下；（4）README/`docs/demo-script.md` 把录屏基线 `a4913d5` 写成当前 HEAD。另核对出 mooncakes README 快照差异仅限文档段落，未宣称不存在的 0.3.1 发布。
 - **差距**：没有自动化 AI 校验流水线/固定脚本，也没有基准/性能数据；因此开发与验证能力自评保持“良好”，不自评“优秀”。

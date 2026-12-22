@@ -1,14 +1,14 @@
-# CI 证据（0.3.0 代码/测试基线 50fcccc，run 50504372173；当前 HEAD a14741b，run 50643402465，双 job success）
+# CI 证据（0.3.0 代码/测试基线 50fcccc，run 50504372173；验收基线 HEAD a14741b，run 50643402465，双 job success）
 
-取证时间：2026-12-13（Asia/Shanghai）；2026-12-14、2026-12-15、2026-12-17、2026-12-18 复核；2026-12-19 通过 GitHub REST API（`gh api`）复核 0.3.0 验证基线；**2026-12-22 通过 GitHub REST API 复核当前 HEAD a14741b 的 run 50643402465、演示基线 a4913d5 的 run 50638421509 与 6ed879b 的 run 50639634797**。数据源为 GitHub REST API，仓库 `private: false`、默认分支 `master`：
+取证时间：2026-12-13（Asia/Shanghai）；2026-12-14、2026-12-15、2026-12-17、2026-12-18 复核；2026-12-19 通过 GitHub REST API（`gh api`）复核 0.3.0 验证基线；**2026-12-22 通过 GitHub REST API 复核验收基线 a14741b 的 run 50643402465、演示基线 a4913d5 的 run 50638421509 与 6ed879b 的 run 50639634797**。数据源为 GitHub REST API，仓库 `private: false`、默认分支 `master`：
 
 - 仓库：<https://api.github.com/repos/Xcsa-ee/moonrst>
 - 提交列表：<https://api.github.com/repos/Xcsa-ee/moonrst/commits?per_page=100>
 - 运行列表：<https://api.github.com/repos/Xcsa-ee/moonrst/actions/runs?per_page=10>
 - 当前验证基线 run：<https://api.github.com/repos/Xcsa-ee/moonrst/actions/runs/50504372173>
 - 当前验证基线 run 的 job/step：<https://api.github.com/repos/Xcsa-ee/moonrst/actions/runs/50504372173/jobs>
-- 当前 HEAD run：<https://api.github.com/repos/Xcsa-ee/moonrst/actions/runs/50643402465>
-- 当前 HEAD run 的 job/step：<https://api.github.com/repos/Xcsa-ee/moonrst/actions/runs/50643402465/jobs>
+- 验收基线 run：<https://api.github.com/repos/Xcsa-ee/moonrst/actions/runs/50643402465>
+- 验收基线 run 的 job/step：<https://api.github.com/repos/Xcsa-ee/moonrst/actions/runs/50643402465/jobs>
 
 说明：50fcccc 是 0.3.0 的代码/测试验证基线（第 43 条提交；run 50504372173 双 job success）；dc7efbc 是 0.3.0 的文档/版本发布准备提交（第 44 条提交；run 50618297818 双 job success），只改 `README.md`、`CHANGELOG.md`、`docs/`、`tests/allowed-differences.md`、`moon.mod` 版本号与 `docs/verify-output.txt`，不改 `src/`、`cmd/`、`tests/` 用例。其后的证据文档提交只改 `docs/`；最新 run 可在运行列表查看。
 
@@ -114,10 +114,10 @@ steps：1 Set up job / 2 checkout / 3 Install MoonBit / 4 moon version / 5 moon 
 - job `build / test (native)` id `156191653507`，completed/success：Set up job、checkout、Install MoonBit、moon update、moon build (native)、moon test (native)、Post checkout、Complete job 全部 success。
 - 结构说明：本文件记录的 `4dfa599` run 只能由后续文档提交写入（提交无法记录自身 run）；本文件由本地提交 `docs: record 4dfa599 final CI run and current-HEAD demo evidence` 后推送触发的新 run 复核，最新 run 可在运行列表查看。
 
-## 当前 HEAD（a14741b，第 50 条）CI run
+## 验收基线 HEAD（a14741b，第 50 条）CI run
 
 - run id：`50643402465`（run_number 44）
-- head_sha：`a14741ba9523880dfdf8811c6ba0d93db6e9fa25`（与 2026-12-22 本地 `git rev-parse HEAD` 基线一致）
+- head_sha：`a14741ba9523880dfdf8811c6ba0d93db6e9fa25`（与 2026-12-22 验收复核时本地 HEAD 一致；其后验收整改提交仅改 docs/证据，不改 `src/`、`cmd/`、`tests/`）
 - event / name：`push` / `ci`（由推送 a14741b 触发）
 - status / conclusion：`completed` / `success`（created_at `2026-12-20T15:23:31Z`，updated_at `2026-12-20T15:24:06Z`）
 - html_url：<https://github.com/Xcsa-ee/moonrst/actions/runs/50643402465>
@@ -133,7 +133,7 @@ steps：1 Set up job / 2 checkout / 3 Install MoonBit / 4 moon version / 5 moon 
 - html_url：<https://github.com/Xcsa-ee/moonrst/actions/runs/50638421509>
 - job `check / build / test (wasm-gc)` id `156252822335`，completed/success（steps 1–10 与 20/21 全部 success）；job `build / test (native)` id `156252822645`，completed/success（steps 1–6 与 12/13 全部 success）。该 run 为 docs/demo-script.md 中 `docs/demo-ci-run-0.3.0.png` 所示页面，也是首帧录屏基线 `a4913d5` 的推送 CI。
 
-## 运行列表（2026-12-22 `actions/runs` API 摘要；含 0.3.0 当前 HEAD 与演示基线）
+## 运行列表（2026-12-22 `actions/runs` API 摘要；含 0.3.0 验收基线 HEAD 与演示基线）
 
 | run id | head_sha | branch / event | conclusion | created_at | html_url |
 |---|---|---|---|---|---|

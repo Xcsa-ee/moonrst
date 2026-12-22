@@ -10,6 +10,12 @@
 - `a14741b` `docs: finalize 0.3.0 publish and demo evidence; drop stray trace.json` — 最终化发布/演示证据并删除临时 `trace.json`。
 - 0.3.0 已于 2026-12-20T15:12:28Z 发布到 mooncakes（`latest_version=0.3.0`、`build_status=success`）；`moon publish` CLI 在打包与解包检查通过后上传失败（`send failed because receiver is gone`），改用同一认证 token 与同一 `_build/publish/Xcsa-ee-moonrst-0.3.0.zip` 通过 `https://mooncakes.io/api/v0/publish` 的 multipart 接口完成（返回 `200 {"status":"ok"}`），见 `docs/publish-evidence.md`。
 
+## 验收整改与复跑证据（2026-12-22，仅文档/证据，版本保持 0.3.0）
+
+- 按验收意见补充 `docs/acceptance-rectification-2026-12-22.md`、`docs/verification-capability.md`、`docs/reverify-2026-12-22.txt`；验收基线 `a14741b` 之后的提交仅改文档/证据，不改 `src/`、`cmd/`、`tests/`、`moon.mod`。
+- 2026-12-22 复跑：`moon test --target wasm-gc` 与 `moon test` 150/150，`moon fmt --check`、`moon check --target wasm-gc --deny-warn` 通过，`python -X utf8 tests/diff.py` 为 37 passed / 0 failed / 2 skipped / 39 total，CLI 与工程自检全部通过；原始输出见 `docs/reverify-2026-12-22.txt`。
+- 未发布新版本：mooncakes 最新仍为 0.3.0；不发布 0.3.1（README 快照差异范围已登记于 `docs/publish-evidence.md` 与 `docs/charter-discrepancies.md` §4）。
+
 ## v0.3.0 — 2026-12-20（已发布；代码/测试基线 2026-12-19）
 
 发布状态：**已发布**（mooncakes 2026-12-20T15:12:28Z，`latest_version=0.3.0`、`build_status=success`）；`moon publish` CLI 在打包与解包检查通过后上传失败（`send failed because receiver is gone`），改用同一认证 token 与同一发布 zip 通过 `https://mooncakes.io/api/v0/publish` 的 multipart 接口上传完成（返回 `200 {"status":"ok"}`）；详见 `docs/publish-evidence.md`。

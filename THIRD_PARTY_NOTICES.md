@@ -2,7 +2,7 @@
 
 本项目 **Xcsa-ee/moonrst** 以 Apache-2.0 发布（全文见 `LICENSE`）。本文件列明开发过程中参考的上游项目、许可证与使用范围，唯一第三方依赖的许可证与用途，并给出本项目作为 Apache-2.0 作品的归属声明。
 
-**结论**：本项目未复制、未移植、未内嵌下列参考上游项目的任何源代码、样式表或 DTD 等资源文件；全部 MoonBit 代码按 reStructuredText 规范与实测输出重写。因此本项目不是这些参考项目的衍生作品，也不附带其版权声明；下列信息用于透明披露参考关系与许可证来源。唯一第三方运行时依赖 `moonbitlang/x@0.5.7` 按 Apache-2.0 使用，未修改其源码。
+**结论**：本项目未复制、未移植、未内嵌下列参考上游项目的任何源代码、样式表或 DTD 等资源文件；全部 MoonBit 代码按 reStructuredText 规范与实测输出重写。因此本项目不是这些参考项目的衍生作品，也不附带其版权声明；下列信息用于透明披露参考关系与许可证来源。唯一第三方模块依赖 `moonbitlang/x@0.5.7` 按 Apache-2.0 使用，未修改其源码；该依赖为 MoonBit 模块，不引入 Python/JS/外部进程等运行时。
 
 ## 1. Docutils 0.23.1
 
@@ -25,7 +25,7 @@
 - **项目名**：moonbitlang/x（MoonBit experimental packages；本仓库唯一第三方依赖，`moon.mod` 中为 `"moonbitlang/x@0.5.7"`）
 - **仓库 / 包页**：<https://github.com/moonbitlang/x> · <https://mooncakes.io/docs/moonbitlang/x>
 - **许可证全名**：**Apache License 2.0**（SPDX：`Apache-2.0`）。核对依据：Mooncakes 0.5.7 `resource.json` 的 `meta_info.license = "Apache-2.0"`（<https://assets.mooncakes.io/assets/moonbitlang/x@0.5.7/resource.json>，2026-12-22 抓取）与上游 `moon.mod` 的 `license = "Apache-2.0"`（<https://github.com/moonbitlang/x/blob/main/moon.mod>，2026-12-22 通过 GitHub API 核对）。
-- **本项目使用范围/用途**：**运行时依赖，仅使用 `moonbitlang/x/fs` 子包，未修改其源码**。`src/rst/moon.pkg`（`src/rst/load.mbt`、`src/rst/include.mbt`）通过它做 `include` / `raw :file:` 的受控文件读取；`cmd/rst2html/moon.pkg`（`cmd/rst2html/main.mbt`）通过它读取输入文件与写入 `-o` 输出；`examples/diagnostics/moon.pkg`（`examples/diagnostics/main.mbt`）通过它读取诊断样例输入。除该依赖外，`moon.mod` 未引入其他第三方模块。
+- **本项目使用范围/用途**：**构建/运行期 MoonBit 模块依赖，仅使用 `moonbitlang/x/fs` 子包，未修改其源码**。`src/rst/moon.pkg`（`src/rst/load.mbt`、`src/rst/include.mbt`）通过它做 `include` / `raw :file:` 的受控文件读取；`cmd/rst2html/moon.pkg`（`cmd/rst2html/main.mbt`）通过它读取输入文件与写入 `-o` 输出；`examples/diagnostics/moon.pkg`（`examples/diagnostics/main.mbt`）通过它读取诊断样例输入。除该依赖外，`moon.mod` 未引入其他第三方模块。
 
 ## Apache-2.0 归属声明
 

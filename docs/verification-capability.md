@@ -1,0 +1,41 @@
+# 开发与验证能力证据（按《MoonBit 黑客松大赛章程》4.3 第 4 项）
+
+整理时间：2026-12-22（Asia/Shanghai）。验收基线：HEAD `a14741b`（第 50 条提交）、`moon test` 150/150、`tests/diff.py` 37 passed / 0 failed / 2 skipped / 39 total、mooncakes `Xcsa-ee/moonrst` 0.3.0（`created_at=2026-12-20T15:12:28Z`、`build_status=success`）、CI run `50643402465` 双 job success。
+
+## 1. 自评结论：良好（当前不自评“优秀”）
+
+章程 4.3 第 4 项“开发与验证能力”原文：
+
+- （良好）代码规范，合理使用 MoonBit 工具链、测试和调试手段，能够验证核心结果并沉淀部分回归检查
+- （优秀）形成稳定、可重复的任务拆解和验证闭环，综合使用 Harness、回归、基准、自动化及 AI 校验，并能展示其实际发现和防止错误的效果
+
+当前按“良好”自评：代码规范（CI `moon fmt --check`、`moon check --deny-warn`）、测试与调试手段（150 单测 + 39 fixture 差分对拍 + CLI 端到端 + 工程自检）能够验证核心结果并沉淀回归检查。与“优秀”的差距：尚未采集可重复的基准/性能数据（Harness/基准证据缺失），AI 校验尚未形成每次变更的固定自动化环节记录（本节记录的是 2026-12-22 验收复核的实际执行项，不是持续流水线）。因此不将开发与验证能力自评为“优秀”。
+
+## 2. 缺陷“发现—修复—防回归”案例表
+
+下表只列已有测试与真实提交可核对的事实；发现记录引自缺陷测试注释、对拍记录与提交信息，不补写未记录的发现过程。
+
+| 案例 | 问题/缺陷（发现记录） | 修复提交 | 防回归检查（当前仓库） |
+|---|---|---|---|
+| 1 | `csv-table` 的 `:delim:`/`:quote:`/`:escape:` 未生效或静默退化（`defects_wbtest.mbt` 缺陷1 注释；多字符 `:delim:` 需给诊断且不出表） | `70cdbba`（2026-12-06，分隔选项生效、指令选项落地、README 更正 unicode 状态）；`3e01b40`（2026-12-12，补负向诊断且不出表） | `src/rst/defects_wbtest.mbt` 缺陷1 组（切分、引号不切、quote、escape、header 同 delim、非法多字符诊断且不出表）；`tests/fixtures/26-csv-delim.rst` |
+| 2 | `code :number-lines:`、`table/list-table :widths:`（colgroup）、`figure :figwidth:` 未输出（`defects_wbtest.mbt` 缺陷2 注释） | `70cdbba`（2026-12-06） | `src/rst/defects_wbtest.mbt` 缺陷2 组（行号、起始行号、colgroup 百分比、figwidth）；`tests/fixtures/27-directive-options.rst` |
+| 3 | README 曾把 `unicode` 指令状态写错（缺陷3 注释；实测替换定义 + 码位转义可用） | `70cdbba`（2026-12-06） | `src/rst/defects_wbtest.mbt` “缺陷3 unicode 替换定义可用” |
+| 4 | 表格 `align/width/header-rows/stub-columns`、`contents` 深度/局部目录/class、`sectnum :start:`、`:name:` 未生效或 id 不统一（P1/P2/P3 注释） | `8de5045`（2026-12-07，表格/目录/节编号选项落地，`:name:` 统一实现） | `src/rst/defects_wbtest.mbt` P1/P2/P3 组；`tests/fixtures/28-table-options.rst`、`29-contents-sectnum.rst` |
+| 5 | 畸形网格表/简单表与非法 csv 选项静默退化（表格负向诊断） | `3e01b40`（2026-12-12，0.2.2） | `src/rst/table_errors_wbtest.mbt`（缺底边框/右边框错位/合法表不误报）；`src/rst/defects_wbtest.mbt` 缺陷1 非法 delim 诊断且不出表 |
+| 6 | 行内标记被嵌套解析（规范 C 类第 16 条；应内层按字面文本） | `3f97f86`（2026-12-08，0.2.0） | `src/rst/defects_wbtest.mbt` “inline 不嵌套，内层为字面文本”；`tests/fixtures/31-inline-nesting.rst`；`tests/allowed-differences.md` C 类原第 16 条已闭环 |
+| 7 | `meta` 块在输出中的顺序与 docutils 不一致 | `c868be6`（2026-12-08，0.2.1） | `src/rst/meta_order_wbtest.mbt` 2 条（块间逆序/块内正序、正文后保持源码序）；`tests/fixtures/30-meta.rst` |
+| 8 | 早期验收问题批次：间接目标、多行 replace、副标题、`.. title::` 产生 h1、class/header/footer、替换定义 date 回显格式串、`contents` id/auto-toc、前置目标阻断标题提升 | `a22d150`、`c87683b`、`9668171`、`928c978`（2026-12-06）；`3f97f86`（`.. title::`/meta，2026-12-08） | `src/rst/fix_wbtest.mbt` 对应用例；`tests/fixtures/14-title.rst`、`16-subtitle.rst`、`17-indirect-target.rst`、`18-replace-multiline.rst`、`25-title-after-target.rst` |
+| 9 | `include` 落入未知指令 / B1–B9 阶段性缺口（后由专用诊断显式化并实现） | `3e01b40`（显式化缺口，2026-12-12）；`ac367b9`（B1–B9 实现，2026-12-19）；`50fcccc`（fixture 与单测，2026-12-19） | `src/rst/b_features_wbtest.mbt` 15 条；`tests/fixtures/32-include*` 至 `39-contents-local-container.rst`；`src/rst/table_errors_wbtest.mbt` include 缺失诊断 |
+
+## 3. AI 校验环节记录（2026-12-22 验收复核）
+
+以下为本轮验收复核实际执行并由 AI 助手汇总的检查；未执行的命令不写成已执行：
+
+- **Git 基线核对**：`git rev-list --count a4913d5` = 47、`git rev-list --count a14741b` = 50；`git log --format=%h %ad %s a4913d5..a14741b` 3 条；`git diff --name-status a4913d5..a14741b` 仅 `CHANGELOG.md`、`README.md`、`docs/demo-browser-hello-0.3.0.png`、`docs/demo-ci-run-0.3.0.png`、`docs/demo-recording-0.3.0.mp4`、`docs/demo-script.md`、`docs/publish-evidence.md`，不改 `src/`、`cmd/`、`tests/`。
+- **本地工具链复核（仓库根目录）**：`moon test --target wasm-gc` → `Total tests: 150, passed: 150, failed: 0.`（exit 0）；`moon fmt --check` → exit 0；`moon check --target wasm-gc --deny-warn` → exit 0。
+- **GitHub REST API（`gh api`）复核**：仓库 `private: false`、默认分支 `master`；run `50643402465`（head_sha `a14741ba9523880dfdf8811c6ba0d93db6e9fa25`、run_number 44、completed/success），job `check / build / test (wasm-gc)` id `156268477850` steps 1–10 与 20/21 全部 success，job `build / test (native)` id `156268477547` steps 1–6 与 12/13 全部 success；run `50638421509`（a4913d5，run_number 42）与 `50639634797`（6ed879b，run_number 43）均为 completed/success。
+- **Mooncakes 复核**：`https://mooncakes.io/api/v0/manifest/Xcsa-ee/moonrst` 返回 `latest_version=0.3.0`、`build_status=success`、`created_at=2026-12-20T15:12:28.242706+00:00`；`resource.json` 的 `readme_content` 与仓库 README 比对结果及差异范围见 `docs/publish-evidence.md` 与 `docs/charter-discrepancies.md` §4；`moonbitlang/x@0.5.7` 的 `meta_info.license = "Apache-2.0"` 与上游 `moon.mod` 的 `license = "Apache-2.0"` 双源核对，见 `THIRD_PARTY_NOTICES.md` §3。
+- **阻断项复核**：扫描仓库 `docs/`、工作区与本机常见图片目录，未发现报名回执或赛事群截图；按红线维持“未提供”，不生成占位图或替代截图，见 `docs/enrollment-evidence.md`。
+- **未在本会话重跑**：`python tests/diff.py`、`python tests/cli_test.py`、`python tests/engineering_check.py`。这三项采用 `docs/verify-output.txt` 中 0.3.0 基线 `50fcccc`（2026-12-20）的原始记录与 CI run `50643402465` 的 `moon test` success，不把未重跑写成已重跑。
+- **本轮 AI 校验的实际发现与防止错误**：发现并阻止了 4 类不实陈述/口径矛盾——（1）报名与赛事群凭证缺失却要求改为“已提供”；（2）当前 HEAD `a14741b` 的 CI 记录缺失且运行列表漏记 `50638421509`；（3）CHANGELOG 与 `docs/charter-discrepancies.md` §4 仍写“0.3.0 尚未发布”且发布内容放在“未发布”标题下；（4）README/`docs/demo-script.md` 把录屏基线 `a4913d5` 写成当前 HEAD。另核对出 mooncakes README 快照差异仅限文档段落，未宣称不存在的 0.3.1 发布。
+- **差距**：没有自动化 AI 校验流水线/固定脚本，也没有基准/性能数据；因此开发与验证能力自评保持“良好”，不自评“优秀”。

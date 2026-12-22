@@ -5,7 +5,7 @@
 ## 0.3.0 发布后文档与验收证据（2026-12-20）
 
 - `a4913d5` `docs: record 4dfa599 final CI run in evidence and README` — 记录 `4dfa599` 的 run `50618849541`（双 job success）。
-- `6ed879b` `docs: record 4dfa599 final CI run and current-HEAD demo evidence (video, browser, CI screenshot)` — 2026-12-20 22:48 +08:00 按当前 HEAD 重录 `docs/demo-recording-0.3.0.mp4`（991×518，70 帧），重拍 `docs/demo-browser-hello-0.3.0.png`、`docs/demo-ci-run-0.3.0.png`（run `50638421509`），更新 `docs/demo-script.md` 与 README「演示与证据范围」。
+- `6ed879b` `docs: record 4dfa599 final CI run and current-HEAD demo evidence (video, browser, CI screenshot)` — 2026-12-20 22:48 +08:00 按演示基线 `a4913d5` 重录 `docs/demo-recording-0.3.0.mp4`（991×518，70 帧），重拍 `docs/demo-browser-hello-0.3.0.png`、`docs/demo-ci-run-0.3.0.png`（run `50638421509`），更新 `docs/demo-script.md` 与 README「演示与证据范围」。
 - `e4880f7` `docs: 0.3.0 published to mooncakes (latest 0.3.0, build success); clean consumer verified` — 记录 0.3.0 发布成功与全新工程验证，见 `docs/publish-evidence.md`。
 - `a14741b` `docs: finalize 0.3.0 publish and demo evidence; drop stray trace.json` — 最终化发布/演示证据并删除临时 `trace.json`。
 - 0.3.0 已于 2026-12-20T15:12:28Z 发布到 mooncakes（`latest_version=0.3.0`、`build_status=success`）；`moon publish` CLI 在打包与解包检查通过后上传失败（`send failed because receiver is gone`），改用同一认证 token 与同一 `_build/publish/Xcsa-ee-moonrst-0.3.0.zip` 通过 `https://mooncakes.io/api/v0/publish` 的 multipart 接口完成（返回 `200 {"status":"ok"}`），见 `docs/publish-evidence.md`。

@@ -318,7 +318,7 @@ Issue #1/#2 与 PR #3 均创建于 2026-12-12 15:07 UTC（北京时间 23:07）�
 - **mooncakes 已发布 0.3.0**（包页面 <https://mooncakes.io/docs/Xcsa-ee/moonrst>，2026-12-20T15:12:28Z，`latest_version=0.3.0`、`build_status=success`）。
 - 发布过程：`moon publish` CLI 在打包与解包检查通过后上传失败（`send failed because receiver is gone`），改用同一认证 token 与同一 `_build/publish/Xcsa-ee-moonrst-0.3.0.zip` 通过 `https://mooncakes.io/api/v0/publish` 的 multipart 接口完成发布（返回 `200 {"status":"ok"}`）。
 - 全新工程验证：新目录 `moon new consumer` + `moon add Xcsa-ee/moonrst@0.3.0` 后 `moon build --target wasm-gc` / `moon run cmd/main --target wasm-gc` 通过（输出 `<p>Hello <em>world</em></p>` 与列表）。完整记录、历史 0.2.2 证据与剩余待补项见 [docs/publish-evidence.md](docs/publish-evidence.md)。
-- 包页 README 快照与仓库 README 的差异范围已登记（发布时快照与当前仓库文档在「发布证据」「演示与证据范围」等段落措辞不同；无功能/API/安装/使用/支持范围差异；不发布 0.3.1），见 [docs/publish-evidence.md](docs/publish-evidence.md) 与 [docs/charter-discrepancies.md](docs/charter-discrepancies.md) §4。
+- 包页 README 快照与仓库 README 的差异范围已登记（发布时快照与当前仓库文档在「CI、仓库公开性与基线口径」「开发时间线与提交说明」「发布证据」「演示与证据范围」4 个文档段落措辞不同；无功能/API/安装/使用/支持范围差异；不发布 0.3.1），见 [docs/publish-evidence.md](docs/publish-evidence.md) 与 [docs/charter-discrepancies.md](docs/charter-discrepancies.md) §4。
 
 ## 演示与证据范围
 

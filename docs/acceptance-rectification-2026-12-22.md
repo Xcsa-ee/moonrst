@@ -6,8 +6,8 @@
 |---|---|---|
 | 1 报名与赛事群凭证 | 2026-12-22 复核仓库 `docs/`、工作区与本机常见图片目录，仍未发现报名回执或赛事群截图；按“禁止编造未验证事实”红线，结论维持“未提供”，作为阻断项保留，不生成占位图；需参赛者本人补交后更新 | `docs/enrollment-evidence.md` |
 | 2 当前 HEAD CI 记录 | 记录 `a14741b` 的 run `50643402465`（run_number 44，head_sha `a14741ba9523880dfdf8811c6ba0d93db6e9fa25`，completed/success，wasm-gc 与 native 双 job 全部 success）；运行列表补入 `50638421509`（a4913d5，run_number 42）与 `50639634797`（6ed879b，run_number 43） | `docs/ci-evidence.md`、`README.md` |
-| 3 发布口径与 README 快照 | CHANGELOG v0.3.0 与 `docs/charter-discrepancies.md` §4 统一为已发布口径（2026-12-20T15:12:28Z；moon publish CLI 上传失败后经 `https://mooncakes.io/api/v0/publish` multipart 接口完成）；核对 mooncakes 0.3.0 `resource.json` 的 `readme_content` 与仓库 README：快照 392 行/21,849 字符、仓库 393 行/22,041 字符，`exact_equal=false`，按 a14741b 对比差异仅限“发布证据”两条，验收整改后当前 README 与快照差异扩展为 4 个文档段落（CI/基线口径、开发时间线/提交说明、发布证据、演示与证据范围），无功能/API/安装/使用/支持范围差异，不发布 0.3.1，差异范围已显式登记 | `CHANGELOG.md`、`docs/charter-discrepancies.md` §4、`docs/publish-evidence.md`、`README.md` |
-| 4 演示基线对齐 | README 与 `docs/demo-script.md` 统一为“演示/录屏基线 `a4913d5`（第 47 条），当前 HEAD `a14741b`（第 50 条），其后 3 条仅 docs 提交、不改 `src/`、`cmd/`、`tests/`”；已用 `git rev-list --count` 与 `git diff --name-status a4913d5..a14741b` 核对（3 条提交只改 `CHANGELOG.md`、`README.md`、`docs/`） | `README.md`、`docs/demo-script.md` |
+| 3 发布口径与 README 快照 | CHANGELOG v0.3.0 与 `docs/charter-discrepancies.md` §4 统一为已发布口径（2026-12-20T15:12:28Z；moon publish CLI 上传失败后经 `https://mooncakes.io/api/v0/publish` multipart 接口完成）；核对 mooncakes 0.3.0 `resource.json` 的 `readme_content` 与仓库 README：快照 392 行/21,849 字符、仓库 393 行/22,041 字符，`exact_equal=false`，按 a14741b 对比差异仅限“发布证据”两条，验收整改后当前 README 与快照差异扩展为 5 个文档段落（验证命令与实测输出、CI/基线口径、开发时间线/提交说明、发布证据、演示与证据范围），无功能/API/安装/使用/支持范围差异，不发布 0.3.1，差异范围已显式登记 | `CHANGELOG.md`、`docs/charter-discrepancies.md` §4、`docs/publish-evidence.md`、`README.md` |
+| 4 演示基线对齐 | 第一轮曾对齐到验收基线 `a14741b`（第 50 条）；第三轮按当前 HEAD `0601210`（第 62 条）更新 README 与 `docs/demo-script.md`，并在 `docs/demo-script.md` 顶部贴出 `git diff --name-only a4913d5..HEAD` 实际输出（15 个文件均为文档/证据/演示，`src`/`cmd`/`tests` 为空）与首帧 HEAD 差异说明；未重录、未剪辑、未合成 | `README.md`、`docs/demo-script.md` |
 | 5 申报书同步 | 外部申报书文件 `../moonrst-项目申报书.md`（不在 moonrst 仓库内）追加 2026-12-20 0.3.0 验收基线（50 commits、150 tests、39 fixtures/37 PASS/2 SKIP、HEAD `a14741b`、mooncakes 0.3.0、CI 双 job success），§5.2 的 B1–B9 标为 0.3.0 已实现，§5.1“规范不兼容项 0 条”保留；原申报时 0.2.1 快照（20 commits/129 tests/31 fixture）以“申报时状态（原文保留）”保留 | `../moonrst-项目申报书.md`；本文件 |
 | 6 参考来源措辞与第三方依赖 | 申报书 §七 flying-sheep/rust-rst 统一为 `MIT OR Apache-2.0` 双许可，并保留名称、链接、许可证、参考范围四要素；`THIRD_PARTY_NOTICES.md` 增补唯一第三方依赖 `moonbitlang/x@0.5.7` 的许可证（Apache-2.0）与用途（`moonbitlang/x/fs` 受控文件读取/CLI 读写） | `../moonrst-项目申报书.md` §七、`THIRD_PARTY_NOTICES.md` |
 | 7 提交记录清晰度 | README 增补提交约定：证据/文档类改动按验收项合并提交并在正文注明对应真实开发提交（`0a241a9`–`c868be6`、`ac367b9`、`50fcccc`），功能改动配套 issue/PR，不补造或改写历史；本次整改按项提交 | `README.md`“开发时间线与提交说明” |
@@ -34,7 +34,7 @@
 
 - `moon.mod`：`name = "Xcsa-ee/moonrst"`、`version = "0.3.0"`、`license = "Apache-2.0"`、`import { "moonbitlang/x@0.5.7" }`。
 - mooncakes manifest（`docs/publish-evidence.md`）：`version = "0.3.0"`、`latest_version = "0.3.0"`、`build_status = "success"`、`metadata.license = "Apache-2.0"`、`deps = {"moonbitlang/x": "0.5.7"}`，与本地 `moon.mod` 一致。
-- 包页 README 快照与仓库 README 的差异范围已登记于 `docs/publish-evidence.md` 与 `docs/charter-discrepancies.md` §4（仅 4 个文档段落，无功能/API/安装/使用/支持范围差异；不发布 0.3.1）。
+- 包页 README 快照与仓库 README 的差异范围已登记于 `docs/publish-evidence.md` 与 `docs/charter-discrepancies.md` §4（按 `a14741b` 对比仅“发布证据”2 条；验收整改后扩展为 5 个文档段落：验证命令与实测输出、CI/基线口径、开发时间线/提交说明、发布证据、演示与证据范围；无功能/API/安装/使用/支持范围差异；不发布 0.3.1）。
 - 参考项目与唯一第三方依赖的许可证/使用范围见 `THIRD_PARTY_NOTICES.md`（Docutils 0.23.1、flying-sheep/rust-rst 的 MIT OR Apache-2.0 双许可、moonbitlang/x@0.5.7 的 Apache-2.0）。
 
 ### 4. 按章程 5.1 阶段三验收要求逐项复核
@@ -52,3 +52,20 @@
 9. “采用 OSI 认可的开源许可证；如参考或移植其他开源项目，应符合原项目许可证要求。” → 满足：本项目 Apache-2.0（`LICENSE`、`moon.mod`）；参考边界与第三方依赖许可证见 `THIRD_PARTY_NOTICES.md`。
 
 补充：章程 4.3 第 4 项“开发与验证能力”已按原文逐字列于 `docs/verification-capability.md` 并自评“良好”，本轮复跑通过后仍不升级为“优秀”（基准/性能数据与持续化 AI 校验流程尚缺）。
+
+
+### 5. 申报书数字与当前仓库比对（不改申报书原文）
+
+- 申报书验收基线写“50 个提交、150 单测、39 fixture、CI run 50643402465”，与验收基线 `a14741b`（第 50 条提交）一致；当前仓库在验收整改后提交数继续增长（截至 2026-12-22 本轮前共 62 条，HEAD `0601210`），最新 CI run `51062734975`（HEAD `0601210`，run_number 45，双 job success）与申报书基线 run `50643402465`（`a14741b`）是不同时点的真实记录，均成功。
+- 申报书保留的“20 个有效提交 / 129 单测 / 31 fixture”已标注为申报时 0.2.1 快照（原文保留），属于历史口径，不是与当前仓库的矛盾。
+- 按用户要求不改申报书原文；后续如再有口径更新，只在本文件追加比对说明。
+
+
+### 6. 当轮干净环境验证、native 本机结果与依赖版本核对（2026-12-22）
+
+- **全新空 HOME + 匿名 clone（HEAD `0601210`，第 62 条提交）**：GitHub 公开仓库重新 clone 到 `<fresh-repo>`（clone exit 0，240.525s），HOME/USERPROFILE/APPDATA/LOCALAPPDATA 指向新建空目录 `<fresh-home>`；按 README 15 条命令逐条执行，全部 exit 0（`moon update` 首次克隆 registry 420.557s；`moon test --target wasm-gc` 与 `moon test` 均 150/150；`tests/diff.py` 37 passed / 0 failed / 2 skipped / 39 total；CLI/工程自检与 5 个示例全部通过）。完整输出、退出码、耗时见 `docs/verify-output.txt` 2026-12-22 新章节。
+- **本机 native 结果**：`moon test --target native` exit=-1，原始错误为 `Windows MSVC direct object native target requires an MSVC compiler/linker driver such as cl.exe or clang-cl.exe` / `Windows native backend requires MSVC Build Tools with C++ tools and Windows SDK`；本机缺 C 工具链，不写成已通过；native 以 CI run `51062734975`（HEAD `0601210`，双 job success，step 6 `moon test (native)` success；历史 run `50643402465` 亦通过）为准。
+- **依赖版本核对**：`moon.mod` 固定 `import { "moonbitlang/x@0.5.7" }`；干净环境 `moon check` 输出 `Downloading moonbitlang/x@0.5.7`，`moon tree` 输出 `moonbitlang/x -> moonbitlang/x@0.5.7`；mooncakes manifest `deps` 为 `{"moonbitlang/x":"0.5.7"}`，与本地及 CI `moon update` 解析版本一致。
+- **测试数据声明**：`THIRD_PARTY_NOTICES.md` 已写明 `tests/fixtures/*.rst` 与 `tests/fixtures/*.html` 均为本项目自写、不含第三方测试数据或复制文件。
+- **mooncakes 待补项 1 完成**：全新空 HOME 中 `moon new consumer`（exit 0，259ms）与 `moon add Xcsa-ee/moonrst@0.3.0`（exit 0，405,071ms）成功；输出含 `Registry index cloned successfully`、`Symbols updated successfully`、`Downloading Xcsa-ee/moonrst@0.3.0`、`Downloading moonbitlang/x@0.5.7`，`consumer/moon.mod` 写入 `Xcsa-ee/moonrst@0.3.0`；完整记录见 `docs/publish-evidence.md`“待补项 1 完成记录”。
+- **最新 CI 记录**：HEAD `0601210` 对应 run `51062734975`（run_number 45，双 job success；wasm-gc job 独立 step 6 `moon fmt --check` success，native job step 6 `moon test (native)` success），见 `docs/ci-evidence.md` 与 `README.md` CI 段。

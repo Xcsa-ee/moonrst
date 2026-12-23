@@ -14,7 +14,8 @@
 
 - 按验收意见补充 `docs/acceptance-rectification-2026-12-22.md`、`docs/verification-capability.md`、`docs/reverify-2026-12-22.txt`；验收基线 `a14741b` 之后的提交仅改文档/证据，不改 `src/`、`cmd/`、`tests/`、`moon.mod`。
 - 2026-12-22 复跑：`moon test --target wasm-gc` 与 `moon test` 150/150，`moon fmt --check`、`moon check --target wasm-gc --deny-warn` 通过，`python -X utf8 tests/diff.py` 为 37 passed / 0 failed / 2 skipped / 39 total，CLI 与工程自检全部通过；原始输出见 `docs/reverify-2026-12-22.txt`。
-- 未发布新版本：mooncakes 最新仍为 0.3.0；不发布 0.3.1（README 快照差异范围已登记于 `docs/publish-evidence.md` 与 `docs/charter-discrepancies.md` §4）。
+- 未发布新版本：mooncakes 最新仍为 0.3.0；不发布 0.3.1（README 快照差异范围已登记于 `docs/publish-evidence.md` 与 `docs/charter-discrepancies.md` §4）。\n- 2026-12-22 当轮全新空 HOME + 匿名 clone（HEAD `0601210`）按 README 15 条命令复跑全部 exit 0，完整输出/退出码/耗时追加到 `docs/verify-output.txt` 新章节；本机 `moon test --target native` 因缺 MSVC Build Tools 失败（exit=-1，未写成通过），native 以 CI run `51062734975` 的 step 6 `moon test (native)` success 为准；`moon tree` 解析依赖为 `moonbitlang/x@0.5.7`。
+- 2026-12-22 全新空 HOME 中 `moon new consumer` + `moon add Xcsa-ee/moonrst@0.3.0` 成功（均 exit 0），补齐 `docs/publish-evidence.md` 待补项 1；未发布 0.3.1。
 
 ## v0.3.0 — 2026-12-20（已发布；代码/测试基线 2026-12-19）
 

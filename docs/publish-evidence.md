@@ -1,6 +1,6 @@
 # 发布证据（mooncakes.io）
 
-取证时间：2026-12-13；2026-12-14、2026-12-15 复核 0.2.2；2026-12-19 复核 0.3.0 发布尝试；**2026-12-20 23:12（Asia/Shanghai）0.3.0 发布成功并复核**；2026-12-22 验收复核包页 README 快照差异范围。
+取证时间：2026-12-13；2026-12-14、2026-12-15 复核 0.2.2；2026-12-19 复核 0.3.0 发布尝试；**2026-12-20 23:12（Asia/Shanghai）0.3.0 发布成功并复核**；2026-12-22 验收复核包页 README 快照差异范围，并在全新空 HOME 完成 `moon add Xcsa-ee/moonrst@0.3.0` 验证。
 
 ## 当前状态（2026-12-20）：0.3.0 已发布
 
@@ -44,7 +44,7 @@
 
 - 数据源：`https://assets.mooncakes.io/assets/Xcsa-ee/moonrst@0.3.0/resource.json` 的 `readme_content`（发布时快照）与仓库 `README.md`（验收基线 `a14741b`）。
 - 对比结果：快照 392 行 / 21,849 字符，仓库 393 行 / 22,041 字符，`exact_equal=false`。差异仅位于「发布证据」小节两条：快照仍写 0.2.2 为当前发布版且 0.3.0 尚未发布，仓库已写 0.3.0 已发布（multipart API）与全新工程验证；其余安装、用法、示例、测试、验证输出、CI、演示、支持范围、差异清单、参考范围、许可证章节逐字一致（差异报告后续行号偏移由仓库新增 1 行导致）。
-- 验收整改对 README 的文档性修改（当前 HEAD CI 链接、提交约定、发布证据、演示基线措辞）使当前仓库 README 与快照的差异扩展到 4 个文档段落：「CI、仓库公开性与基线口径」「开发时间线与提交说明」「发布证据」「演示与证据范围」（当前 397 行 / 23,297 字符）；安装、用法、示例、测试、验证输出、支持范围、差异清单、参考范围、许可证章节仍逐字一致，不改变 0.3.0 包内容；因此不发布 0.3.1，差异范围显式登记于此与 `docs/charter-discrepancies.md` §4。
+- 验收整改对 README 的文档性修改（最新 CI 链接、当轮全新空 HOME 复跑说明、提交约定、发布证据、演示基线措辞）使当前仓库 README 与快照的差异扩展到 5 个文档段落：「验证命令与实测输出」「CI、仓库公开性与基线口径」「开发时间线与提交说明」「发布证据」「演示与证据范围」（当前 404 行 / 25,186 字符）；安装、用法、示例、测试、支持范围、差异清单、参考范围、许可证章节仍逐字一致，不改变 0.3.0 包内容；因此不发布 0.3.1，差异范围显式登记于此与 `docs/charter-discrepancies.md` §4。
 
 ### 全新工程安装与运行验证（2026-12-20 23:14 +08:00）
 
@@ -70,7 +70,7 @@ $ moon run cmd/main --target wasm-gc
 $ moon publish
 Running moon check ...
 Check passed
-validating packaged zip: \\?\E:\光的项目\moonrst\_build\publish\Xcsa-ee-moonrst-0.3.0.zip
+validating packaged zip: \\?\<repo>\_build\publish\Xcsa-ee-moonrst-0.3.0.zip（本机路径已隐去）
 extracting packaged zip to ...\mooncake_publish_check...
 Check passed
 request or response body error for url (https://mooncakes.io/api/v0/publish): send failed because receiver is gone
@@ -81,8 +81,36 @@ Error: `moon publish` failed
 
 ## 待补项
 
-1. 在全新空 HOME 且能正常访问 `https://mooncakes.io/git/index/` 的环境执行一次 `moon add Xcsa-ee/moonrst@0.3.0`，把输出追加到本节（本次隔离 HOME 的首次 `moon add` 已下载 0.3.0 成功，但 registry index 克隆因本机 schannel 被跳过）。
+1. **已完成（2026-12-22）**：在全新空 HOME（`<fresh-home>`，HOME/USERPROFILE/APPDATA/LOCALAPPDATA 指向新建空目录）执行 `moon new consumer` 与 `moon add Xcsa-ee/moonrst@0.3.0`，均 exit 0；`moon add` 成功克隆 registry index 并下载 `Xcsa-ee/moonrst@0.3.0` 与 `moonbitlang/x@0.5.7`，输出见下方“待补项 1 完成记录”。
 2. 包页 README 快照与仓库 0.3.0 README 的逐句比对：2026-12-22 已完成，结果与差异范围见上节（不发布 0.3.1，差异显式登记于本文件与 `docs/charter-discrepancies.md` §4）。
+
+### 待补项 1 完成记录（2026-12-22，全新空 HOME）
+
+```text
+$ moon new consumer
+[exit=0 elapsed=259ms]
+Initialized empty Git repository in <fresh-env>/consumer/.git/
+Created username/consumer at consumer
+Warning: Using default username. You may login with `moon login` to store your username, or provide one with `--user <username>`.
+Warning: failed to create file symlink: consumer\README.md -> README.mbt.md. You may need to enable developer mode or have administrator privileges. 客户端没有所需的特权。 (os error 1314)
+
+$ moon add Xcsa-ee/moonrst@0.3.0
+[exit=0 elapsed=405071ms]
+Registry index cloned successfully
+Symbols updated successfully
+Downloading Xcsa-ee/moonrst@0.3.0
+Downloading moonbitlang/x@0.5.7
+```
+
+`consumer/moon.mod` 已写入：
+
+```toml
+import {
+  "Xcsa-ee/moonrst@0.3.0",
+}
+```
+
+说明：本次全新空 HOME 中 `https://mooncakes.io/git/index/` 克隆成功，不再出现此前本机 schannel 跳过记录；未发布 0.3.1。
 
 ## 0.2.2 历史证据（保留，不冒充 0.3.0）
 

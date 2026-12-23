@@ -182,6 +182,8 @@ python tests/engineering_check.py          # F7.1–F7.6 工程项自检
 
 **0.3.0 验证基线 `50fcccc`（第 43 条提交）**：2026-12-20 19:12:42 +08:00 在全新目录/无 `~/.moon` 缓存环境复跑：本地克隆到 `<fresh-repo>`，USERPROFILE/HOME/APPDATA/LOCALAPPDATA 指向新建空目录 `<fresh-home>`，依赖由 `moon update` 重新解析。**15 条命令（README 安装步骤 + 验证 + 示例 + 诊断样例）完整原始输出、退出码与耗时**见 [docs/verify-output.txt](docs/verify-output.txt)，全部 exit 0；`moon test --target wasm-gc` 与 `moon test` 均为 `Total tests: 150, passed: 150, failed: 0.`；`python tests/diff.py` 为 `37 passed, 0 failed, 2 skipped, 39 total`。
 
+**2026-12-22 当轮全新空 HOME + 匿名 clone 复跑（克隆 HEAD `0601210`，第 62 条提交）**：已把 GitHub 公开仓库重新 clone 到 `<fresh-repo>`，HOME/USERPROFILE/APPDATA/LOCALAPPDATA 指向新建空目录 `<fresh-home>`，按 README 15 条命令逐条执行，完整输出/退出码/耗时已追加到 [docs/verify-output.txt](docs/verify-output.txt) 新章节；15 条命令全部 exit 0（`moon test` 150/150、`tests/diff.py` 37 passed / 0 failed / 2 skipped / 39 total、CLI/工程自检与 5 个示例通过）。本机 `moon test --target native` 因缺 MSVC Build Tools 失败（exit=-1，原始错误见 verify-output），native 以 CI 最新 run `51062734975`（HEAD `0601210`，双 job success）为准，未写成已通过。
+
 | # | 命令 | 退出码 | 耗时 |
 |---|---|---|---|
 | 1 | `moon version` | 0 | 0.1s |
@@ -200,7 +202,7 @@ python tests/engineering_check.py          # F7.1–F7.6 工程项自检
 | 14 | `moon run examples/diagnostics` | 0 | 0.3s |
 | 15 | `moon run examples/fragment_api --target wasm-gc` | 0 | 0.3s |
 
-说明：`moon.mod` 的 `preferred_target = "wasm-gc"`，因此 `moon test` 走 wasm-gc；native 目标由 CI 的 native job 单独验证（见 [docs/ci-evidence.md](docs/ci-evidence.md)）。`moon fmt --check` 的 `LF will be replaced by CRLF` 是 `_build` 临时目录的 Git 行尾提示，不影响退出码 0。`tests/diff.py` 的 2 个 skipped 是 `15-date` 与 `19-roles-unknown`（错误路径：docutils 在 `report_level=5` 下不输出 system-message / 未注册角色退化为文本；本项目保留诊断节点，原因在脚本与 `tests/allowed-differences.md` 中写明），原始输出保留了 SKIP 行与汇总；`38-raw-url`、`39-contents-local-container` 为 project-only 通过项（已在脚本标注）。
+说明：`moon.mod` 的 `preferred_target = "wasm-gc"`，因此 `moon test` 走 wasm-gc；native 目标由 CI 的 native job 单独验证（最新 run `51062734975` 的 step 6 `moon test (native)` 为 success；历史 run `50643402465` 亦通过；见 [docs/ci-evidence.md](docs/ci-evidence.md)）。`moon fmt --check` 的 `LF will be replaced by CRLF` 是 `_build` 临时目录的 Git 行尾提示，不影响退出码 0。`tests/diff.py` 的 2 个 skipped 是 `15-date` 与 `19-roles-unknown`（错误路径：docutils 在 `report_level=5` 下不输出 system-message / 未注册角色退化为文本；本项目保留诊断节点，原因在脚本与 `tests/allowed-differences.md` 中写明），原始输出保留了 SKIP 行与汇总；`38-raw-url`、`39-contents-local-container` 为 project-only 通过项（已在脚本标注）。
 
 全新目录/无缓存复跑核心原始输出（完整 15 条见 `docs/verify-output.txt`）：
 
@@ -267,7 +269,8 @@ standalone starts with <!DOCTYPE html>: true
 
 仓库为 public（GitHub API 返回 `"private": false`，默认分支 `master`）。0.3.0 代码/测试验证基线为 `50fcccc`（2026-12-19，第 43 条提交；此前 0.2.2 历史基线保留如下）：
 
-- **当前 HEAD（验收基线）** `a14741b`（第 50 条提交）：run `50643402465`（run_number 44），`head_sha=a14741ba9523880dfdf8811c6ba0d93db6e9fa25`，`status=completed`、`conclusion=success`；`check / build / test (wasm-gc)`（job `156268477850`，`moon fmt --check`/`moon check --deny-warn`/`moon build`/`moon test`/路径检查全部 success）与 `build / test (native)`（job `156268477547`，build/test 全部 success）：<https://github.com/Xcsa-ee/moonrst/actions/runs/50643402465>。逐 job/step 见 [docs/ci-evidence.md](docs/ci-evidence.md)。
+- **最新 CI（HEAD `0601210`，第 62 条提交）**：run `51062734975`（run_number 45），`head_sha=0601210d1562afaef47f916d4c88cc52694a2b38`，`status=completed`、`conclusion=success`（`2026-12-22T12:54:58Z` 创建）；`check / build / test (wasm-gc)`（job `157662962301`，steps 1–10 与 20/21 全 success，含独立 step 6 `moon fmt --check` success）与 `build / test (native)`（job `157662961543`，steps 1–6 与 12/13 全 success，含 step 6 `moon test (native)` success）：<https://github.com/Xcsa-ee/moonrst/actions/runs/51062734975>。逐 job/step 见 [docs/ci-evidence.md](docs/ci-evidence.md)。
+- **验收基线（历史保留）** `a14741b`（第 50 条提交）：run `50643402465`（run_number 44），`head_sha=a14741ba9523880dfdf8811c6ba0d93db6e9fa25`，`status=completed`、`conclusion=success`；`check / build / test (wasm-gc)`（job `156268477850`，`moon fmt --check`/`moon check --deny-warn`/`moon build`/`moon test`/路径检查全部 success）与 `build / test (native)`（job `156268477547`，build/test 全部 success）：<https://github.com/Xcsa-ee/moonrst/actions/runs/50643402465>。逐 job/step 见 [docs/ci-evidence.md](docs/ci-evidence.md)。
 - **0.3.0 发布前基线（历史保留）** `4dfa599`（第 46 条提交）：run `50618849541`（run_number 41），`head_sha=4dfa59997c5244e6bcbc24f8e6cd9f2f6ef09e56`，`status=completed`、`conclusion=success`；`check / build / test (wasm-gc)`（job `156191653195`，check/fmt/build/test/路径检查全部 success）与 `build / test (native)`（job `156191653507`，build/test 全部 success）：<https://github.com/Xcsa-ee/moonrst/actions/runs/50618849541>。
 - **0.3.0 验证基线** `50fcccc`：run `50504372173`（run_number 38），`head_sha=50fcccca42bcca62aa3dfab691258021bdd2bc4d`，`status=completed`、`conclusion=success`；`check / build / test (wasm-gc)`（job `155834486386`，steps 1–10 与收尾 step 20/21 全部 success）与 `build / test (native)`（job `155834486118`，steps 1–6 与收尾 step 12/13 全部 success）：<https://github.com/Xcsa-ee/moonrst/actions/runs/50504372173>。逐 step 原文见 [docs/ci-evidence.md](docs/ci-evidence.md)。
 - **0.3.0 提交**：`ac367b9`（功能，第 42 条）：B1–B9 源码与旧测试期望更新；`50fcccc`（测试/fixture，第 43 条）：新增 B1–B9 fixture、`b_features_wbtest.mbt`、diff.py 更新；`dc7efbc`（发布准备，第 44 条）：同步 README/CHANGELOG/差异清单/证据并把 `moon.mod` 升至 0.3.0，run `50618297818` 双 job success（<https://github.com/Xcsa-ee/moonrst/actions/runs/50618297818>）。`dc7efbc` 及之后的版本/证据文档提交不改 `src/`、`cmd/`、`tests/`（其中 `a4913d5`→`a14741b` 的 3 条仅 docs/README/CHANGELOG 提交也不改 `src/`、`cmd/`、`tests/`）。
@@ -275,7 +278,7 @@ standalone starts with <!DOCTYPE html>: true
 
 ## 开发时间线与提交说明
 
-开发时间线（`git log --date=short`，+0800 本地日期）：2026-12-06 00:23 至 2026-12-19。0.3.0 验证基线 `50fcccc` 为第 43 条提交；其后版本/证据文档提交在 git log 单列，不改代码。历史 0.2.2 时期共 40 条（`b31eeeb`）并在其后有第 41 条文档收尾 `06dd16d`。没有倒签日期，也没有改写历史。
+开发时间线（`git log --date=short`，+0800 本地日期）：2026-12-06 00:23 至 2026-12-22（截至本轮整改前 HEAD `0601210` 共 62 条；2026-12-22 单日 12 条均为 docs/验收证据提交）。0.3.0 验证基线 `50fcccc` 为第 43 条提交；其后版本/证据文档提交在 git log 单列，不改代码。历史 0.2.2 时期共 40 条（`b31eeeb`）并在其后有第 41 条文档收尾 `06dd16d`。没有倒签日期，也没有改写历史。
 
 **如实说明提交分布**：项目在本地从零实现，首日（12-06）完成 L1–L4 主链路后一次性推送 14 条；随后按对拍失败和验收意见逐条修复，12-07、12-08、12-12、12-13、12-17、12-18 有集中修复/证据提交。按验收反馈 0.3.0 起改为按功能/测试/证据分离的小步提交：`ac367b9`（B1–B9 实现）→ `50fcccc`（fixture 与单测）→ 后续文档/发布证据提交；没有拆分空提交，也未改写旧历史。
 
@@ -303,6 +306,10 @@ standalone starts with <!DOCTYPE html>: true
 
 旧 0.2.2 时期 22 条中 17 条为功能与工程实质变更；`6a3817b` 之后至 `06dd16d` 的 19 条主要为文档/示例/CI 记录提交（`e5f316b`、`784c863`、`ee2d24f`、`926bc4f`、`0e8f7dc`、`7aea8d3`、`43b0749`、`266f7d5`、`79a0960`、`3ea9dc5`、`bc181b5`、`7538e0a`、`a26abc4`、`2c4b41b`、`f81b2f4`、`d7e838d`、`f77630c`、`b31eeeb`、`06dd16d`）。0.3.0 起功能提交（`ac367b9`）与测试/fixture 提交（`50fcccc`）分离，版本/证据文档提交另列。
 
+**截至 2026-12-22 本轮整改前共 62 条提交**：实质功能提交 17 条（0.2.2 时期口径），另 0.3.0 有功能提交 `ac367b9` 与测试/fixture 提交 `50fcccc` 2 条；其余 43 条为文档/证据/发布/CI 记录提交（其中 2026-12-22 单日 12 条全部为 `docs(acceptance)` 提交，无代码改动）。
+
+**2026-12-22 单日 12 条 docs 提交与验收项对应**：`6959cca` 报名凭证复核（项1，维持未提供）；`9b3d8a4` 验收基线 CI 记录（项2）；`7a73aad`/`a55898a`/`fc6f98e` 0.3.0 发布口径与 README 快照差异（项3）；`48c90d1` 演示基线口径（项4）；`44fda22` 申报书同步与整改索引（项5）；`0af7e31` 第三方依赖声明（项6）；`617c665` 提交约定（项7）；`1a36cab` 验证能力证据（项8）；`7e9a048` 复跑证据与章程边界复核（项8/章程口径）；`0601210` 依赖边界措辞（项6/边界）。截至本轮前 GitHub 上 Issue 仅 #1/#2/#5、PR 仅 #3/#4/#6，均为 12-12/12-17 的文档类记录，未补造历史；今后如继续开发，功能改动必须配套新 Issue/PR 并保留真实日期。
+
 **真实处理记录**（GitHub API 实测均在 2026-12-12T15:07Z 创建，早于验收/合并，未倒签）：
 
 | 记录 | 标题 | 状态（API 时间） | 链接 |
@@ -318,13 +325,13 @@ Issue #1/#2 与 PR #3 均创建于 2026-12-12 15:07 UTC（北京时间 23:07）�
 - **mooncakes 已发布 0.3.0**（包页面 <https://mooncakes.io/docs/Xcsa-ee/moonrst>，2026-12-20T15:12:28Z，`latest_version=0.3.0`、`build_status=success`）。
 - 发布过程：`moon publish` CLI 在打包与解包检查通过后上传失败（`send failed because receiver is gone`），改用同一认证 token 与同一 `_build/publish/Xcsa-ee-moonrst-0.3.0.zip` 通过 `https://mooncakes.io/api/v0/publish` 的 multipart 接口完成发布（返回 `200 {"status":"ok"}`）。
 - 全新工程验证：新目录 `moon new consumer` + `moon add Xcsa-ee/moonrst@0.3.0` 后 `moon build --target wasm-gc` / `moon run cmd/main --target wasm-gc` 通过（输出 `<p>Hello <em>world</em></p>` 与列表）。完整记录、历史 0.2.2 证据与剩余待补项见 [docs/publish-evidence.md](docs/publish-evidence.md)。
-- 包页 README 快照与仓库 README 的差异范围已登记（发布时快照与当前仓库文档在「CI、仓库公开性与基线口径」「开发时间线与提交说明」「发布证据」「演示与证据范围」4 个文档段落措辞不同；无功能/API/安装/使用/支持范围差异；不发布 0.3.1），见 [docs/publish-evidence.md](docs/publish-evidence.md) 与 [docs/charter-discrepancies.md](docs/charter-discrepancies.md) §4。
+- 包页 README 快照与仓库 README 的差异范围已登记（发布时快照与当前仓库文档在「验证命令与实测输出」「CI、仓库公开性与基线口径」「开发时间线与提交说明」「发布证据」「演示与证据范围」5 个文档段落措辞不同；无功能/API/安装/使用/支持范围差异；不发布 0.3.1），见 [docs/publish-evidence.md](docs/publish-evidence.md) 与 [docs/charter-discrepancies.md](docs/charter-discrepancies.md) §4。
 
 ## 演示与证据范围
 
-- **演示/录屏基线 `a4913d5`（第 47 条），当前 HEAD `a14741b`（第 50 条），其后 3 条仅 docs 提交、不改 `src/`、`cmd/`、`tests/`（2026-12-20 22:48 +08:00 录制）**：`docs/demo-recording-0.3.0.mp4` 为演示基线 `a4913d5` 实际终端窗口录屏（991×518，70 帧 × 1 fps，经 PrintWindow 逐帧采集，无剪辑），画面顺序为：`git rev-parse HEAD`（首帧显示 `a4913d5bcdbe7d0719515853a659816e38b76f53`）→ `moon test --target wasm-gc`（`Total tests: 150, passed: 150, failed: 0.`）→ `sh examples/single.sh` → `sh examples/batch.sh` → `sh examples/batch_fragment.sh` → `moon run examples/diagnostics` → `python tests/diff.py`（`37 passed, 0 failed, 2 skipped, 39 total`）→ `moon run examples/fragment_api --target wasm-gc`。范围：仅终端命令段，不含浏览器与 CI 页面。
+- **演示/录屏基线 `a4913d5`（第 47 条），当前 HEAD `0601210`（第 62 条），其间提交仅 docs/README/CHANGELOG、不改 `src/`、`cmd/`、`tests/`（2026-12-20 22:48 +08:00 录制）**：`docs/demo-recording-0.3.0.mp4` 为演示基线 `a4913d5` 实际终端窗口录屏（991×518，70 帧 × 1 fps，经 PrintWindow 逐帧采集，无剪辑），画面顺序为：`git rev-parse HEAD`（首帧显示 `a4913d5bcdbe7d0719515853a659816e38b76f53`）→ `moon test --target wasm-gc`（`Total tests: 150, passed: 150, failed: 0.`）→ `sh examples/single.sh` → `sh examples/batch.sh` → `sh examples/batch_fragment.sh` → `moon run examples/diagnostics` → `python tests/diff.py`（`37 passed, 0 failed, 2 skipped, 39 total`）→ `moon run examples/fragment_api --target wasm-gc`。范围：仅终端命令段，不含浏览器与 CI 页面。
 - **演示基线浏览器渲染截图（当前 HEAD 仅 docs 提交，不改渲染结果）**：`docs/demo-browser-hello-0.3.0.png`（2026-12-20，Edge 打开 `examples/output/hello.html` 的实际截图，1256×808，可见标题、行内标记、列表与代码块）。
-- **演示基线 CI 页面截图**：`docs/demo-ci-run-0.3.0.png`（2026-12-20，演示基线 `a4913d5` 的 run `50638421509`，页面显示 Success 与两个 job 绿色通过；当前 HEAD `a14741b` 的 run `50643402465` 见 [docs/ci-evidence.md](docs/ci-evidence.md)）。
+- **演示基线 CI 页面截图**：`docs/demo-ci-run-0.3.0.png`（2026-12-20，演示基线 `a4913d5` 的 run `50638421509`，页面显示 Success 与两个 job 绿色通过；当前 HEAD `0601210` 的 run `51062734975` 双 job success，历史 run `50643402465` 亦通过，见 [docs/ci-evidence.md](docs/ci-evidence.md)）。
 - **历史材料（仅存档，不作当前证据）**：`docs/demo-recording.mp4`（2026-12-13，基线 `6a3817b`）、`docs/demo-browser-hello.jpg`、`docs/demo-ci-run.jpg`（2026-12-17，基线 `2c4b41b`）、`docs/demo-synthetic-not-recording.mp4`（旧合成视频，非桌面录制，已移出证据引用）。
 - 0.3.0 验证基线 `50fcccc` 的终端操作路径已于 2026-12-20 19:12:42 +08:00 在全新目录/无缓存环境实际执行，原始输出与耗时记录在 [docs/verify-output.txt](docs/verify-output.txt)（文本证据）。
 - 官网“参赛必读”截图（`docs/demo-official-must-read*.jpg`，2026-12-17）与章程口径差异单列说明见 [docs/charter-discrepancies.md](docs/charter-discrepancies.md)。

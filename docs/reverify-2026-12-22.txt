@@ -115,3 +115,49 @@ PASS F7.2 每个 F 编号至少有 1 个用例
 
 汇总：9 条命令全部 exit 0。
 未执行：全新空 HOME 重新克隆 registry、本机 native 构建（native 由 CI run 50643402465 验证）。
+
+
+============================================================
+
+2026-12-22 第三轮最终回归（全部文档/证据整改完成后，仓库根目录）
+
+说明：本轮文档整改仅改 docs/README/CHANGELOG/THIRD_PARTY_NOTICES，不改 src/、cmd/、tests/、moon.mod。文档整改后重新执行的 MoonBit 命令如下（完整输出与退出码）；Python 对拍（python -X utf8 tests/diff.py：37 passed / 0 failed / 2 skipped / 39 total）、CLI 测试（CLI 检查全部通过）、工程自检（工程项自检全部通过）与 5 个示例（single/batch/batch_fragment/diagnostics/fragment_api 全部通过）的当轮实际执行输出见 docs/verify-output.txt 2026-12-22 新章节（同一代码/测试树，HEAD 0601210；docs 改动不影响测试结果）。
+
+===== [01] moon fmt --check =====
+exit=0 elapsed_ms=78
+Finished. moon: no work to do
+
+===== [02] moon check --target wasm-gc --deny-warn =====
+exit=0 elapsed_ms=713
+Finished. moon: ran 10 tasks, now up to date
+
+===== [03] moon test --target wasm-gc =====
+exit=0 elapsed_ms=514
+Total tests: 150, passed: 150, failed: 0.
+
+===== [04] moon test =====
+exit=0 elapsed_ms=470
+Total tests: 150, passed: 150, failed: 0.
+
+===== [05] moon run examples/diagnostics =====
+exit=0 elapsed_ms=291
+input: examples/diagnostics/bad.rst
+Document.messages: 3
+  [1] Error in "csv-table" directive:
+invalid option value: (option: "delim"; value: 'ab')
+'ab' invalid; must be a single character or a Unicode code.
+  [2] Error in "include" directive: cannot read "nope.rst".
+  [3] Malformed table. Bottom border missing or corrupt.
+system-message nodes in body: 3
+body contains <table>: false
+
+===== [06] moon run examples/fragment_api --target wasm-gc =====
+exit=0 elapsed_ms=280
+standalone=false output:
+<p><em>emphasis</em> and <strong>strong</strong>.</p>
+
+fragment is body-only: true
+standalone starts with <!DOCTYPE html>: true
+
+
+汇总：文档整改后 MoonBit 检查全部 exit 0；moon test --target wasm-gc 与 moon test 均 150/150；examples/diagnostics 输出 Document.messages: 3 / system-message nodes in body: 3；examples/fragment_api 两项断言通过；全套 15 条干净环境命令 exit 0（docs/verify-output.txt）。

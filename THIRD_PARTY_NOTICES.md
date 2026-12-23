@@ -4,7 +4,7 @@
 
 **结论**：本项目未复制、未移植、未内嵌下列参考上游项目的任何源代码、样式表或 DTD 等资源文件；全部 MoonBit 代码按 reStructuredText 规范与实测输出重写。因此本项目不是这些参考项目的衍生作品，也不附带其版权声明；下列信息用于透明披露参考关系与许可证来源。唯一第三方模块依赖 `moonbitlang/x@0.5.7` 按 Apache-2.0 使用，未修改其源码；该依赖为 MoonBit 模块，不引入 Python/JS/外部进程等运行时。
 
-**测试数据声明**：`tests/fixtures/*.rst` 与 `tests/fixtures/*.html` 均为本项目自写（按 reStructuredText 规范与 docutils 0.23.1 实测输出整理），不含第三方测试数据或复制的上游文件；`tests/diff.py` 仅在开发/测试期调用本机 docutils 生成对比基准，不随包发布。
+**测试数据声明**：`tests/fixtures/*.rst` 与 `tests/fixtures/*.html` 均为本项目自写、无第三方测试数据（按 reStructuredText 规范与 docutils 0.23.1 实测输出整理，不含第三方测试数据或复制的上游文件）；`tests/diff.py` 仅在开发/测试期调用本机 docutils 生成对比基准，不随包发布。
 
 ## 1. Docutils 0.23.1
 

@@ -1,6 +1,6 @@
 # 开发与验证能力证据（按《MoonBit 黑客松大赛章程》4.3 第 4 项）
 
-> 2026-12-25 复核：当前 `moon test --target wasm-gc` 为 154/154（新增 `src/rst/acceptance_audit_wbtest.mbt` 4 条）；最新通过 CI run `51727885463`（head `9600cbc`）。本文第 2/3 节中 2026-12-22 的 150/150、run `50643402465` 等为历史记录，保留供追溯；第 1 节已按“不做自评加分”重写。
+> 2026-12-25 复核：当前 `moon test --target wasm-gc` 为 154/154（新增 `src/rst/acceptance_audit_wbtest.mbt` 4 条）；最新通过 CI run `51775683511`（head `83605e1`）。本文第 2/3 节中 2026-12-22 的 150/150、run `50643402465` 等为历史记录，保留供追溯；第 1 节已按“不做自评加分”重写。
 
 整理时间：2026-12-22（Asia/Shanghai）。验收基线：HEAD `a14741b`（第 50 条提交）、`moon test` 150/150、`tests/diff.py` 37 passed / 0 failed / 2 skipped / 39 total、mooncakes `Xcsa-ee/moonrst` 0.3.0（`created_at=2026-12-20T15:12:28Z`、`build_status=success`）、CI run `50643402465` 双 job success；2026-12-22 文档整改后复跑结果见第 3 节与 `docs/reverify-2026-12-22.txt`。
 

@@ -1,0 +1,62 @@
+> 验收基准说明：本文件为 `moonrst-项目申报书.md` 的脱敏版本（真实姓名与联系方式已移除），存入仓库 `docs/` 供验收核对；原始含个人信息版本仅在仓库外工作区，不纳入 Git。修订 diff 见 `docs/proposal-revision-diff.md`。
+
+# moonrst 项目申报书
+
+**项目名称**：moonrst — 纯 MoonBit 的 reStructuredText 解析器与 HTML5 渲染器
+**参赛者**：已脱敏（真实姓名与联系方式不保留在仓库）
+**项目方向**：MoonBit 文档处理基础库 / 通用性文本基础设施
+**GitHub 仓库**：https://github.com/Xcsa-ee/moonrst （原申报时 20 个有效提交；后续真实提交记录见 CHANGELOG 与 Git 历史）
+**包地址**：https://mooncakes.io/docs/Xcsa-ee/moonrst （最新 0.3.1，2026-12-25T10:59:07Z 发布；0.3.0 为 2026-12-20T15:12:28Z）　**许可证**：Apache-2.0
+**性质**：原创实现（非移植；参考 docutils 行为与 rust-rst 分层）
+**目标规范**：reStructuredText Markup Specification，以 docutils 0.23.1 的解析与 HTML5 输出行为为实现基准。
+
+## 一、项目简介
+
+以纯 MoonBit 实现 RST 解析与 HTML5 渲染：输入 RST 文本，输出与 docutils html5 writer 结构一致的 HTML。不依赖 Python、不调用外部进程、不引入非 MoonBit 代码。提供库 API（`to_html`／`parse`／`render_document`）与 `rst2html` 命令行，wasm-gc 与 native 双目标可运行。**通用性**：只处理文本、不绑定业务领域，是文档站、README 预览、IDE 插件的共同底座。
+
+## 二、价值与生态定位
+
+**痛点**：RST 是 Python 文档生态与大量开源项目 README 的事实标准。MoonBit 侧处理 RST 只能调 Python/docutils 子进程或内嵌 JS 虚拟机跑 docutils.js——前者有运行时与部署负担，后者有性能与安全成本，且都失去 MoonBit 的类型检查与跨平台能力。
+
+**缺口**：按 mooncakes.io 检索口径，相关模块仅有 `bobzhang/codemirror/modes/rst`（语法高亮）与 `PingGuoMiaoMiao/docmunch/md`（格式转换），未见独立的 RST 解析 + HTML 渲染实现。它重要在所有 RST 上层工具都依赖这个底座。
+
+**优势**：纯 MoonBit、零外部运行时；以 docutils 0.23.1 为基准逐 token 差分对拍（当前 39 个 fixture；原申报时 31 个），而非凭经验仿写；L1→L4 分层使每层可独立测试替换。
+
+## 三、预期使用场景（完整）
+
+1. **静态文档站生成**：CI 中调用 `moon run cmd/rst2html --target wasm-gc -- doc.rst --fragment`（打包后可执行名为 `rst2html`；实际脚本见 `examples/scenario_1/run.sh`）批量转 HTML5 片段嵌入模板，构建机无需部署 Python + docutils。
+2. **流水线批量转换**：`rst2html <in.rst> [-o out.html]` 配合 `examples/batch.sh` 递归转换目录，读写失败均非零退出，可直接接入 CI 判定。
+3. **应用内即时渲染**：IDE 插件或 README 预览器调用 `@rst.to_html(source, standalone=false)` 本地渲染，无需子进程；`parse()` 另返回文档树与诊断用于错误提示。
+
+## 四、拟实现的核心功能（已交付）
+
+- **L1**：行切分、CRLF/CR 归一、BOM 剥离、制表符 8 列展开、公共缩进剥离。
+- **L2 块级与显式**：节与标题、段落、各类列表、块引用、行块、字面块、doctest、表格；注释、链接目标、脚注引文、替换定义、指令分派。
+- **L2 指令**：9 种提示块及 `admonition`／`image`／`figure`／`code`／`table`／`csv-table`／`list-table`／`contents`／`sectnum`／`class`／`header`／`footer`／`title`／`line-block`／`default-role`／`role`／`raw`／`target-notes`／`unicode`／`meta`。
+- **L2 行内**：强调加粗、行内字面、解释文本与角色、命名/匿名/内联引用、脚注引文引用、替换引用、上下标、转义、未闭合恢复；**行内标记按规范不嵌套**。
+- **L3**：替换展开（深度 8）、引用解析、脚注编号与符号序列、目录、节编号、target-notes 反向脚注。
+- **L4**：标签与类名映射、`& < >` 转义、standalone/fragment、class/id、colspan/rowspan、诊断渲染、`meta` 写入 head。
+- **工程**：当前 154 单测、39 fixture（原申报时 129 单测、31 fixture，已按实际仓库更新）、CLI 端到端、工程自检、双 job CI、示例、Apache-2.0。
+
+## 五、交付范围与阶段性未完成项
+
+**5.1 最终范围（完整兼容，无例外）**——达成节点 **0.3.0**：完成 5.2 阶段 1 后，对 reStructuredText Markup Specification 完整兼容，**规范不兼容项 0 条**。允许保留的差异仅限 `tests/allowed-differences.md` 的 A 类（15 条）：合法输入下结构等价、仅锚点 id 或标签形态不同，以及错误恢复策略差异，每条均登记。
+
+**5.2 阶段性未完成（B 类 9 项，非规范不兼容）——已于 0.3.0 全部实现（原计划分 0.3.0/0.4.0/0.5.0 三阶段，实际提前在 0.3.0 交付）**：**阶段 1（0.3.0）**：`include`（只读、限定根目录、拒绝路径穿越的受控版本）、`raw :file:`、指令 `:class:` 挂载；**阶段 2（原 0.4.0，已提前至 0.3.0）**：`contents :backlinks:` 回链、`:local:` 容器层级、docinfo 提升、`.. title::` 呈现对齐；**阶段 3（原 0.5.0，已提前至 0.3.0）**：`raw :url:`、替换定义内 `date`（宿主注入时钟）。验证见 README 的 B1–B9 完成清单、`src/rst/b_features_wbtest.mbt` 与 fixture 32–39。
+
+## 六、实现路径与技术理解
+
+常见路径：①逐行正则流式输出——快但无法处理嵌套与跨行，正确性不可收敛；②直接移植 docutils 源码——受 Python 运行时语义束缚，许可状态亦不清；③按状态机构建文档树再渲染。本项目选③：L1 预处理 → L2 参照 docutils 三态机解析成文档树 → L3 变换 → L4 渲染（分层参考 rust-rst）。独到之处是"先让结构解析正确，再谈输出"：建立 46 种节点标签、逐 token 对拍与多类工具脚本，差异显式登记而非静默吞掉。
+
+## 七、参考说明（非移植）
+
+未移植任何源码，全部 MoonBit 代码按规范与实测输出重写。参考仅用于行为与结构对齐：**docutils 0.23.1**（Python，RST 事实标准）为行为与 HTML 基准；**flying-sheep/rust-rst**（https://github.com/flying-sheep/rust-rst ，MIT OR Apache-2.0 双许可）仅参考 parser → document_tree → renderer 分层。
+
+## 八、验收状态（实测）
+
+原申报时：20 个有效提交、CI 双 job success、`test` 129/129、`diff.py` 29 PASS + 2 SKIP / 31、消费方仅依赖 mooncakes 0.2.1（数据保留为历史）。
+2026-12-25 按实际仓库核对更新：真实提交历史继续保留（未 squash/rebase，新增提交见 CHANGELOG 与 `git log`）；`moon test --target wasm-gc` 154/154；`tests/diff.py` 37 passed / 0 failed / 2 skipped / 39 total；已完成 CI run `51727885463`（HEAD `9600cbc`，双 job success），后续改动重跑的新 run 见 README；mooncakes 0.3.1 已于 2026-12-25T10:59:07Z 发布（`latest_version=0.3.1`、`build_status=success`，tag `v0.3.1` 指向发布后 HEAD）；0.3.0 与当前 HEAD 差异仅新增测试/场景/文档，`src/` 生产代码与 `cmd/` 未变；当前 HEAD 演示录屏**待执行**；干净环境克隆复跑输出已回填 README。
+
+## 九、修订记录（2026-12-25）
+
+按仓库实际状态同步更新：提交数口径、包版本（0.2.1→0.3.0→0.3.1 已发布）、fixture 数（31→39）、单测数（129→154）、场景 1 实际入口命令、B1–B9 已于 0.3.0 全部实现、rust-rst 双许可写法、验收状态数据。未删减任何功能承诺，未把待执行项写成已完成；逐条比对见仓库 `docs/proposal-vs-repo-2026-12-25.md`。本申报书含个人信息，仅保存在仓库外工作区，不纳入 Git 提交或 GitHub 推送。

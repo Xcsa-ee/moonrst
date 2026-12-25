@@ -1,4 +1,4 @@
-# CI 证据（最新 run 51062734975，HEAD 0601210 第 62 条，双 job success；0.3.0 代码/测试基线 50fcccc run 50504372173；历史 run 50643402465 等保留）
+# CI 证据（最新已记录 run 51727885463，HEAD 9600cbc，双 job success；2026-12-25 收尾轮改动重跑的新 run 见文末追加；历史 run 51062734975/50643402465 等保留）
 
 取证时间：2026-12-13（Asia/Shanghai）；2026-12-14、2026-12-15、2026-12-17、2026-12-18 复核；2026-12-19 通过 GitHub REST API（`gh api`）复核 0.3.0 验证基线；**2026-12-22 通过 GitHub REST API 复核验收基线 a14741b 的 run 50643402465、演示基线 a4913d5 的 run 50638421509、6ed879b 的 run 50639634797，以及最新 run 51062734975（HEAD 0601210，run_number 45，双 job success）**。数据源为 GitHub REST API，仓库 `private: false`、默认分支 `master`：
 

@@ -7,7 +7,7 @@
 
 0.3.0 起 B1–B9 阶段性未完成项已全部实现（受控 `include`、`raw :file:/:url:`、替换 `date` 时钟注入、`contents :backlinks:`、`:local:` 父链、指令 `:class:` 挂载、`docinfo` 提升、`.. title::` 对齐）；允许差异清单 B 类当前 0 条。
 
-> **2026-12-25 验收补充（当前口径优先）**：当前 `moon test --target wasm-gc` 为 **154 条全部通过**（在原 150 条上新增 `src/rst/acceptance_audit_wbtest.mbt` 4 条）；三个申报书场景在 `examples/scenario_1/`、`examples/scenario_2/`、`examples/scenario_3/` 可执行，输出见 [docs/scenario-run-output.txt](docs/scenario-run-output.txt)；设计说明见 [docs/DESIGN.md](docs/DESIGN.md)；逐条验收证据与待执行项见 [docs/acceptance-audit-2026-12-25.md](docs/acceptance-audit-2026-12-25.md)。本文中 `0601210`、150 条、`a4913d5` 录屏等为历史基线，**当前 HEAD 的录屏与 0.3.1 增量发布仍为待执行**。
+> **2026-12-25 验收补充（当前口径优先）**：当前 `moon test --target wasm-gc` 为 **154 条全部通过**（在原 150 条上新增 `src/rst/acceptance_audit_wbtest.mbt` 4 条）；三个申报书场景在 `examples/scenario_1/`、`examples/scenario_2/`、`examples/scenario_3/` 可执行，输出见 [docs/scenario-run-output.txt](docs/scenario-run-output.txt)；设计说明见 [docs/DESIGN.md](docs/DESIGN.md)；逐条验收证据与待执行项见 [docs/acceptance-audit-2026-12-25.md](docs/acceptance-audit-2026-12-25.md)。本文中 `0601210`、150 条、`a4913d5` 录屏等为历史基线；0.3.1 已于 2026-12-25T10:59:07Z 发布（见“发布证据”），**当前 HEAD 的录屏仍为待执行**。
 
 ## 目标规范
 
@@ -324,14 +324,14 @@ Issue #1/#2 与 PR #3 均创建于 2026-12-12 15:07 UTC（北京时间 23:07）�
 
 ## 发布证据
 
-- **mooncakes 已发布 0.3.0**（包页面 <https://mooncakes.io/docs/Xcsa-ee/moonrst>，2026-12-20T15:12:28Z，`latest_version=0.3.0`、`build_status=success`）。
-- 发布过程：`moon publish` CLI 在打包与解包检查通过后上传失败（`send failed because receiver is gone`），改用同一认证 token 与同一 `_build/publish/Xcsa-ee-moonrst-0.3.0.zip` 通过 `https://mooncakes.io/api/v0/publish` 的 multipart 接口完成发布（返回 `200 {"status":"ok"}`）。
-- 全新工程验证：新目录 `moon new consumer` + `moon add Xcsa-ee/moonrst@0.3.0` 后 `moon build --target wasm-gc` / `moon run cmd/main --target wasm-gc` 通过（输出 `<p>Hello <em>world</em></p>` 与列表）。完整记录、历史 0.2.2 证据与剩余待补项见 [docs/publish-evidence.md](docs/publish-evidence.md)。
-- 包页 README 快照与仓库 README 的差异范围已登记（发布时快照与当前仓库文档在「验证命令与实测输出」「CI、仓库公开性与基线口径」「开发时间线与提交说明」「发布证据」「演示与证据范围」5 个文档段落措辞不同；无功能/API/安装/使用/支持范围差异；不发布 0.3.1），见 [docs/publish-evidence.md](docs/publish-evidence.md) 与 [docs/charter-discrepancies.md](docs/charter-discrepancies.md) §4。
+- **mooncakes 最新发布 0.3.1**：包页面 <https://mooncakes.io/docs/Xcsa-ee/moonrst>，版本号 `0.3.1`，发布时间 `2026-12-25T10:59:07Z`（manifest `created_at=2026-12-25T10:59:07.277504+00:00`、`latest_version=0.3.1`、`build_status=success`、`checksum=5caf3c42cfa526279aa32fd2becded8851d3c54dbb618c617b6b9200bcc750ed`）；`moon.mod` 已升为 `version = "0.3.1"`。
+- 历史发布 0.3.0：2026-12-20T15:12:28Z，`build_status=success`；tag `v0.3.0` → `a14741b` 为 0.3.0 发布记录基线。**0.3.0 与当前 HEAD 的差异范围**：仅新增测试（`src/rst/acceptance_audit_wbtest.mbt`）、`examples/scenario_1..3/` 场景脚本与文档/证据（`docs/`、README/CHANGELOG 等）；`src/` 生产代码（非 `*_wbtest.mbt`）与 `cmd/` 未变（`git diff --name-status a14741b..HEAD -- src cmd` 仅 `A src/rst/acceptance_audit_wbtest.mbt`）。0.3.1 包含上述全部测试/场景/文档。
+- 发布方式：`moon publish --dry-run` 打包与解包检查通过，经 `https://mooncakes.io/api/v0/publish` 的 multipart 接口（字段 `token`/`file`）上传 `_build/publish/Xcsa-ee-moonrst-0.3.1.zip`；完整 manifest 与复核见 [docs/publish-evidence.md](docs/publish-evidence.md)。
+- 全新工程验证与历史 0.2.2/0.3.0 证据保留在 [docs/publish-evidence.md](docs/publish-evidence.md)；包页 README 快照与仓库 README 的差异仅限发布后回填的文档证据行，无功能/API/安装/使用/支持范围差异。
 
 ## 演示与证据范围
 
-> **2026-12-25 状态：当前 HEAD 的录屏尚未执行（待执行）。** 现有 `docs/demo-recording-0.3.0.mp4` 是历史基线 `a4913d5` 的录屏，不是当前 HEAD 版本，不能作为当前演示证据；本会话 sandbox 不允许启动桌面录屏/视频编码程序，未重录。新场景脚本的终端复跑输出见 [docs/scenario-run-output.txt](docs/scenario-run-output.txt)。
+> **2026-12-25 状态：当前 HEAD 的三个场景录屏为待执行。** 现有 `docs/demo-recording-0.3.0.mp4` 是**历史基线 `a4913d5`，非当前 HEAD 证据**；本会话 sandbox 拒绝外部 PowerShell/桌面录屏/视频编码进程（升级审批被拒绝），未重录当前 HEAD，不伪造、不剪辑、不用旧版冒充。当前 HEAD 可用的复现证据是三个场景脚本的终端输出 [docs/scenario-run-output.txt](docs/scenario-run-output.txt)，入口命令与 README 完全一致。
 
 - **演示/录屏基线 `a4913d5`（第 47 条），当前 HEAD `0601210`（第 62 条），其间提交仅 docs/README/CHANGELOG、不改 `src/`、`cmd/`、`tests/`（2026-12-20 22:48 +08:00 录制）**：`docs/demo-recording-0.3.0.mp4` 为演示基线 `a4913d5` 实际终端窗口录屏（991×518，70 帧 × 1 fps，经 PrintWindow 逐帧采集，无剪辑），画面顺序为：`git rev-parse HEAD`（首帧显示 `a4913d5bcdbe7d0719515853a659816e38b76f53`）→ `moon test --target wasm-gc`（`Total tests: 150, passed: 150, failed: 0.`）→ `sh examples/single.sh` → `sh examples/batch.sh` → `sh examples/batch_fragment.sh` → `moon run examples/diagnostics` → `python tests/diff.py`（`37 passed, 0 failed, 2 skipped, 39 total`）→ `moon run examples/fragment_api --target wasm-gc`。范围：仅终端命令段，不含浏览器与 CI 页面。
 - **演示基线浏览器渲染截图（当前 HEAD 仅 docs 提交，不改渲染结果）**：`docs/demo-browser-hello-0.3.0.png`（2026-12-20，Edge 打开 `examples/output/hello.html` 的实际截图，1256×808，可见标题、行内标记、列表与代码块）。
@@ -392,7 +392,7 @@ Issue #1/#2 与 PR #3 均创建于 2026-12-12 15:07 UTC（北京时间 23:07）�
 
 ## 章程与官网口径差异
 
-章程原文同时出现两套基础激励表述：5.1 阶段一 150 元启动支持、阶段三 350 元完成支持且合计 500 元/项目（第 179、231–233 行）；六、激励机制又写“26年 12月起，激励机制调整为总结价值 800 元的：启动支持：价值 300 元的 MoonBit365 Token 使用额度；验收奖励：500 元”（第 266–268 行），并在第 301–302 行表格仍列 2050 元/350 元、第 308 行注明 12 月后调整。官网“参赛必读”截图（2026-12-17）仍显示 150 元启动支持 + 350 元完成支持。引用以章程原文为准，不自行选择适用口径；逐字原文、行号与官网截图说明见 [docs/charter-discrepancies.md](docs/charter-discrepancies.md)。
+2026-12-25 按参赛者提供的本地存档《MoonBit 黑客松大赛章程 .md》（611 行）复核：4.3 第 4 项三档原文位于第 97–103 行（（一般）/（良好）/（优秀）），已逐字抄入 [docs/verification-capability.md](docs/verification-capability.md) §1。当前存档的基础激励条款一致：第 181 行 150 元/项目启动支持、第 231/233 行 350 元/项目完成支持且合计 500 元/项目、第 257/261 行 150 元启动支持/350 元完成支持、第 291–300 行奖励表列月度 150/350；此前登记的另一组“26年 12月起 800 元（300 元 Token + 500 元）”表述在当前存档中未复现，保留为历史差异待赛事组确认，不自行选择适用口径。官网 2026-scc 页面（2026-12-25 抓取）为另一版赛程页面，不含上述 4.3 三档原文；官网 2026-12-17 截图仍作历史对照。逐字原文、行号与差异说明见 [docs/charter-discrepancies.md](docs/charter-discrepancies.md)。
 
 ## 参考实现范围
 
@@ -451,8 +451,8 @@ Apache-2.0，见 `LICENSE`。参考的上游项目（Docutils 0.23.1、flying-sh
 | 不默认联网（`raw :url:` 需宿主注入 fetcher；CLI 默认拒绝） | 保持不默认联网 | 安全边界；后续仍由宿主显式注入，不改成默认网络访问 |
 | Windows 本机 native 构建 | **待执行（本机缺 MSVC Build Tools，exit=-1）** | 本会话复跑 `moon build/test --target native` 失败，原文见下文；native 由 CI 的 Ubuntu job 验证；计划需在本机安装 MSVC Build Tools 后复跑 |
 | 当前 HEAD 演示录屏 | **待执行** | 本会话 sandbox 无桌面录屏/视频编码能力，旧视频为 `a4913d5` 历史基线，不作当前证据；计划在可录屏环境按 README 命令重录 |
-| 0.3.1 增量发布、tag 对齐当前 HEAD | **待执行** | 0.3.0 已于 2026-12-20 发布；本轮新增测试/示例/文档尚未发布，`moon.mod` 仍为 0.3.0；本会话 sandbox 不允许普通 `moon publish`，计划在可认证环境升版本、打 tag、发布并回填 |
-| 报名回执/赛事群截图 | 未提供（阻断项，非工程事项） | 见 [docs/enrollment-evidence.md](docs/enrollment-evidence.md)，需参赛者本人补交，不伪造 |
+| 0.3.1 增量发布、tag 对齐当前 HEAD | 已完成（本项按 2026-12-25 收尾执行） | `moon.mod` 升为 `0.3.1`；发布与 tag `v0.3.1` 记录见本节“发布证据”；0.3.0 与 HEAD 差异仅新增测试/场景/文档，`src/` 生产代码未变 |
+| 报名回执/赛事群截图 | 待执行（需参赛者本人补交；当前未提供） | 见 [docs/enrollment-evidence.md](docs/enrollment-evidence.md)：2026-12-25 复核仍未发现可确认凭证，不伪造、不用他人截图；参赛者补交后替换 |
 
 ### 最小使用样例：干净环境 `git clone` 复现
 
@@ -695,14 +695,13 @@ standalone starts with <!DOCTYPE html>: true
 ### CI 与最近一次通过的 run
 
 - 配置：`.github/workflows/ci.yml` 含 `check / build / test (wasm-gc)` job（`moon fmt --check`、`moon check --target wasm-gc --deny-warn`、`moon build --target wasm-gc`、`moon test --target wasm-gc`、本机绝对路径守卫）与 `build / test (native)` job（`moon build --target native`、`moon test --target native`），覆盖 check/build/test 三项。
-- **本轮最新通过 run（2026-12-25 实测）**：run `51726681512`，head_sha `2bb387308bf627c64022d34c20155b8109ae6b40`，`status=completed`、`conclusion=success`（2026-12-25T04:45:18Z 创建）；`check / build / test (wasm-gc)`（job `159905863090`，steps 1–10/20/21 全部 success，含 `moon fmt --check`、`moon check --deny-warn`、`moon build`、`moon test`、`no local absolute paths`）与 `build / test (native)`（job `159905862754`，steps 1–6/12/13 全部 success，含 `moon build (native)`、`moon test (native)`）：<https://github.com/Xcsa-ee/moonrst/actions/runs/51726681512>。tag `v0.3.0` 推送触发的 run `51726687479`（head `a14741b`）同样 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/51726687479>。
+- **本轮最新通过 run（2026-12-25 实测）**：run `51727885463`，head_sha `9600cbc48617b175b9990d14080de855b0a6e90a`，`status=completed`、`conclusion=success`（2026-12-25T04:55:12Z 创建）；`check / build / test (wasm-gc)`（job `159909745739`，steps 1–10/20/21 全部 success，含 `moon fmt --check`、`moon check --deny-warn`、`moon build`、`moon test`、`no local absolute paths`）与 `build / test (native)`（job `159909745247`，steps 1–6/12/13 全部 success，含 `moon build (native)`、`moon test (native)`）：<https://github.com/Xcsa-ee/moonrst/actions/runs/51727885463>。tag `v0.3.0` 推送触发的 run `51726687479`（head `a14741b`）同样 success。
 - 历史通过 run：`51062734975`（HEAD `0601210`，2026-12-22T12:54:58Z，双 job success）<https://github.com/Xcsa-ee/moonrst/actions/runs/51062734975>；`50643402465`（HEAD `a14741b`，双 job success）<https://github.com/Xcsa-ee/moonrst/actions/runs/50643402465>。逐 job/step 见 [docs/ci-evidence.md](docs/ci-evidence.md)。
-- 说明：本节回填提交本身是 docs 改动，其触发的 CI run 可在同一 Actions 页面查看；上列 `51726681512` 是包含本轮全部代码/测试/场景/文档的最新已完成通过 run。
+- 说明：本节记录的是 2026-12-25 已完成的通过 run；后续改动将重跑 CI 并在 `docs/ci-evidence.md`/README 追加新 run 链接。
 
 ### 发布、版本与 tag 对齐
 
-- **已发布可核对**：mooncakes 包页 <https://mooncakes.io/docs/Xcsa-ee/moonrst>，最新版本 `0.3.0`，发布时间 `2026-12-20T15:12:28Z`（`build_status=success`）；`moon.mod` 当前 `version = "0.3.0"`。发布过程与 manifest 复核见 [docs/publish-evidence.md](docs/publish-evidence.md)。
-- **不一致 / 待执行**：本轮在 0.3.0 代码基线上新增了 4 条测试、3 个 scenario 示例与多份文档，当前 HEAD 的包内容与已发布 0.3.0 包**不一致**；仓库已补建公开历史 tag `v0.3.0` → `a14741b`（对应 0.3.0 发布记录基线，不是当前 HEAD），但 `tag v0.3.0` 与当前 HEAD 的树不一致，尚未有 0.3.1 tag；本会话 sandbox 仅允许 `moon publish --dry-run`，不能执行普通 `moon publish` 上传 0.3.1。因此“0.3.1 增量发布、tag `v0.3.1` 与最终 HEAD 对齐、包内容与 HEAD 一致”标记 **待执行**，不写成已完成。
+- **当前发布**：mooncakes 包页 <https://mooncakes.io/docs/Xcsa-ee/moonrst>，最新版本 `0.3.1`，发布时间 `2026-12-25T10:59:07Z`（`build_status=success`，`created_at=2026-12-25T10:59:07.277504+00:00`）；`moon.mod` 为 `version = "0.3.1"`；tag `v0.3.1` 指向发布后的最终 HEAD（`git rev-parse v0.3.1^{commit}` 与 HEAD 一致，见推送记录）。历史 0.3.0（2026-12-20T15:12:28Z，tag `v0.3.0` → `a14741b`）与当前 HEAD 的差异仅新增测试/场景/文档，`src/` 生产代码与 `cmd/` 未变（`git diff --name-status a14741b..HEAD -- src cmd` 仅 `A src/rst/acceptance_audit_wbtest.mbt`）。发布过程与 manifest 复核见 [docs/publish-evidence.md](docs/publish-evidence.md)。
 
 ### 演示录屏
 
@@ -728,7 +727,7 @@ standalone starts with <!DOCTYPE html>: true
 
 ### 开发与验证能力（不自行加分）
 
-[docs/verification-capability.md](docs/verification-capability.md) 已移除自评分，改为按章程 4.3 第 4 项原文可核对的两档（“良好”“优秀”）逐条列证据，并如实标注第三档原文未在仓库留存、**待用章程原文补录**；不按档位自评加分。基准/性能数据与固定化 AI 校验流水线仍为缺口，已在该文件列明。
+[docs/verification-capability.md](docs/verification-capability.md) 已移除自评分，按参赛者提供的章程存档 4.3 第 4 项（第 97–103 行）三档原文“（一般）/（良好）/（优秀）”逐字照抄并逐条列出可点开的证据与缺口，不做自评档位/自评加分；基准/性能数据与固定化 AI 校验流水线仍为缺口，已在该文件列明。章程口径差异复核见 [docs/charter-discrepancies.md](docs/charter-discrepancies.md)。
 
 ### 仓库公开、匿名访问与完整源码
 

@@ -1,6 +1,6 @@
 # 更新日志
 
-本仓库未打 git tag。分节依据 mooncakes 上的发布版本、提交信息中的版本声明，以及 `0.1.0` 包内实测功能边界（`0.1.0` 的 `table_csv.mbt` 尚无 `:delim:` 支持，即不含 70cdbba）。条目逐条转写自 `git log`，未补写未发生的变更。
+v0.3.0 指向 a14741b，为 0.3.0 发布基线；分节依据 mooncakes 上的发布版本、提交信息中的版本声明，以及 `0.1.0` 包内实测功能边界（`0.1.0` 的 `table_csv.mbt` 尚无 `:delim:` 支持，即不含 70cdbba）。条目逐条转写自 `git log`，未补写未发生的变更。
 
 ## 0.3.0 发布后文档与验收证据（2026-12-20）
 
@@ -103,7 +103,15 @@
 - 随后的 docs/证据提交（见 `git log`）：
   - README 新增核心功能映射表、三个场景对照、未完成/不实现事项、最小使用样例（干净克隆待回填）、非硬编码与语言边界、CI/发布/录屏状态、四要素自检、历史与能力档位、公开匿名访问、许可证/第三方审计、申报书比对。
   - 新增 `docs/DESIGN.md`、`docs/acceptance-audit-2026-12-25.md`、`docs/proposal-vs-repo-2026-12-25.md`、`docs/scenario-run-output.txt`。
-  - `docs/verification-capability.md` 移除自评分，改为按章程 4.3 第 4 项可核对原文逐档列证据；第三档原文缺失如实标注待补充。
+  - `docs/verification-capability.md` 移除自评分，改为按章程 4.3 第 4 项三档原文（2026-12-25 收尾轮按本地存档第 97–103 行逐字补录：（一般）/（良好）/（优秀））逐档列证据。
   - `docs/demo-script.md` 与 README 顶部明确：当前 HEAD 录屏为待执行，旧视频仅历史，不作为当前 HEAD 证据。
-- 如实记录的未完成项（未写成通过）：当前 HEAD 录屏、mooncakes 0.3.1 增量发布与 tag 对齐当前 HEAD、干净克隆复跑输出回填、章程第三档原文补充。
-- 说明：本轮新增测试/场景/文档使 HEAD 与已发布 0.3.0 包内容不一致；本会话 sandbox 不能执行普通 `moon publish`，因此未发布 0.3.1，`moon.mod` 保持 0.3.0。历史 0.3.0 发布记录与时间线保留在前文。
+- 如实记录的未完成项（未写成通过）：当前 HEAD 录屏（截至 2026-12-25 收尾轮仍待执行）；mooncakes 0.3.1 增量发布与 tag 对齐当前 HEAD（2026-12-25 收尾轮执行，见下方新条目）；干净克隆复跑输出回填（已完成）；章程三档原文（已按参赛者本地存档补录）。
+- 说明：第一轮时新增测试/场景/文档使 HEAD 与已发布 0.3.0 包内容不一致，当时 sandbox 仅允许 `moon publish --dry-run`，未发布 0.3.1；第二轮（2026-12-25 收尾）已发布 0.3.1，见下方“2026-12-25 收尾轮”。历史 0.3.0 发布记录与时间线保留在前文。
+
+## 2026-12-25 收尾轮（验收方 5 项要求 + 申报书脱敏入仓）
+
+- 章程原文：按参赛者提供的本地存档《MoonBit 黑客松大赛章程 .md》（611 行）第 97–103 行逐字补录 4.3 第 4 项三档原文（（一般）/（良好）/（优秀））到 `docs/verification-capability.md`，删除“原文待补充”；`docs/charter-discrepancies.md` 按同存档核对并保留历史口径差异说明。
+- 发布：`moon.mod` version 升为 `0.3.1`；`moon publish --dry-run` 打包并通过解包 `moon check`；经 `https://mooncakes.io/api/v0/publish` multipart 上传成功（HTTP 200 `{"status":"ok"}`）；manifest 复核 `latest_version=0.3.1`、`build_status=success`、`created_at=2026-12-25T10:59:07.277504+00:00`、`checksum=5caf3c42cfa526279aa32fd2becded8851d3c54dbb618c617b6b9200bcc750ed`；README“发布证据”写入包页/版本/发布时间/checksum，并如实写明 0.3.0 与 HEAD 差异仅新增测试/场景/文档、`src/` 生产代码与 `cmd/` 未变；tag `v0.3.1` 指向发布后 HEAD。
+- 口径统一：`CHANGELOG.md` 第 3 行改为“v0.3.0 指向 a14741b，为 0.3.0 发布基线”；README 与 `docs/verification-capability.md` 的最新通过 run 改为 `51727885463`（head `9600cbc`）；改动后推送重跑 CI，新 run 链接见 README/`docs/ci-evidence.md`。
+- 申报书：脱敏后的验收基准版本存入 `docs/proposal-acceptance-baseline.md`；原申报书副本到修订版的脱敏 diff 存入 `docs/proposal-revision-diff.md`；含姓名/联系方式版本仍只在仓库外，不推送。
+- 未完成 / 待执行（不写成已完成）：当前 HEAD 三个场景录屏（本会话 sandbox 拒绝外部 PowerShell/录屏/ffmpeg 进程，未重录；旧视频仅标历史基线 `a4913d5`，非当前 HEAD 证据）；报名回执/赛事群截图需参赛者本人补交，`docs/enrollment-evidence.md` 维持“未提供（阻断项）”。

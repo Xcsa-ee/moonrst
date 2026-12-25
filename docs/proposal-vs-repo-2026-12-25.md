@@ -7,7 +7,7 @@
 | 申报书条目 | 申报书原陈述 | 实际仓库（2026-12-25 核对） | 处理结果 |
 |---|---|---|---|
 | 头部 · 提交数 | "20 个有效提交" | 原申报后仓库已继续提交；本轮新增提交见 `git log` / `CHANGELOG.md` | 已同步申报书为"原申报时 20 个有效提交，后续真实提交记录见 CHANGELOG 与 Git 历史"；未改写历史 |
-| 头部 · 包版本 | "包地址 https://mooncakes.io/docs/Xcsa-ee/moonrst （0.2.1）" | mooncakes 当前已发布最新版 `0.3.0`（2026-12-20T15:12:28Z，`build_status=success`）；`moon.mod` 版本 `0.3.0`；本轮新增测试/示例/文档后的 HEAD 与已发布 0.3.0 包内容存在差异，需发布 0.3.1 才能完全覆盖，本会话 sandbox 不允许普通 `moon publish`，标记待执行 | 申报书同步为"0.3.0 已发布；本轮增量发布 0.3.1 待执行"；README 记录待执行，不写成已发布 |
+| 头部 · 包版本 | "包地址 https://mooncakes.io/docs/Xcsa-ee/moonrst （0.2.1）" | mooncakes 最新已发布 `0.3.1`（2026-12-25T10:59:07Z，`latest_version=0.3.1`、`build_status=success`、`checksum=5caf3c42cfa526279aa32fd2becded8851d3c54dbb618c617b6b9200bcc750ed`）；`moon.mod` 版本 `0.3.1`；历史 0.3.0（2026-12-20T15:12:28Z）与当前 HEAD 差异仅新增测试/场景/文档，`src/` 生产代码与 `cmd/` 未变 | 申报书与 README 同步为 0.3.1 已发布；脱敏验收基准见 `docs/proposal-acceptance-baseline.md`，修订 diff 见 `docs/proposal-revision-diff.md` |
 | §二 · 对拍 fixture 数 | "31 个 fixture" | 当前 `tests/fixtures/` 39 个 fixture（37 passed / 2 skipped / 39 total） | 申报书更新为 39，并保留原申报口径说明 |
 | §四 · 工程测试数 | "129 单测、31 fixture" | 当前 `moon test --target wasm-gc` 为 154/154（本轮新增 4 条验收审计测试）；39 fixture | 申报书更新为 154 单测、39 fixture，实际输出见 README/docs |
 | §三 · 场景 1 命令 | "调用 `rst2html doc.rst --fragment`" | CLI 实际入口为 `moon run cmd/rst2html --target wasm-gc -- doc.rst --fragment`（或打包后的可执行名 `rst2html`）；`examples/scenario_1/run.sh` 逐文件执行该命令 | 申报书场景 1 更新为实际入口命令并指向 `examples/scenario_1/`；场景 1 输出与预期一致，无功能缺口 |
@@ -28,5 +28,6 @@
 
 ## 修订记录
 
-- 2026-12-25：按上表更新本地申报书文本中的提交数、包版本、fixture 数、单测数、场景命令、B1–B9 阶段状态、rust-rst 许可证写法与验收状态；新增本表对应说明。申报书文件仍在仓库外，不提交到公开仓库，避免个人信息进入网络。
+- 2026-12-25：按上表更新本地申报书文本中的提交数、包版本、fixture 数、单测数、场景命令、B1–B9 阶段状态、rust-rst 许可证写法与验收状态；新增本表对应说明。申报书含个人信息版本仍在仓库外，不提交到公开仓库；**脱敏后的验收基准版本已存入仓库 `docs/proposal-acceptance-baseline.md`，原申报书副本到当前修订版的脱敏 diff 见 `docs/proposal-revision-diff.md`**。
+- 2026-12-25 收尾轮补充：0.3.1 已发布（2026-12-25T10:59:07Z，`build_status=success`）；`moon.mod` version 已为 `0.3.1`；tag `v0.3.1` 指向发布后 HEAD；申报书包版本同步更新为 0.3.1 已发布。
 - 未发现申报书承诺“拟实现的核心功能”中缺实现且既没有移入未完成清单的条目；本轮对原测试未显式断言的 BOM、9 种提示块、循环替换、符号脚注序列补了 4 条真实计算测试（`src/rst/acceptance_audit_wbtest.mbt`）。

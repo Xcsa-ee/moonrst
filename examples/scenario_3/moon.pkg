@@ -1,0 +1,6 @@
+pkgtype(kind: "executable")
+
+import {
+  "Xcsa-ee/moonrst/src/rst",
+  "moonbitlang/core/env",
+}

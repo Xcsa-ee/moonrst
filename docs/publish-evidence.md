@@ -125,3 +125,10 @@ import {
 ## 2026-12-19 历史失败记录（403，保留）
 
 - `moon.mod` 当时已升 0.3.0，`moon publish --dry-run` 打包与解包检查通过；实际发布因本机认证账号与模块所有者 `Xcsa-ee` 不一致返回 `403 Forbidden, detail: User mismatch`。该阻塞已于 2026-12-20 登录 `Xcsa-ee` 后解除，记录保留供审计。
+
+## 2026-12-25 复核（无新发布；tag 状态与待执行）
+
+- mooncakes 最新仍为已发布的 `0.3.0`（`created_at=2026-12-20T15:12:28Z`、`build_status=success`），包页 <https://mooncakes.io/docs/Xcsa-ee/moonrst>。
+- 已补建公开历史 tag `v0.3.0` → `a14741b`（0.3.0 发布记录基线；不是当前 HEAD），推送成功；`moon.mod` 仍为 `version = "0.3.0"`。
+- 本轮在 0.3.0 后新增了 4 条测试（`src/rst/acceptance_audit_wbtest.mbt`）、3 个 scenario 示例与多份文档，**当前 HEAD 与已发布 0.3.0 包内容不一致**；需要发布 0.3.1 并打 `v0.3.1` tag 才能对齐当前 HEAD。
+- 本会话 sandbox 仅允许 `moon publish --dry-run`，不能执行普通 `moon publish` 上传，因此 **0.3.1 增量发布待执行**，未写成已发布；不伪造新版本号或发布时间。

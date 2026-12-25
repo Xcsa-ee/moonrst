@@ -190,3 +190,15 @@ steps：1 Set up job / 2 checkout / 3 Install MoonBit / 4 moon version / 5 moon 
 ## 仓库公开性
 
 `GET https://api.github.com/repos/Xcsa-ee/moonrst`（2026-12-19 复核）返回 `"private": false`、`"default_branch": "master"`、`"license": {"spdx_id": "Apache-2.0"}`。未登录浏览器可直接打开仓库与上述 run 页面。
+
+## 2026-12-25 验收提交 CI run（最新通过）
+
+- run id：`51726681512`
+- head_sha：`2bb387308bf627c64022d34c20155b8109ae6b40`
+- 标题：`docs: add acceptance mapping, DESIGN, scenario evidence, compliance audit and pending list`
+- status / conclusion：`completed` / `success`（created_at `2026-12-25T04:45:18Z`，updated_at `2026-12-25T04:45:42Z`）
+- html_url：<https://github.com/Xcsa-ee/moonrst/actions/runs/51726681512>
+- Job `check / build / test (wasm-gc)`（id `159905863090`）：step 1–10 与 20/21 全部 success（含 `moon fmt --check`、`moon check --deny-warn`、`moon build`、`moon test`、`no local absolute paths`）。
+- Job `build / test (native)`（id `159905862754`）：step 1–6 与 12/13 全部 success（含 `moon build (native)`、`moon test (native)`）。
+- tag `v0.3.0` 推送触发 run `51726687479`（head_sha `a14741ba9523880dfdf8811c6ba0d93db6e9fa25`，completed/success）：<https://github.com/Xcsa-ee/moonrst/actions/runs/51726687479>
+- 说明：本轮新增测试 154/154、场景脚本与文档；该 run 覆盖本轮全部代码/测试/场景/文档提交。回填本节的 docs 提交会触发新的 run，可在同一 Actions 页面查看。

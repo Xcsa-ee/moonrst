@@ -93,3 +93,17 @@
 - 2026-12-18 验收收尾（四）：在全新目录（本地克隆）与全新空 USERPROFILE/HOME（无 `.moon` 缓存）中按 README 安装/验证/示例步骤复跑 14 条命令并全部 exit 0；`docs/verify-output.txt` 替换为本次原始输出（HEAD `f77630c`，39 条提交；`moon update` 首轮克隆 registry 561.0s，`moon check` 重新下载 `moonbitlang/x@0.5.7` 8.3s，其余见文件），无失败点；README 验证表同步为 14 条。
 - 2026-12-18 验收收尾（五，0.2.2 历史记录）：将当时申报书验收状态与 README、`docs/verify-output.txt`、`docs/ci-evidence.md` 统一到当时的 HEAD `b31eeeb`（40 条提交）与 CI run `50322811881`（双 job success）；清理本机/个人路径表述。该条为 0.2.2 历史记录，当前验证基线见 0.3.0 的 `50fcccc` 与 run `50504372173`。
 - 2026-12-19/20 0.3.0 验收更新：实现 B1–B9 并补齐 39 fixture / 150 单测（`ac367b9`、`50fcccc`）；CI run `50504372173` 双 job success；`docs/verify-output.txt` 重跑记录（见文件）；`moon.mod` 升至 0.3.0，`moon publish --dry-run` 通过打包/检查但实际发布因认证账号与 `Xcsa-ee` 不一致被 403 拒绝，当时尚未发布；0.3.0 随后于 2026-12-20T15:12:28Z 经 `https://mooncakes.io/api/v0/publish` 的 multipart 接口发布成功（`latest_version=0.3.0`、`build_status=success`，见 `docs/publish-evidence.md`）；演示已于 2026-12-20 重录/重拍，报名凭证仍未提供（见 `docs/enrollment-evidence.md`）。
+## 2026-12-25 验收补齐（work in progress，按 19 项要求）
+
+本轮为验收补齐而追加，**不改写历史提交**；作者均为 `Xcsa-ee <Xcsa-ee@users.noreply.github.com>`。
+
+- `fcbc97d` `feat: add acceptance audit tests and executable scenario scripts (items 1-2,5,9)`
+  - 新增 `src/rst/acceptance_audit_wbtest.mbt` 4 条真实计算测试：F1.6 BOM 剥离、F3.4 九种标准提示块、F5.1 替换循环终止并诊断、F5.3 符号脚注序列；`moon test --target wasm-gc` 由 150 增至 154/154。
+  - 新增 `examples/scenario_1/run.sh`、`examples/scenario_2/run.sh`、`examples/scenario_3/{main.mbt,moon.pkg,run.sh}`，按申报书三个使用场景可执行；本轮实际运行 exit 0，输出见 `docs/scenario-run-output.txt`。
+- 随后的 docs/证据提交（见 `git log`）：
+  - README 新增核心功能映射表、三个场景对照、未完成/不实现事项、最小使用样例（干净克隆待回填）、非硬编码与语言边界、CI/发布/录屏状态、四要素自检、历史与能力档位、公开匿名访问、许可证/第三方审计、申报书比对。
+  - 新增 `docs/DESIGN.md`、`docs/acceptance-audit-2026-12-25.md`、`docs/proposal-vs-repo-2026-12-25.md`、`docs/scenario-run-output.txt`。
+  - `docs/verification-capability.md` 移除自评分，改为按章程 4.3 第 4 项可核对原文逐档列证据；第三档原文缺失如实标注待补充。
+  - `docs/demo-script.md` 与 README 顶部明确：当前 HEAD 录屏为待执行，旧视频仅历史，不作为当前 HEAD 证据。
+- 如实记录的未完成项（未写成通过）：当前 HEAD 录屏、mooncakes 0.3.1 增量发布与 tag 对齐当前 HEAD、干净克隆复跑输出回填、章程第三档原文补充。
+- 说明：本轮新增测试/场景/文档使 HEAD 与已发布 0.3.0 包内容不一致；本会话 sandbox 不能执行普通 `moon publish`，因此未发布 0.3.1，`moon.mod` 保持 0.3.0。历史 0.3.0 发布记录与时间线保留在前文。

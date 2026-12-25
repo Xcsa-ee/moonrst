@@ -53,3 +53,8 @@ limitations under the License.
 
 - 本次核对（2026-12-15）：flying-sheep/rust-rst 仓库根目录仅见 `LICENSE-APACHE` 与 `LICENSE-MIT`，未见 `NOTICE`；Docutils 的 `COPYING.rst`/`COPYING.html` 也以许可证与例外声明为主，未见需要随项目转发的 `NOTICE` 内容。本项目未复制上游文件，因此没有需要转发的 NOTICE 内容。
 - 若未来引入任何上游代码或资源，将在本文件中补充对应版权声明、许可证全文与 NOTICE 内容，并在提交信息中注明来源。
+## 2026-12-25 合规复核结论
+
+- 主许可证 Apache-2.0 为 OSI 认可许可证；唯一第三方 MoonBit 依赖 `moonbitlang/x@0.5.7` 为 Apache-2.0，与主许可证兼容，仅使用其 `fs` 子包，未修改源码。
+- 参考项目 Docutils（仅开发期对拍，未复制源码/资源；例外文件中的 GPL 代码未进入本项目）与 flying-sheep/rust-rst（MIT OR Apache-2.0，仅参考分层，未复制源码/资源）均不构成本项目衍生代码；四要素（名称、链接、许可证、参考范围）见上文 §1–§3，README“参考实现范围”与“许可证与第三方合规审计”同步列出。
+- 仓库内无未授权私有/商业代码、无其他参赛者代码或个人信息；`tests/fixtures/*`、`examples/samples/*` 与文档截图/录屏均为本项目自写或本项目运行产物，无第三方测试数据或不可交代来源的生成代码。详细审计与申报书逐条比对见 `docs/acceptance-audit-2026-12-25.md`、`docs/proposal-vs-repo-2026-12-25.md`。

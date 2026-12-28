@@ -123,3 +123,9 @@ v0.3.0 指向 a14741b，为 0.3.0 发布基线；分节依据 mooncakes 上的�
 - 录制方式：可见 Windows 控制台窗口 + `PrintWindow` 逐帧采集（1499×770，0.65 秒间隔，1.538 fps，无丢帧/裁剪/重排），ffmpeg 按原顺序编码为 H.264 MP4（1498×770，yuv420p，无音轨），未剪辑、未合成、未用旧版冒充；帧数 14/16/13，时长 8.45/9.75/7.80 秒，SHA-256 见 README“演示与证据范围”与 `docs/demo-script.md`。
 - 旧 `docs/demo-recording-0.3.0.mp4` 仅标“历史基线 `a4913d5`，非当前 HEAD 证据”。
 - 未完成 / 待执行：报名回执/赛事群截图仍需参赛者本人补交，`docs/enrollment-evidence.md` 维持“未提供（阻断项）”。
+
+## 2026-12-28 收尾口径同步
+
+- CI 最新通过 run 更新为 `52278534956`（head `31da1a146a9be0dab182031ddea68815dd9cbe77`，completed/success，wasm-gc 与 native 双 job success），见 README“CI 与最近一次通过的 run”与 `docs/ci-evidence.md`。
+- tag 口径：`v0.3.1` 指向 `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8`（2026-12-25 发布后 HEAD）；2026-12-28 追加的 `12bed80`、`d7fa443`、`31da1a1` 仅含 docs/录屏，当前 HEAD 为 `31da1a1`，与 tag 的差异仅 `CHANGELOG.md`、`README.md`、`docs/` 下若干文档与三个视频，`src/`、`cmd/`、`tests/`、`moon.mod` 未变，0.3.1 包内生产代码/测试/场景与当前 HEAD 一致。
+- `docs/proposal-acceptance-baseline.md` 已注明 2026-12-28 录屏与 CI；脱敏基准未改动个人信息；`docs/proposal-revision-diff.md` 为 2026-12-25 原申报书副本到修订版的脱敏 diff，保留作验收依据。

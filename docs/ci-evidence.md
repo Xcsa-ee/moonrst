@@ -1,4 +1,4 @@
-# CI 证据（验收项 2 统一口径：run 52278861908，代码基线 HEAD 311db21，双 job success；2026-12-25、2026-12-28 后续文档/录屏提交触发的 run 见文末追记，历史 run 51062734975/50643402465 等保留）
+# CI 证据（最新通过 run 52280506863，HEAD ede7d7e，双 job success；代码/测试基线 run 52278861908（HEAD 311db21）逐 job/step 原文见文首；2026-12-25、2026-12-28 其它文档/录屏提交触发的 run 见文末追记，历史 run 51062734975/50643402465 等保留）
 
 取证时间：2026-12-13（Asia/Shanghai）；2026-12-14、2026-12-15、2026-12-17、2026-12-18 复核；2026-12-19 通过 GitHub REST API（`gh api`）复核 0.3.0 验证基线；**2026-12-22 通过 GitHub REST API 复核验收基线 a14741b 的 run 50643402465、演示基线 a4913d5 的 run 50638421509、6ed879b 的 run 50639634797，以及最新 run 51062734975（HEAD 0601210，run_number 45，双 job success）**。数据源为 GitHub REST API，仓库 `private: false`、默认分支 `master`：
 
@@ -14,14 +14,14 @@
 
 说明：50fcccc 是 0.3.0 的代码/测试验证基线（第 43 条提交；run 50504372173 双 job success）；dc7efbc 是 0.3.0 的文档/版本发布准备提交（第 44 条提交；run 50618297818 双 job success），只改 `README.md`、`CHANGELOG.md`、`docs/`、`tests/allowed-differences.md`、`moon.mod` 版本号与 `docs/verify-output.txt`，不改 `src/`、`cmd/`、`tests/` 用例。其后的证据文档提交只改 `docs/`；最新 run 可在运行列表查看。
 
-## 验收项 2 统一口径：run 52278861908 / head_sha 311db21（2026-12-28 匿名 REST API 复核）
+## 代码/测试基线 run 52278861908 / head_sha 311db21（2026-12-28 匿名 REST API 复核；主线记录）
 
 - 取证时间：2026-12-28 18:48:54 +08:00（Asia/Shanghai）；数据源为匿名 GitHub REST API（未携带 token）：
   - `GET https://api.github.com/repos/Xcsa-ee/moonrst/actions/runs/52278861908`
   - `GET https://api.github.com/repos/Xcsa-ee/moonrst/actions/runs/52278861908/jobs`
-- 申报书、README、本文件三处统一引用同一口径：**run `52278861908`、`head_sha = 311db21700e838c19217887ece87d03b2be39e5e`**。
+- 此 run 是代码/测试基线 `311db21`（录制主演示时的 HEAD）的 run；最新 HEAD `ede7d7e` 的通过 run 为 `52280506863`（见文末追记）。**代码/测试口径：run `52278861908`、`head_sha = 311db21700e838c19217887ece87d03b2be39e5e`**。
 - run 原文：`id = 52278861908`，`run_number = 55`，`head_sha = "311db21700e838c19217887ece87d03b2be39e5e"`，`head_branch = "master"`，`event = "push"`，`name = "ci"`，`status = "completed"`，`conclusion = "success"`，`created_at = "2026-12-28T10:46:53Z"`，`updated_at = "2026-12-28T10:47:19Z"`，`display_title = "docs: sync CI run 52278534956 and v0.3.1 tag baseline wording"`，`html_url = https://github.com/Xcsa-ee/moonrst/actions/runs/52278861908`。
-- 自指限制说明：任何把 run id 写进仓库的提交都会产生新的 HEAD 和新的 run；因此把统一口径固定为代码基线 `311db21` 的 run（该 run 的 `head_sha` 等于其推送时的 master HEAD）。本文件是后续文档提交的一部分，其后仅文档/录屏提交触发的 run 不改变代码/测试，可在 Actions 页面按 commit SHA 追查。
+- 自指限制说明：任何把 run id 写进仓库的提交都会产生新的 HEAD 和新的 run；因此把统一口径固定为代码基线 `311db21` 的 run（该 run 的 `head_sha` 等于其推送时的 master HEAD）。本文件是后续文档提交的一部分，其后仅文档/录屏提交触发的 run 不改变代码/测试，可在 Actions 页面按 commit SHA 追查。2026-12-28 18:57 +08:00（10:57Z）最终 HEAD `ede7d7e` 的通过 run 为 `52280506863`（见文末新增小节）。
 
 ### job `check / build / test (wasm-gc)`（id `161673823660`）逐 step conclusion 原文
 
@@ -305,3 +305,15 @@ steps：1 Set up job / 2 checkout / 3 Install MoonBit / 4 moon version / 5 moon 
 - Job `check / build / test (wasm-gc)`（id `161675722663`）：success。
 - Job `build / test (native)`（id `161675722289`）：success。
 - 说明：该 run 覆盖 2026-12-28 的 CI 证据与 tag 基线文档提交；`git diff --name-status 3b1b238..3ebc483 -- src cmd tests moon.mod` 为空，tag `v0.3.1` 仍指向 `3b1b238`。
+
+## 2026-12-28 最新通过 CI run（HEAD ede7d7e）
+
+- run id：`52280506863`
+- head_sha：`ede7d7ebe3a871d22a2dacbc515559ae49708758`
+- 标题：`docs: align sanitized proposal baseline with unified CI run; note enrollment still missing`
+- status / conclusion：`completed` / `success`（created_at `2026-12-28T10:57:37Z`，updated_at `2026-12-28T10:58:08Z`）
+- html_url：<https://github.com/Xcsa-ee/moonrst/actions/runs/52280506863>
+- run_number：58；event：push；head_branch：master。
+- Job `check / build / test (wasm-gc)`（id `161679366147`）：success；steps Set up job / Run actions/checkout@v4 / Install MoonBit / moon version / moon update / moon fmt --check / moon check --deny-warn / moon build / moon test / no local absolute paths / Post Run actions/checkout@v4 / Complete job 全部 success。
+- Job `build / test (native)`（id `161679365964`）：success；steps Set up job / Run actions/checkout@v4 / Install MoonBit / moon update / moon build (native) / moon test (native) / Post Run actions/checkout@v4 / Complete job 全部 success。
+- 说明：该 run 覆盖 HEAD `ede7d7e`；`git diff --name-status 311db21..ede7d7e -- src cmd tests moon.mod` 为空，代码/测试基线仍为 `311db21`；tag `v0.3.1` 仍指向 `3b1b238`。

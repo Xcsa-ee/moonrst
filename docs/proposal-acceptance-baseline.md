@@ -1,4 +1,4 @@
-> 验收基准说明（2026-12-28 同步）：本文件为 `moonrst-项目申报书.md` 的脱敏版本（2026-12-28 已同步 CI 统一口径 run `52278861908` / head `311db21`、Issue/PR 记录与主演示录屏说明）（真实姓名与联系方式已移除），存入仓库 `docs/` 供验收核对；原始含个人信息版本仅在仓库外工作区，不纳入 Git。修订 diff 见 `docs/proposal-revision-diff.md`。
+> 验收基准说明（2026-12-28 同步）：本文件为 `moonrst-项目申报书.md` 的脱敏版本（2026-12-28 已同步最新通过 run `52280506863` / head `ede7d7e`（代码/测试基线 `311db21` 对应 run `52278861908`）、Issue/PR 记录与主演示录屏说明）（真实姓名与联系方式已移除），存入仓库 `docs/` 供验收核对；原始含个人信息版本仅在仓库外工作区，不纳入 Git。修订 diff 见 `docs/proposal-revision-diff.md`。
 
 # moonrst 项目申报书
 
@@ -57,11 +57,11 @@
 原申报时：20 个有效提交、CI 双 job success、`test` 129/129、`diff.py` 29 PASS + 2 SKIP / 31、消费方仅依赖 mooncakes 0.2.1（数据保留为历史）。
 2026-12-25 按实际仓库核对更新（历史）：真实提交历史继续保留（未 squash/rebase）；`moon test --target wasm-gc` 154/154；`tests/diff.py` 37 passed / 0 failed / 2 skipped / 39 total；mooncakes 0.3.1 已于 2026-12-25T10:59:07Z 发布（`latest_version=0.3.1`、`build_status=success`，tag `v0.3.1` 指向 `3b1b238`）；0.3.0 与当时 HEAD 差异仅新增测试/场景/文档。
 
-2026-12-28 按实际仓库核对更新（当前口径）：真实提交历史继续保留（未 squash/rebase，新增提交见 CHANGELOG 与 `git log`；代码基线 `311db21` 时为 73 条提交，2026-12-06 当日实测 14 条而非 18 条）；`moon test --target wasm-gc` 154/154；`tests/diff.py` 37 passed / 0 failed / 2 skipped / 39 total；CI 统一引用 run `52278861908`（head_sha `311db21700e838c19217887ece87d03b2be39e5e`，master，双 job success；逐 job/step conclusion 原文与取证时间 2026-12-28 18:48:54 +08:00 见 `docs/ci-evidence.md`；申报书、README、该文件三处一致）；已按代码基线 `311db21` 重录五条命令真实窗口录屏 `docs/demo-recording-311db21-full.mp4`（首帧 `git rev-parse HEAD` 输出该 SHA，3.33 fps PrintWindow 逐帧采集，未剪辑）；当前干净验证输出见 `docs/verify-output.txt`；0.2.2 发布页与全新空 HOME 消费实测见 `docs/publish-evidence.md`。文档提交本身不能写入自身触发的 run id，后续仅文档/录屏提交不改 `src/`、`cmd/`、`tests/`、`moon.mod`。
+2026-12-28 按实际仓库核对更新（当前口径）：真实提交历史继续保留（未 squash/rebase，新增提交见 CHANGELOG 与 `git log`；代码基线 `311db21` 时为 73 条提交，2026-12-06 当日实测 14 条而非 18 条）；`moon test --target wasm-gc` 154/154；`tests/diff.py` 37 passed / 0 failed / 2 skipped / 39 total；CI 最新通过 run `52280506863`（head_sha `ede7d7ebe3a871d22a2dacbc515559ae49708758`，master，双 job success；代码/测试基线 `311db21` 对应 run `52278861908` 同为成功；逐 job/step conclusion 原文与取证时间见 `docs/ci-evidence.md`）；已按代码基线 `311db21` 重录五条命令真实窗口录屏 `docs/demo-recording-311db21-full.mp4`（首帧 `git rev-parse HEAD` 输出该 SHA，3.33 fps PrintWindow 逐帧采集，未剪辑）；当前干净验证输出见 `docs/verify-output.txt`；0.2.2 发布页与全新空 HOME 消费实测见 `docs/publish-evidence.md`。文档提交本身不能写入自身触发的 run id，后续仅文档/录屏提交不改 `src/`、`cmd/`、`tests/`、`moon.mod`。
 
 真实处理记录（2026-12-28 匿名 GitHub API 原文）：https://github.com/Xcsa-ee/moonrst/issues/1 《验收 P0：版本、测试数、README 引用与 CHANGELOG》状态 closed；https://github.com/Xcsa-ee/moonrst/issues/2 《验收 P1/P2：CI 证据、演示材料、诊断样例与验证输出》状态 closed；https://github.com/Xcsa-ee/moonrst/pull/3 《docs: 补齐验收证据（CHANGELOG、验证输出、CI 记录、诊断样例与演示）》状态 merged（合并提交 `6a3817b`）。
 
-2026-12-28 补充：三个场景演示视频 `docs/demo-recording-3b1b238-scenario-1..3.mp4`（代码基线 `3b1b238`，2026-12-28 18:33–18:34 +08:00，无剪辑）保留为补充；主演示为五条命令真实窗口录屏 `docs/demo-recording-311db21-full.mp4`（代码基线 `311db21`，2026-12-28 18:50:51–18:51:32 +08:00，首帧 HEAD `311db21700e838c19217887ece87d03b2be39e5e`，3.33 fps PrintWindow 逐帧采集，未剪辑，非 30 fps 连续桌面录屏）。随后提交 `12bed80`、`d7fa443`、`31da1a1`、`311db21`、`3ebc483`、`522acde`、`363e846` 仅 docs/录屏，不改 `src/`、`cmd/`、`tests/`、`moon.mod`。报名回执/赛事群截图仍**待执行**（需参赛者本人补交）。
+2026-12-28 补充：三个场景演示视频 `docs/demo-recording-3b1b238-scenario-1..3.mp4`（代码基线 `3b1b238`，2026-12-28 18:33–18:34 +08:00，无剪辑）保留为补充；主演示为五条命令真实窗口录屏 `docs/demo-recording-311db21-full.mp4`（代码基线 `311db21`，2026-12-28 18:50:51–18:51:32 +08:00，首帧 HEAD `311db21700e838c19217887ece87d03b2be39e5e`，3.33 fps PrintWindow 逐帧采集，未剪辑，非 30 fps 连续桌面录屏）。随后提交 `12bed80`、`d7fa443`、`31da1a1`、`311db21`、`3ebc483`、`522acde`、`363e846`、`ede7d7e` 仅 docs/录屏，不改 `src/`、`cmd/`、`tests/`、`moon.mod`。报名回执/赛事群截图仍**待执行**（需参赛者本人补交）。
 
 ## 九、修订记录（2026-12-25）
 

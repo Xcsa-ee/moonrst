@@ -1,6 +1,6 @@
 ///|
 /// P1-4：自定义角色的渲染规格（标签 + class 列表）。
-pub struct RoleDef {
+priv struct RoleDef {
   tag : String
   classes : Array[String]
 }

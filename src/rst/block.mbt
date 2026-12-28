@@ -1,51 +1,49 @@
 ///|
 /// 文档级收集项：超链接目标、替换定义、脚注定义。
-pub struct TargetDef {
+priv struct TargetDef {
   name : String
   id : String
   uri : String?
 }
 
 ///|
-pub enum SubstValue {
+priv enum SubstValue {
   SubText(String)
   SubImage(ImageData)
 }
 
 ///|
-pub struct SubstDef {
+priv struct SubstDef {
   name : String
   value : SubstValue
 }
 
 ///|
-pub struct FootDef {
+priv struct FootDef {
   label : String
   kind : FootKind
   name : String
   id : String
-  body : Array[RstBlock]
 }
 
 ///|
 /// 标题样式：上/下装饰字符（无上装饰线时 over 为空串）。
-pub struct SectionStyle {
+priv struct SectionStyle {
   over : String
   under : String
 }
 
 ///|
 /// F5.4 目录指令参数
-pub struct ContentsSpec {
+priv struct ContentsSpec {
   depth : Int32
-  local_only : Bool
   title : String
   backlinks : String
 }
 
 ///|
 /// F5.5 节编号指令参数
-pub struct SectnumSpec {
+priv struct SectnumSpec {
   prefix : String
   suffix : String
   depth : Int32

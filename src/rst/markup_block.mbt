@@ -1,11 +1,11 @@
 ///|
-pub fn is_line_block_line(text : String) -> Bool {
+fn is_line_block_line(text : String) -> Bool {
   text == "|" || text.has_prefix("| ")
 }
 
 ///|
 /// F2.15 网格表首行：+---+ 形式。
-pub fn is_grid_table_start(text : String) -> Bool {
+fn is_grid_table_start(text : String) -> Bool {
   if text.length() < 4 || text.at(0).to_int() != 43 {
     return false
   }
@@ -28,12 +28,12 @@ pub fn is_grid_table_start(text : String) -> Bool {
 
 ///|
 /// F2.16 简单表首行：多列 "==== ====" 形式（至少两列，避免与标题混淆）。
-pub fn is_simple_table_start(p : Parser) -> Bool {
+fn is_simple_table_start(p : Parser) -> Bool {
   is_simple_table_start_at(p, p.pos)
 }
 
 ///|
-pub fn is_simple_table_start_at(p : Parser, i : Int32) -> Bool {
+fn is_simple_table_start_at(p : Parser, i : Int32) -> Bool {
   match p.line_at(i) {
     None => false
     Some(l) => {
@@ -54,7 +54,7 @@ pub fn is_simple_table_start_at(p : Parser, i : Int32) -> Bool {
 
 ///|
 /// 简单表首行/分隔行的列边界：[start, end) 列表。
-pub fn simple_table_borders(text : String) -> Array[(Int32, Int32)] {
+fn simple_table_borders(text : String) -> Array[(Int32, Int32)] {
   let out : Array[(Int32, Int32)] = []
   let mut i = 0
   while i < text.length() {
@@ -73,7 +73,7 @@ pub fn simple_table_borders(text : String) -> Array[(Int32, Int32)] {
 
 ///|
 /// F2.1 节标题：文本行 + 等长装饰线（可带等长上装饰线）。
-pub fn try_section(p : Parser) -> RstBlock? {
+fn try_section(p : Parser) -> RstBlock? {
   match section_head(p) {
     None => None
     Some((over, under, title_idx)) => {
@@ -97,7 +97,7 @@ pub fn try_section(p : Parser) -> RstBlock? {
 
 ///|
 /// 前瞻：此处是否为节标题，返回其层级（不修改状态）。
-pub fn peek_section_level(p : Parser) -> Int32? {
+fn peek_section_level(p : Parser) -> Int32? {
   match section_head(p) {
     None => None
     Some((over, under, _)) => {
@@ -197,7 +197,7 @@ fn style_level(p : Parser, style : SectionStyle) -> Int32 {
 
 ///|
 /// F2.10 行块：按 "|" 后的内容缩进构造嵌套结构。
-pub fn parse_line_block(p : Parser) -> RstBlock {
+fn parse_line_block(p : Parser) -> RstBlock {
   let entries : Array[(Int32, String)] = []
   while p.pos < p.n {
     let l = p.lines[p.pos]
@@ -244,7 +244,7 @@ fn build_line_items(
 
 ///|
 /// F2.13 doctest 块：连续 ">>> " 起始的块，保留原有换行。
-pub fn parse_doctest(p : Parser) -> RstBlock {
+fn parse_doctest(p : Parser) -> RstBlock {
   let texts : Array[String] = []
   while p.pos < p.n {
     let l = p.lines[p.pos]

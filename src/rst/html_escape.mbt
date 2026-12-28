@@ -1,6 +1,6 @@
 ///|
 /// F6.2 文本转义：& < > 三处替换（属性值再加引号）。
-pub fn esc(text : String) -> String {
+fn esc(text : String) -> String {
   let buf = StringBuilder()
   for c in text {
     if c == '&' {
@@ -17,7 +17,7 @@ pub fn esc(text : String) -> String {
 }
 
 ///|
-pub fn esc_attr(text : String) -> String {
+fn esc_attr(text : String) -> String {
   let buf = StringBuilder()
   for c in text {
     if c == '&' {

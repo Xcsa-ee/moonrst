@@ -168,7 +168,7 @@ fn parse_directive(
           }
         None => ()
       }
-      p.contents.push({ depth, local_only: lo, title, backlinks, })
+      p.contents.push({ depth, title, backlinks, })
       RstBlock::ContentsPlaceholder(
         depth,
         lo,

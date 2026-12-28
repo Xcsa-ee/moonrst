@@ -1,7 +1,7 @@
 ///|
 /// F6.4：标题/目标名 → id。规则对齐 docutils nodes.make_id：
 /// 小写 → 非 [a-z0-9] 归并为 '-' → 去首部 [-0-9] → 去尾部 '-'。
-pub fn make_id(text : String) -> String {
+fn make_id(text : String) -> String {
   let lowered = text.to_lower()
   let buf = StringBuilder()
   let mut last_dash = false
@@ -37,7 +37,7 @@ pub fn make_id(text : String) -> String {
 
 ///|
 /// 生成文档内唯一 id：冲突时追加 -1、-2……（对齐 docutils set_id 行为）。
-pub fn unique_id(text : String, used : Array[String]) -> String {
+fn unique_id(text : String, used : Array[String]) -> String {
   let base = make_id(text)
   let seed = if base.is_empty() { "id" } else { base }
   if !contains_str(used, seed) {
@@ -54,7 +54,7 @@ pub fn unique_id(text : String, used : Array[String]) -> String {
 }
 
 ///|
-pub fn contains_str(items : Array[String], target : String) -> Bool {
+fn contains_str(items : Array[String], target : String) -> Bool {
   let mut found = false
   for it in items {
     if it == target {

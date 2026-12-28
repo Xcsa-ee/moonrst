@@ -89,7 +89,7 @@ priv struct Inliner {
 
 ///|
 /// F4.x：行内标记解析入口。
-pub fn parse_inline(text : String, msgs : Array[String]) -> Array[Inline] {
+fn parse_inline(text : String, msgs : Array[String]) -> Array[Inline] {
   if !has_markup(text) {
     return if text.is_empty() { [] } else { [Text(text)] }
   }

@@ -226,7 +226,7 @@ fn classify_footnote(label : String) -> Inline {
 }
 
 ///|
-pub fn all_digits(s : String) -> Bool {
+fn all_digits(s : String) -> Bool {
   if s.is_empty() {
     return false
   }
@@ -325,7 +325,7 @@ fn make_reference(content : String, anonymous : Bool) -> Inline {
 
 ///|
 /// 名称归一化（引用名与目标名都用它比对）。
-pub fn normalize_name(name : String) -> String {
+fn normalize_name(name : String) -> String {
   let mut out = ""
   let mut last_space = false
   for c in name.to_lower() {

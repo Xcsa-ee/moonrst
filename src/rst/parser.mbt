@@ -1,5 +1,5 @@
 ///|
-struct Parser {
+priv struct Parser {
   lines : Array[SrcLine]
   n : Int32
   mut pos : Int32

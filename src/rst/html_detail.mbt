@@ -226,17 +226,14 @@ fn scaled(value : String, scale : String?) -> String {
 }
 
 ///|
-pub fn HtmlWriter::render_inlines(
-  self : HtmlWriter,
-  items : Array[Inline],
-) -> Unit {
+fn HtmlWriter::render_inlines(self : HtmlWriter, items : Array[Inline]) -> Unit {
   for it in items {
     self.render_inline(it)
   }
 }
 
 ///|
-pub fn HtmlWriter::render_inline(self : HtmlWriter, it : Inline) -> Unit {
+fn HtmlWriter::render_inline(self : HtmlWriter, it : Inline) -> Unit {
   match it {
     Text(t) => self.w(esc(t))
     Emph(kids) => self.wrap("em", kids)

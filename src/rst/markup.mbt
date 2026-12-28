@@ -1,6 +1,6 @@
 ///|
 /// 整行由同一 ASCII 标点字符重复构成时返回 (字符, 长度)。
-pub fn punct_run(text : String) -> (String, Int32)? {
+fn punct_run(text : String) -> (String, Int32)? {
   if text.is_empty() {
     return None
   }
@@ -21,7 +21,7 @@ pub fn punct_run(text : String) -> (String, Int32)? {
 
 ///|
 /// ASCII 标点（docutils 标题装饰线只接受可打印标点）。
-pub fn is_punct_code(c : Int32) -> Bool {
+fn is_punct_code(c : Int32) -> Bool {
   (c >= 33 && c <= 47) ||
   (c >= 58 && c <= 64) ||
   (c >= 91 && c <= 96) ||
@@ -30,7 +30,7 @@ pub fn is_punct_code(c : Int32) -> Bool {
 
 ///|
 /// 标题下划线：同一字符重复，长度 >= 4 且 >= 标题长度。
-pub fn underline_matches(text : String, title_len : Int32) -> Bool {
+fn underline_matches(text : String, title_len : Int32) -> Bool {
   match punct_run(text) {
     None => false
     Some((_, len)) => len >= title_len
@@ -39,7 +39,7 @@ pub fn underline_matches(text : String, title_len : Int32) -> Bool {
 
 ///|
 /// 过渡线：同一标点重复 >= 4 且整行只有它。
-pub fn is_transition_line(text : String) -> Bool {
+fn is_transition_line(text : String) -> Bool {
   match punct_run(text) {
     None => false
     Some((_, len)) => len >= 4
@@ -48,7 +48,7 @@ pub fn is_transition_line(text : String) -> Bool {
 
 ///|
 /// F2.4 项目符号：返回 (符号, 内容)。内容已去掉符号后的空格。
-pub fn bullet_marker(text : String) -> (String, String)? {
+fn bullet_marker(text : String) -> (String, String)? {
   if text.length() < 2 {
     return None
   }
@@ -75,7 +75,7 @@ pub fn bullet_marker(text : String) -> (String, String)? {
 
 ///|
 /// F2.5 枚举标记：返回 (类型, 内容)。
-pub fn enum_marker(text : String) -> (String, String)? {
+fn enum_marker(text : String) -> (String, String)? {
   let mut i = 0
   let n = text.length()
   if i >= n {
@@ -117,7 +117,7 @@ fn is_alnum_code(c : Int32) -> Bool {
 
 ///|
 /// 标记 → 列表类型；首项不合法（不是 1 / a / A / i / I）时返回 None。
-pub fn enum_kind(token : String) -> String? {
+fn enum_kind(token : String) -> String? {
   if all_digits(token) {
     if token == "1" {
       Some("arabic")
@@ -145,7 +145,7 @@ pub fn enum_kind(token : String) -> String? {
 ///|
 /// 续项判定：给定列表类型，判断该行是否为同类枚举项（编号可任意）。
 /// 返回项内容；不是同类项返回 None。
-pub fn enum_continue(text : String, kind : String) -> String? {
+fn enum_continue(text : String, kind : String) -> String? {
   let mut i = 0
   let n = text.length()
   if n >= 3 && text.at(0).to_int() == 35 {
@@ -217,7 +217,7 @@ fn is_roman(token : String) -> Bool {
 ///|
 /// F2.8 选项标记：`-a` / `--long=arg` / `/V`，描述前至少两个空格。
 /// 返回 (选项序列, 同行描述)。
-pub fn option_marker(text : String) -> (Array[(String, String)], String)? {
+fn option_marker(text : String) -> (Array[(String, String)], String)? {
   if text.length() < 2 {
     return None
   }
@@ -314,7 +314,7 @@ fn option_parts(opt : String) -> (String, String)? {
 
 ///|
 /// F2.7 字段标记：`:name:` + 空格或行尾。返回 (名字, 值)。
-pub fn field_marker(text : String) -> (String, String)? {
+fn field_marker(text : String) -> (String, String)? {
   if text.length() < 3 || text.at(0).to_int() != 58 {
     return None
   }

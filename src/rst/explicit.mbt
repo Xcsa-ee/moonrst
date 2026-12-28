@@ -1,6 +1,6 @@
 ///|
 /// F2.18 显式标记入口：`..` 开头的行。
-pub fn is_explicit_start(text : String) -> Bool {
+fn is_explicit_start(text : String) -> Bool {
   text == ".." || text.has_prefix(".. ")
 }
 
@@ -220,7 +220,7 @@ fn parse_footnote_def(
         }
         unique_id("footnote-" + (auto_n + 1).to_string(), p.used_ids)
       }
-      p.foots.push({ label, kind, name, id, body: parsed, })
+      p.foots.push({ label, kind, name, id, })
       if kind == Citation {
         RstBlock::Citation(id, label, None, parsed)
       } else {
@@ -247,7 +247,7 @@ fn foot_kind_of(label : String) -> FootKind {
 
 ///|
 /// 指令名识别：`name::`，返回 (名字, 同行参数)。
-pub fn directive_name(text : String) -> (String, String)? {
+fn directive_name(text : String) -> (String, String)? {
   match text.find("::") {
     None => None
     Some(pos) => {

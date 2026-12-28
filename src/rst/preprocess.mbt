@@ -1,18 +1,18 @@
 ///|
 /// 一行输入：缩进列数 + 去掉缩进后的内容。空白行 indent=0、text=""。
-pub struct SrcLine {
+priv struct SrcLine {
   indent : Int32
   text : String
 }
 
 ///|
-pub fn SrcLine::is_blank(self : SrcLine) -> Bool {
+fn SrcLine::is_blank(self : SrcLine) -> Bool {
   self.text.is_empty()
 }
 
 ///|
 /// F1.3 行尾统一 + F1.2 制表符展开 + F1.1 尾随空白裁剪。
-pub fn normalize_lines(source : String) -> Array[String] {
+fn normalize_lines(source : String) -> Array[String] {
   let mut s = source
   // 去 BOM（依据：§4.3 标注为工程必需项）
   if s.has_prefix("\u{FEFF}") {
@@ -54,7 +54,7 @@ fn expand_tabs(line : String) -> String {
 
 ///|
 /// 计算一行前导空格数。
-pub fn count_indent(line : String) -> Int32 {
+fn count_indent(line : String) -> Int32 {
   let mut i = 0
   while i < line.length() && line.at(i) == 0x20 {
     i = i + 1
@@ -64,7 +64,7 @@ pub fn count_indent(line : String) -> Int32 {
 
 ///|
 /// F1.4 最小公共缩进剥离 + F1.5 空行归一：生成缩进感知的行数组。
-pub fn preprocess(source : String) -> Array[SrcLine] {
+fn preprocess(source : String) -> Array[SrcLine] {
   let texts = normalize_lines(source)
   // F1.4：全文非空行的最小公共缩进
   let mut common = -1
@@ -92,7 +92,7 @@ pub fn preprocess(source : String) -> Array[SrcLine] {
 
 ///|
 /// 把一段行整体左移 n 列（构造子块输入时使用）。
-pub fn dedent_lines(lines : Array[SrcLine], n : Int32) -> Array[SrcLine] {
+fn dedent_lines(lines : Array[SrcLine], n : Int32) -> Array[SrcLine] {
   let out : Array[SrcLine] = []
   for l in lines {
     if l.is_blank() {

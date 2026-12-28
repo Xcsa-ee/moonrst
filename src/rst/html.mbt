@@ -1,18 +1,18 @@
 ///|
 /// HTML 渲染上下文（L4）
-pub struct HtmlWriter {
+priv struct HtmlWriter {
   buf : StringBuilder
   heading_offset : Int32
   mut in_simple : Bool
 }
 
 ///|
-pub fn HtmlWriter::new(heading_offset : Int32) -> HtmlWriter {
+fn HtmlWriter::new(heading_offset : Int32) -> HtmlWriter {
   { buf: StringBuilder(), heading_offset, in_simple: false, }
 }
 
 ///|
-pub fn HtmlWriter::finish(self : HtmlWriter) -> String {
+fn HtmlWriter::finish(self : HtmlWriter) -> String {
   self.buf.to_string()
 }
 
@@ -22,7 +22,7 @@ fn HtmlWriter::w(self : HtmlWriter, text : String) -> Unit {
 }
 
 ///|
-pub fn HtmlWriter::render_blocks(
+fn HtmlWriter::render_blocks(
   self : HtmlWriter,
   blocks : Array[RstBlock],
 ) -> Unit {
@@ -124,7 +124,7 @@ fn HtmlWriter::render_figure(
 }
 
 ///|
-pub fn HtmlWriter::render_block(self : HtmlWriter, b : RstBlock) -> Unit {
+fn HtmlWriter::render_block(self : HtmlWriter, b : RstBlock) -> Unit {
   match b {
     Section(level, id, title, kids) => {
       let tag = "h" + (level + self.heading_offset).to_string()

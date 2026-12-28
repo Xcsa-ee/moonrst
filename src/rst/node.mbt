@@ -204,7 +204,7 @@ pub struct Document {
 }
 
 ///|
-pub fn inline_text(items : Array[Inline]) -> String {
+fn inline_text(items : Array[Inline]) -> String {
   let buf = StringBuilder()
   inline_text_into(items, buf)
   buf.to_string()
@@ -234,15 +234,5 @@ fn inline_text_into(items : Array[Inline], buf : StringBuilder) -> Unit {
       TocBackref(_, kids) => inline_text_into(kids, buf)
       ClassedInline(_, inner) => inline_text_into([inner], buf)
     }
-  }
-}
-
-///|
-/// 单行行内内容（用于指令标题等）便捷构造。
-pub fn plain_inline(s : String) -> Array[Inline] {
-  if s.is_empty() {
-    []
-  } else {
-    [Text(s)]
   }
 }

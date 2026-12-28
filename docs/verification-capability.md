@@ -1,6 +1,6 @@
 # 开发与验证能力证据（按《MoonBit 黑客松大赛章程》4.3 第 4 项）
 
-> 2026-12-25 复核：当前 `moon test --target wasm-gc` 为 154/154（新增 `src/rst/acceptance_audit_wbtest.mbt` 4 条）；最新通过 CI run `51775683511`（head `83605e1`）。本文第 2/3 节中 2026-12-22 的 150/150、run `50643402465` 等为历史记录，保留供追溯；第 1 节已按“不做自评加分”重写。
+> 2026-12-28 复核：当前 `moon test --target wasm-gc` 为 154/154（新增 `src/rst/acceptance_audit_wbtest.mbt` 4 条）；最新通过 CI run `52278042467`（head `d7fa443`）。本文第 2/3 节中 2026-12-22 的 150/150、run `50643402465` 等为历史记录，保留供追溯；第 1 节已按“不做自评加分”重写。
 
 整理时间：2026-12-22（Asia/Shanghai）。验收基线：HEAD `a14741b`（第 50 条提交）、`moon test` 150/150、`tests/diff.py` 37 passed / 0 failed / 2 skipped / 39 total、mooncakes `Xcsa-ee/moonrst` 0.3.0（`created_at=2026-12-20T15:12:28Z`、`build_status=success`）、CI run `50643402465` 双 job success；2026-12-22 文档整改后复跑结果见第 3 节与 `docs/reverify-2026-12-22.txt`。
 
@@ -20,7 +20,7 @@
 
 | 原文档位 | 原文（逐字） | 仓库对应证据（可点开核对） | 证据缺口（如实列出） |
 |---|---|---|---|
-| 一般 | （一般）开发过程随意，主要依赖未经校验的 AI 结果 | `moon fmt --check`、`moon check --target wasm-gc --deny-warn`、`moon test --target wasm-gc`（154/154）、CI `.github/workflows/ci.yml`（最近通过 run `51727885463`，head `9600cbc`）；`docs/verification-capability.md` 第 2 节缺陷“发现—修复—防回归”表；`docs/acceptance-audit-2026-12-25.md` 与 `tests/*.py` 的实际命令输出 | 是否存在“未经校验的 AI 结果”属评审判断；仓库不自行下结论 |
+| 一般 | （一般）开发过程随意，主要依赖未经校验的 AI 结果 | `moon fmt --check`、`moon check --target wasm-gc --deny-warn`、`moon test --target wasm-gc`（154/154）、CI `.github/workflows/ci.yml`（最近通过 run `52278042467`，head `d7fa443`）；`docs/verification-capability.md` 第 2 节缺陷“发现—修复—防回归”表；`docs/acceptance-audit-2026-12-25.md` 与 `tests/*.py` 的实际命令输出 | 是否存在“未经校验的 AI 结果”属评审判断；仓库不自行下结论 |
 | 良好 | （良好）代码规范，合理使用 MoonBit 工具链、测试和调试手段，能够验证核心结果并沉淀部分回归检查 | `moon fmt --check`、`moon check --target wasm-gc --deny-warn`（CI 与本地均 exit 0）；154 条 MoonBit 单测（`src/rst/*_wbtest.mbt`）+ 39 fixture 对拍（`tests/diff.py`：37 passed / 0 failed / 2 skipped / 39 total）；CLI 端到端（`tests/cli_test.py`）；工程自检（`tests/engineering_check.py`）；缺陷表见本文第 2 节；干净环境复跑记录见 `docs/clean-clone-output.txt` | 无（以上均有对应文件/命令与输出） |
 | 优秀 | （优秀）形成稳定、可重复的任务拆解和验证闭环，综合使用 Harness、回归、基准、自动化及 AI 校验，并能展示其实际发现和防止错误的效果 | 有回归测试、CI 自动门禁（`.github/workflows/ci.yml` 的 wasm-gc/native 双 job）、缺陷回归案例（第 2 节）、逐项验收证据台账（`docs/acceptance-audit-2026-12-25.md`）；AI 校验实际发现/阻断的不实陈述记录见第 3 节 | **基准/性能数据未采集**（未新增 `tests/bench.py` 或性能门槛）；**AI 校验未形成每次变更固定自动化流水线**（目前是人工/会话复核记录）；**Harness 尚未工程化为可重复运行的固定脚本** |
 

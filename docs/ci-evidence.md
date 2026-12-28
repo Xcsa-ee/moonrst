@@ -1,4 +1,4 @@
-# CI 证据（最新已记录 run 51727885463，HEAD 9600cbc，双 job success；2026-12-25 收尾轮改动重跑的新 run 见文末追加；历史 run 51062734975/50643402465 等保留）
+# CI 证据（最新已记录 run 52278042467，HEAD d7fa443，双 job success；2026-12-25 与 2026-12-28 改动重跑的 run 见文末追加；历史 run 51062734975/50643402465 等保留）
 
 取证时间：2026-12-13（Asia/Shanghai）；2026-12-14、2026-12-15、2026-12-17、2026-12-18 复核；2026-12-19 通过 GitHub REST API（`gh api`）复核 0.3.0 验证基线；**2026-12-22 通过 GitHub REST API 复核验收基线 a14741b 的 run 50643402465、演示基线 a4913d5 的 run 50638421509、6ed879b 的 run 50639634797，以及最新 run 51062734975（HEAD 0601210，run_number 45，双 job success）**。数据源为 GitHub REST API，仓库 `private: false`、默认分支 `master`：
 
@@ -213,3 +213,15 @@ steps：1 Set up job / 2 checkout / 3 Install MoonBit / 4 moon version / 5 moon 
 - Job `check / build / test (wasm-gc)`（id `160063148534`）：steps 1–10 与 20/21 全部 success。
 - Job `build / test (native)`（id `160063148248`）：steps 1–6 与 12/13 全部 success。
 - 说明：该 run 覆盖 `moon.mod` 版本升至 0.3.1、章程原文补录、0.3.1 发布证据、脱敏申报书入仓与口径统一提交；随后回填本 CI 链接的 docs 提交会触发新的 run。
+
+## 2026-12-28 录屏提交后 CI run（最新通过）
+
+- run id：`52278042467`
+- head_sha：`d7fa44320fce1e71287b5b7fe968a64ffb95b807`
+- 标题：`docs: clarify historical demo evidence wording`
+- status / conclusion：`completed` / `success`（created_at `2026-12-28T10:41:40Z`，updated_at `2026-12-28T10:42:19Z`）
+- html_url：<https://github.com/Xcsa-ee/moonrst/actions/runs/52278042467>
+- Job `check / build / test (wasm-gc)`（id `161671095184`）：success。
+- Job `build / test (native)`（id `161671095442`）：success。
+- 前一轮录屏提交 `12bed80e6045c007baa1a675f5cef9bf9939a2ef` 的 run `52277753337`（<https://github.com/Xcsa-ee/moonrst/actions/runs/52277753337>）同样 completed/success，双 job success。
+- 说明：该 run 覆盖 2026-12-28 的三个场景录屏与文档更新；`git diff --name-status 3b1b238..HEAD -- src cmd tests moon.mod` 为空，tag `v0.3.1` 仍指向 `3b1b238`。

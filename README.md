@@ -459,7 +459,7 @@ Apache-2.0，见 `LICENSE`。参考的上游项目（Docutils 0.23.1、flying-sh
 | 不默认联网（`raw :url:` 需宿主注入 fetcher；CLI 默认拒绝） | 保持不默认联网 | 安全边界；后续仍由宿主显式注入，不改成默认网络访问 |
 | Windows 本机 native 构建 | **待执行（本机缺 MSVC Build Tools，exit=-1）** | 本会话复跑 `moon build/test --target native` 失败，原文见下文；native 由 CI 的 Ubuntu job 验证；计划需在本机安装 MSVC Build Tools 后复跑 |
 | 当前 HEAD 演示录屏 | 已完成（2026-12-28，HEAD `3b1b238`） | 三个场景视频 `docs/demo-recording-3b1b238-scenario-1..3.mp4` 已按 README 命令重录，首帧显示 HEAD、无剪辑；旧视频 `docs/demo-recording-0.3.0.mp4` 仅标“历史基线 `a4913d5`，非当前 HEAD 证据” |
-| 0.3.1 增量发布、tag 对齐当前 HEAD | 已完成（本项按 2026-12-25 收尾执行） | `moon.mod` 升为 `0.3.1`；发布与 tag `v0.3.1` 记录见本节“发布证据”；0.3.0 与 HEAD 差异仅新增测试/场景/文档，`src/` 生产代码未变 |
+| 0.3.1 增量发布、tag 对齐发布基线 | 已完成（2026-12-25 收尾执行；之后仅追加 docs/录屏提交） | `moon.mod` 升为 `0.3.1`；发布与 tag `v0.3.1` 记录见本节“发布证据”；`v0.3.1` 指向 `3b1b238`（2026-12-25 发布后 HEAD），2026-12-28 追加的录屏/文档提交不改变 tag 指向，`src/`、`cmd/`、`tests/`、`moon.mod` 未变；0.3.0 与 HEAD 差异仅新增测试/场景/文档，`src/` 生产代码未变 |
 | 报名回执/赛事群截图 | 待执行（需参赛者本人补交；当前未提供） | 见 [docs/enrollment-evidence.md](docs/enrollment-evidence.md)：2026-12-25 复核仍未发现可确认凭证，不伪造、不用他人截图；参赛者补交后替换 |
 
 ### 最小使用样例：干净环境 `git clone` 复现
@@ -703,13 +703,13 @@ standalone starts with <!DOCTYPE html>: true
 ### CI 与最近一次通过的 run
 
 - 配置：`.github/workflows/ci.yml` 含 `check / build / test (wasm-gc)` job（`moon fmt --check`、`moon check --target wasm-gc --deny-warn`、`moon build --target wasm-gc`、`moon test --target wasm-gc`、本机绝对路径守卫）与 `build / test (native)` job（`moon build --target native`、`moon test --target native`），覆盖 check/build/test 三项。
-- **本轮最新通过 run（2026-12-25 收尾轮改动后重跑）**：run `51775683511`，head_sha `83605e1afca8ff343ee23dead93603228caf09ad`，`status=completed`、`conclusion=success`（2026-12-25T11:10:22Z 创建，updated 11:10:53Z）；`check / build / test (wasm-gc)`（job `160063148534`，steps 1–10/20/21 全部 success）与 `build / test (native)`（job `160063148248`，steps 1–6/12/13 全部 success）：<https://github.com/Xcsa-ee/moonrst/actions/runs/51775683511>。此前 run `51727885463`（head `9600cbc`）与 tag `v0.3.0` 推送触发的 run `51726687479`（head `a14741b`）同样 success。
+- **本轮最新通过 run（2026-12-28 录屏提交后重跑）**：run `52278042467`，head_sha `d7fa44320fce1e71287b5b7fe968a64ffb95b807`，`status=completed`、`conclusion=success`（2026-12-28T10:41:40Z 创建，updated 10:42:19Z）；`check / build / test (wasm-gc)`（job `161671095184`）与 `build / test (native)`（job `161671095442`）均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/52278042467>。前一轮录屏提交 `12bed80` 的 run `52277753337` 双 job 同样 success。此前 run `51775683511`（head `83605e1`）、`51727885463`（head `9600cbc`）与 tag `v0.3.0` 推送触发的 run `51726687479`（head `a14741b`）同样 success。
 - 历史通过 run：`51062734975`（HEAD `0601210`，2026-12-22T12:54:58Z，双 job success）<https://github.com/Xcsa-ee/moonrst/actions/runs/51062734975>；`50643402465`（HEAD `a14741b`，双 job success）<https://github.com/Xcsa-ee/moonrst/actions/runs/50643402465>。逐 job/step 见 [docs/ci-evidence.md](docs/ci-evidence.md)。
-- 说明：本节记录的是 2026-12-25 已完成的通过 run；后续改动将重跑 CI 并在 `docs/ci-evidence.md`/README 追加新 run 链接。
+- 说明：本节记录的是 2026-12-28 已完成的通过 run；后续改动将重跑 CI 并在 `docs/ci-evidence.md`/README 追加新 run 链接。
 
 ### 发布、版本与 tag 对齐
 
-- **当前发布**：mooncakes 包页 <https://mooncakes.io/docs/Xcsa-ee/moonrst>，最新版本 `0.3.1`，发布时间 `2026-12-25T10:59:07Z`（`build_status=success`，`created_at=2026-12-25T10:59:07.277504+00:00`）；`moon.mod` 为 `version = "0.3.1"`；tag `v0.3.1` 指向发布后的最终 HEAD（`git rev-parse v0.3.1^{commit}` 与 HEAD 一致，见推送记录）。历史 0.3.0（2026-12-20T15:12:28Z，tag `v0.3.0` → `a14741b`）与当前 HEAD 的差异仅新增测试/场景/文档，`src/` 生产代码与 `cmd/` 未变（`git diff --name-status a14741b..HEAD -- src cmd` 仅 `A src/rst/acceptance_audit_wbtest.mbt`）。发布过程与 manifest 复核见 [docs/publish-evidence.md](docs/publish-evidence.md)。
+- **当前发布**：mooncakes 包页 <https://mooncakes.io/docs/Xcsa-ee/moonrst>，最新版本 `0.3.1`，发布时间 `2026-12-25T10:59:07Z`（`build_status=success`，`created_at=2026-12-25T10:59:07.277504+00:00`）；`moon.mod` 为 `version = "0.3.1"`；tag `v0.3.1` 指向 `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8`（2026-12-25 发布后 HEAD，`git rev-parse v0.3.1^{commit}` 与该提交一致）。2026-12-28 为当前 HEAD 重录三个场景视频并追加 `12bed80`、`d7fa443` 两个仅含 docs/录屏的提交，因此当前 HEAD 为 `d7fa44320fce1e71287b5b7fe968a64ffb95b807`，与 tag `v0.3.1` 的差异仅 `CHANGELOG.md`、`README.md`、`docs/acceptance-audit-2026-12-25.md`、`docs/demo-script.md` 与三个视频；`src/`、`cmd/`、`tests/`、`moon.mod` 未变，0.3.1 包内生产代码/测试/场景与当前 HEAD 一致。历史 0.3.0（2026-12-20T15:12:28Z，tag `v0.3.0` → `a14741b`）与当前 HEAD 的差异仅新增测试/场景/文档，`src/` 生产代码与 `cmd/` 未变（`git diff --name-status a14741b..HEAD -- src cmd` 仅 `A src/rst/acceptance_audit_wbtest.mbt`）。发布过程与 manifest 复核见 [docs/publish-evidence.md](docs/publish-evidence.md)。
 
 ### 演示录屏
 

@@ -1,8 +1,22 @@
 # 演示脚本、证据范围与时间点
 
-> **2026-12-28 状态：当前 HEAD `3b1b238` 的三个场景演示视频已重录完成。** 视频：`docs/demo-recording-3b1b238-scenario-1.mp4`、`docs/demo-recording-3b1b238-scenario-2.mp4`、`docs/demo-recording-3b1b238-scenario-3.mp4`（录制于 2026-12-28 18:33–18:34 +08:00，首帧显示 `git rev-parse HEAD` 输出 `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8`，随后原样执行 README 表格中的入口命令 `sh examples/scenario_N/run.sh`，未剪辑、未跳步，末帧 `[exit=0]`）。本文件下方描述的 `docs/demo-recording-0.3.0.mp4` 录制于**历史基线 `a4913d5`，非当前 HEAD 证据**（2026-12-20），仅作历史存档保留。
+> **2026-12-28 状态：五条命令真实窗口录屏主演示已完成（代码基线 `311db21`）。** 主视频 `docs/demo-recording-311db21-full.mp4`（录制于 2026-12-28 18:50:51–18:51:32 +08:00，首帧显示 `git rev-parse HEAD` 输出 `311db21700e838c19217887ece87d03b2be39e5e`，同一窗口依次执行 `moon test`、`sh examples/single.sh`、`sh examples/batch.sh`、`moon run examples/diagnostics`、`python tests/diff.py` 并显示每条 `[exit=0]`；PrintWindow 0.30 秒间隔逐帧真实采集，3.33 fps，未剪辑未合成，未跳命令）。三个场景演示视频（`docs/demo-recording-3b1b238-scenario-1..3.mp4`，代码基线 `3b1b238`）为补充；历史 `docs/demo-recording-0.3.0.mp4` 仅作历史存档保留。
 
-## 当前 HEAD 三个场景演示视频（2026-12-28 录制）
+## 主演示：五条命令真实窗口录屏（2026-12-28，代码基线 `311db21`）
+
+| 项目 | 内容 |
+|---|---|
+| 视频 | `docs/demo-recording-311db21-full.mp4`（H.264/yuv420p，1498×770，33.90 s，113 帧，3.33 fps，无音轨） |
+| SHA-256 | `98b9b454309da5f7c38d28c862fe82bfe281be03b3f10dd3e22b1105e5d9dade` |
+| 录制时间 | 2026-12-28 18:50:51–18:51:32 +08:00 |
+| 首帧 HEAD | `git rev-parse HEAD` 输出 `311db21700e838c19217887ece87d03b2be39e5e`（录制时本地 HEAD；CI run `52278861908` 的 head_sha 与此相同） |
+| 采集方式 | 可见 Windows 控制台（标题 `MOONRST_FULL_DEMO`）；`PrintWindow` 固定 0.30 秒间隔抓取窗口真实像素（窗口 1499×770，3.33 fps，无丢帧/裁剪/重排），113 帧按原顺序用 ffmpeg 编码；不剪辑、不合成、不加字幕；不是 30 fps 连续桌面录屏 |
+| 命令与结果 | ① `moon test` → `Total tests: 154, passed: 154, failed: 0.`，`[exit=0]`；② `sh examples/single.sh` → `rst2html examples/samples/hello.rst -> examples/output/hello.html (target=wasm-gc)`、`OK: examples/output/hello.html`，`[exit=0]`；③ `sh examples/batch.sh` → `OK: hello.rst`、`OK: nested/tables.rst`、`共 2 个文件，失败 0 个`，`[exit=0]`；④ `moon run examples/diagnostics` → `Document.messages: 3` + 3 条诊断原文 + `system-message nodes in body: 3` + `body contains <table>: false`，`[exit=0]`；⑤ `python tests/diff.py` → 全部 PASS/SKIP 行及 `37 passed, 0 failed, 2 skipped, 39 total`，`[exit=0]` |
+| 配套文本证据 | 同一组命令（及 `moon clean`、fmt/check/build/cli_test/engineering_check）的 2026-12-28 原始输出见 `docs/verify-output.txt` 首节 |
+
+录制批处理先打印 `git rev-parse HEAD` 并等待采集开始、再依次执行上述五条命令；帧与 `full_manifest.json` 保存在仓库外 `.demo-work/`（未纳入 Git）。录制后新增的提交仅改文档/录屏文件，`src/`、`cmd/`、`tests/`、`moon.mod` 未变。旧合成视频 `docs/demo-synthetic-not-recording.mp4` 为**合成、非录制**，已移出证据引用。
+
+## 补充：三个场景演示视频（代码基线 `3b1b238`，2026-12-28 录制）
 
 全部命令在仓库根目录执行；前置：MoonBit 工具链 `moon 0.1.20261104 (940aa18 2026-11-04)`、Git for Windows 的 `sh`（录制批处理临时把 Git 的 `bin` 目录加入 PATH，仅用于本次采集）。录制环境：Windows 可见控制台窗口（标题 `MOONRST_SCENARIO_1..3`），按 0.65 秒间隔用 `PrintWindow` 逐帧采集窗口内容（1499×770，1.538 fps，无丢帧、无裁剪、无重排），用 ffmpeg 将全部帧按原顺序编码为 H.264 MP4（1498×770，yuv420p，无音轨）；未剪辑、未合成、未用旧版冒充。逐帧 PNG 与录制清单保存在仓库外工作区 `.demo-work/`（未纳入 Git）。
 
@@ -33,7 +47,7 @@
 | `docs/demo-ci-run-0.3.0.png` | 2026-12-20（Edge 打开 GitHub Actions 页面截图，1256×808） | 演示基线 `a4913d5` 的 run `50638421509` / head `a4913d5`，页面显示 **Success**、`check / build / test (wasm-gc)` 与 `build / test (native)` 两个 job 均绿色通过；当前 HEAD `0601210` 的 run `51062734975` 双 job success，历史 `a14741b` 的 run `50643402465` 亦通过，逐 job/step 文本见 `docs/ci-evidence.md`。 |
 | `docs/demo-official-must-read.jpg` / `-2.jpg` | 2026-12-17 静态截图（519×835） | 官网 OSC2026“参赛必读/重要信息清单”栏目上下段；用于章程/官网口径对照，见 `docs/charter-discrepancies.md`。 |
 
-**历史材料（仅存档，不作当前证据）**：`docs/demo-recording.mp4`（2026-12-13，基线 `6a3817b`，135 测试、31 fixture，旧终端第 1–6 行）；`docs/demo-browser-hello.jpg`、`docs/demo-ci-run.jpg`（2026-12-17，基线 `2c4b41b`）；`docs/demo-synthetic-not-recording.mp4`（旧合成视频，非桌面录制，已移出 README 与验收证据引用，未获删除确认故暂留）。
+**历史材料（仅存档，不作当前证据）**：`docs/demo-recording.mp4`（2026-12-13，基线 `6a3817b`，135 测试、31 fixture，旧终端第 1–6 行）；`docs/demo-browser-hello.jpg`、`docs/demo-ci-run.jpg`（2026-12-17，基线 `2c4b41b`）；`docs/demo-synthetic-not-recording.mp4`（旧合成视频，**合成、非录制**，已移出 README 与验收证据引用，未获删除确认故暂留）。
 
 ## 历史演示/录屏基线 `a4913d5` 操作路径（按录屏时间顺序）
 

@@ -236,3 +236,14 @@ steps：1 Set up job / 2 checkout / 3 Install MoonBit / 4 moon version / 5 moon 
 - Job `check / build / test (wasm-gc)`（id `161672750441`）：success。
 - Job `build / test (native)`（id `161672750040`）：success。
 - 说明：该 run 覆盖 2026-12-28 的 CI 指针与 tag 基线文档同步；`git diff --name-status 3b1b238..HEAD -- src cmd tests moon.mod` 为空，tag `v0.3.1` 仍指向 `3b1b238`。
+
+## 2026-12-28 最终口径同步 CI run（最新通过）
+
+- run id：`52278861908`
+- head_sha：`311db21700e838c19217887ece87d03b2be39e5e`
+- 标题：`docs: sync CI run 52278534956 and v0.3.1 tag baseline wording`
+- status / conclusion：`completed` / `success`（created_at `2026-12-28T10:46:53Z`，updated_at `2026-12-28T10:47:19Z`）
+- html_url：<https://github.com/Xcsa-ee/moonrst/actions/runs/52278861908>
+- Job `check / build / test (wasm-gc)`（id `161673823660`）：success。
+- Job `build / test (native)`（id `161673823280`）：success。
+- 说明：该 run 覆盖 2026-12-28 的最终文档口径同步；`git diff --name-status 3b1b238..HEAD -- src cmd tests moon.mod` 为空，tag `v0.3.1` 仍指向 `3b1b238`。

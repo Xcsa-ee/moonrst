@@ -116,7 +116,7 @@ v0.3.0 指向 a14741b，为 0.3.0 发布基线；分节依据 mooncakes 上的�
 - 申报书：脱敏后的验收基准版本存入 `docs/proposal-acceptance-baseline.md`；原申报书副本到修订版的脱敏 diff 存入 `docs/proposal-revision-diff.md`；含姓名/联系方式版本仍只在仓库外，不推送。
 - 未完成 / 待执行（不写成已完成）：当前 HEAD 三个场景录屏（2026-12-25 时本会话 sandbox 拒绝外部 PowerShell/录屏/ffmpeg 进程，未重录；旧视频仅标历史基线 `a4913d5`，非当前 HEAD 证据；**2026-12-28 已按 HEAD `3b1b238` 重录完成**）；报名回执/赛事群截图需参赛者本人补交，`docs/enrollment-evidence.md` 维持“未提供（阻断项）”。
 
-## 2026-12-28 当前 HEAD 三个场景录屏
+## 2026-12-28 补充录屏（三个场景，代码基线 `3b1b238`）
 
 - 按当前 HEAD `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8` 重录三个申报书场景演示视频：`docs/demo-recording-3b1b238-scenario-1.mp4`、`docs/demo-recording-3b1b238-scenario-2.mp4`、`docs/demo-recording-3b1b238-scenario-3.mp4`（录制于 2026-12-28 18:33–18:34 +08:00）。
 - 入口命令与 README 场景表逐字一致：`sh examples/scenario_1/run.sh`、`sh examples/scenario_2/run.sh`、`sh examples/scenario_3/run.sh`；视频首帧显示 `git rev-parse HEAD` 输出 `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8`，末帧 `[exit=0]`。
@@ -126,6 +126,15 @@ v0.3.0 指向 a14741b，为 0.3.0 发布基线；分节依据 mooncakes 上的�
 
 ## 2026-12-28 收尾口径同步
 
-- CI 最新通过 run 更新为 `52278534956`（head `31da1a146a9be0dab182031ddea68815dd9cbe77`，completed/success，wasm-gc 与 native 双 job success），见 README“CI 与最近一次通过的 run”与 `docs/ci-evidence.md`。
-- tag 口径：`v0.3.1` 指向 `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8`（2026-12-25 发布后 HEAD）；2026-12-28 追加的 `12bed80`、`d7fa443`、`31da1a1` 仅含 docs/录屏，当前 HEAD 为 `31da1a1`，与 tag 的差异仅 `CHANGELOG.md`、`README.md`、`docs/` 下若干文档与三个视频，`src/`、`cmd/`、`tests/`、`moon.mod` 未变，0.3.1 包内生产代码/测试/场景与当前 HEAD 一致。
+- CI 最新通过 run 更新为 `52279424993`（head `3ebc483f7b5d8e4347ed7f69a9262ce14c0125b3`，completed/success，wasm-gc 与 native 双 job success），见 README“CI 与最近一次通过的 run”与 `docs/ci-evidence.md`。
+- tag 口径：`v0.3.1` 指向 `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8`（2026-12-25 发布后 HEAD）；2026-12-28 追加的 `12bed80`、`d7fa443`、`31da1a1`、`311db21`、`3ebc483` 仅含 docs/录屏，当前 HEAD 为 `3ebc483`，与 tag 的差异仅 `CHANGELOG.md`、`README.md`、`docs/` 下若干文档与三个视频，`src/`、`cmd/`、`tests/`、`moon.mod` 未变，0.3.1 包内生产代码/测试/场景与当前 HEAD 一致。
 - `docs/proposal-acceptance-baseline.md` 已注明 2026-12-28 录屏与 CI；脱敏基准未改动个人信息；`docs/proposal-revision-diff.md` 为 2026-12-25 原申报书副本到修订版的脱敏 diff，保留作验收依据。
+
+## 2026-12-28 验收项补齐（仅文档与录屏；实现代码未改）
+
+- 主演示：新增五条命令真实窗口录屏 `docs/demo-recording-311db21-full.mp4`（录制时本地 HEAD `311db21700e838c19217887ece87d03b2be39e5e`，首帧即 `git rev-parse HEAD` 输出；同一窗口依次执行 `moon test`、`sh examples/single.sh`、`sh examples/batch.sh`、`moon run examples/diagnostics`、`python tests/diff.py` 并显示每条 `[exit=0]`；PrintWindow 固定 0.30 秒间隔抓取窗口像素 1499×770，113 帧 / 33.90 s / 3.33 fps，ffmpeg 顺序编码，未剪辑未合成；是真实窗口逐帧采样，不是 30 fps 连续桌面录屏）。README“演示”与 `docs/demo-script.md` 改为指向该真实录制，三个场景视频作为补充（代码基线 `3b1b238`）。
+- CI 统一口径：申报书、README、`docs/ci-evidence.md` 引用 run `52278861908`（head_sha `311db21700e838c19217887ece87d03b2be39e5e`，master，双 job success；匿名 REST API 取证 2026-12-28 18:48:54 +08:00）；逐 job/step 的 `conclusion` 原文与取证时间见 `docs/ci-evidence.md`。文档提交无法写入自身触发的 run id，后续仅文档/录屏提交不改代码。
+- 0.2.2 发布证据：`docs/publish-evidence.md` 首节补 0.2.2 包页 URL、截图（`docs/publish-page-0.2.2.png` 显示 `0.2.2 (latest)`）与版本化 manifest 截图（`docs/publish-manifest-0.2.2.png` 显示 `created_at=2026-12-12T14:31:45.716855+00:00`，即 `2026-12-12T14:31:45Z`）；并记录仓库外新建空 consumer 的 `moon add Xcsa-ee/moonrst@0.2.2` + `moon build` 实测输出（退出码/耗时/原始输出）。
+- `docs/verify-output.txt` 首节改为 2026-12-28 在代码基线 `311db21` 上先 `moon clean` 后依次执行 8 条验证命令（fmt/check/build/test-wasm-gc/test/diff/cli_test/engineering_check）的完整原始输出、退出码与毫秒耗时，并保留旧 0.3.0 输出为文末“历史存档”；README 新增当前干净验证小节与命令表。
+- 工作区申报书副本重命名为 `moonrst-项目申报书-superseded-20261228.md` 并在首行标注“历史版本，不作为提交依据”；最终提交的申报书为 `moonrst-项目申报书.md`，已补 Issue #1/#2 与 PR #3 完整链接、标题、状态及统一 CI 口径。
+- 报名回执/赛事群截图仍未提供（`docs/enrollment-evidence.md` 维持“未提供（阻断项）”，不伪造）。

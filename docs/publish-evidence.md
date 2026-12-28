@@ -1,6 +1,60 @@
 # 发布证据（mooncakes.io）
 
-取证时间：2026-12-13；2026-12-14、2026-12-15 复核 0.2.2；2026-12-19 复核 0.3.0 发布尝试；**2026-12-20 23:12（Asia/Shanghai）0.3.0 发布成功并复核**；2026-12-22 验收复核包页 README 快照差异范围，并在全新空 HOME 完成 `moon add Xcsa-ee/moonrst@0.3.0` 验证；**2026-12-25 收尾轮发布 0.3.1（`2026-12-25T10:59:07Z`、`build_status=success`），当前最新版本为 0.3.1，见文末“2026-12-25 收尾轮：0.3.1 发布成功”**。
+取证时间：2026-12-13；2026-12-14、2026-12-15 复核 0.2.2；2026-12-19 复核 0.3.0 发布尝试；**2026-12-20 23:12（Asia/Shanghai）0.3.0 发布成功并复核**；2026-12-22 验收复核包页 README 快照差异范围，并在全新空 HOME 完成 `moon add Xcsa-ee/moonrst@0.3.0` 验证；**2026-12-25 收尾轮发布 0.3.1（`2026-12-25T10:59:07Z`、`build_status=success`），当前最新版本为 0.3.1，见文末“2026-12-25 收尾轮：0.3.1 发布成功”**；**2026-12-28 复核 0.2.2 包页截图与版本化 manifest，并在全新空 HOME 中完成 `moon add Xcsa-ee/moonrst@0.2.2` + `moon build` 实测（退出码均 0，原始输出见首节“验收项 5”）**。
+
+## 验收项 5：0.2.2 发布页证据与干净消费实测（2026-12-28 复核）
+
+- **实际 URL**：mooncakes.io 包页 <https://mooncakes.io/docs/Xcsa-ee/moonrst>（0.2.2 时期版本 URL 即该包页，页面版本选择器选中 `0.2.2 (latest)`）。版本化 manifest API：<https://mooncakes.io/api/v0/manifest/Xcsa-ee/moonrst@0.2.2>。
+- **包页截图**：[docs/publish-page-0.2.2.png](publish-page-0.2.2.png)（2026-12-13 实拍；1440×1800；SHA-256 `259b7b6434f6bf7cec5e512601f9914e6d721350d15dffc47c30905fa47c030f`）。截图可见左上版本选择器 `0.2.2 (latest)`、右侧 Install 命令 `moon add Xcsa-ee/moonrst@0.2.2`、`Updated 15 hours ago`（相对时间，拍摄时 0.2.2 为最新）。
+- **发布时间**：页面只给出相对时间；精确发布时间以同一包版本化 manifest 原文为证。`GET https://mooncakes.io/api/v0/manifest/Xcsa-ee/moonrst@0.2.2`（2026-12-28 复核）返回：`version="0.2.2"`、`yanked=false`、`metadata.version="0.2.2"`、`metadata.created_at="2026-12-12T22:31:45.716855+08:00"`（等价 `2026-12-12T14:31:45.716855+00:00`，秒级 `2026-12-12T14:31:45Z`）、`metadata.license="Apache-2.0"`、`metadata.checksum="39a396cca838cbd56862ce013ad8be333e449eb47698fa1d3f727b273d9a1752"`、`build_status="success"`。注：2026-12-28 查询时 `latest_version="0.3.1"`，0.2.2 是历史版本，但仍可通过版本限定正常解析与下载。
+- **manifest 原文截图**：[docs/publish-manifest-0.2.2.png](publish-manifest-0.2.2.png)（2026-12-28 用 Edge headless 打开上述版本化 manifest URL 的真实截图，1100×700；SHA-256 `a2864feb9c90cb2e71f88d252228b761dbf760e97e5ebbd51ecbb4be2b9e20b9`；图中可见 `"version":"0.2.2"` 与 `"created_at":"2026-12-12T14:31:45.716855+00:00"`）。
+- **干净消费方实测**（2026-12-28 18:52:50–18:54:31 +08:00）：在仓库外新建目录 `<consumer-root>`，`HOME/USERPROFILE/APPDATA/LOCALAPPDATA` 全部指向其下全新的空目录 `<fresh-home>`（无既有 moon 缓存）；使用本机 `moon 0.1.20261104 (940aa18 2026-11-04)`。执行 `moon new consumer` → `moon add Xcsa-ee/moonrst@0.2.2` → `moon build`；`moon add` 日志显示 `Registry index cloned successfully`、`Downloading Xcsa-ee/moonrst@0.2.2`、`Downloading moonbitlang/x@0.5.7`（非 Using cached），三步退出码均为 0。原始输出（含退出码与毫秒耗时；仅本机绝对路径替换为占位符）：
+
+```text
+$ moon version
+[exit=0 elapsed_ms=111]
+moon 0.1.20261104 (940aa18 2026-11-04)
+
+Feature flags enabled: rr_moon_mod,rr_moon_pkg
+
+$ moon new consumer
+[exit=0 elapsed_ms=252]
+Warning: Using default username. You may login with `moon login` to store your username, or provide one with `--user <username>`.
+Warning: failed to create file symlink: consumer\README.md -> README.mbt.md. You may need to enable developer mode or have administrator privileges. 客户端没有所需的特权。 (os error 1314)
+Initialized empty Git repository in <consumer-root>/consumer/.git/
+Created username/consumer at consumer
+
+$ moon add Xcsa-ee/moonrst@0.2.2
+[exit=0 elapsed_ms=99584]
+Registry index cloned successfully
+Symbols updated successfully
+Downloading Xcsa-ee/moonrst@0.2.2
+Downloading moonbitlang/x@0.5.7
+
+$ moon build
+[exit=0 elapsed_ms=649]
+Finished. moon: ran 2 tasks, now up to date
+Artifacts:
+  username/consumer/cmd/main  wasm  <consumer>\_build\wasm\debug\build\cmd\main\main.wasm
+```
+
+`consumer/moon.mod` 实际写入（节选关键行，已去除注释）：
+
+```toml
+name = "username/consumer"
+version = "0.1.0"
+readme = "README.mbt.md"
+repository = ""
+license = "Apache-2.0"
+keywords = []
+preferred_target = "wasm"
+description = ""
+import {
+  "Xcsa-ee/moonrst@0.2.2",
+}
+```
+
+重跑还原：把上述命令在任意新目录按同样顺序执行即可；打印的 `exit` 与 `elapsed_ms` 为本次实测值，耗时会随网络与缓存状态变化。
 
 ## 历史状态（2026-12-20）：0.3.0 已发布
 
@@ -138,5 +192,5 @@ import {
 - **版本**：`0.3.1`；**包页**：<https://mooncakes.io/docs/Xcsa-ee/moonrst>；**发布时间**：`2026-12-25T10:59:07Z`（manifest `created_at = 2026-12-25T10:59:07.277504+00:00`）；**`latest_version`**：`0.3.1`；**`build_status`**：`success`；**`checksum`**：`5caf3c42cfa526279aa32fd2becded8851d3c54dbb618c617b6b9200bcc750ed`。
 - **发布过程**：`moon.mod` 升至 `version = "0.3.1"`；`moon publish --dry-run` 打包 `_build/publish/Xcsa-ee-moonrst-0.3.1.zip`（3640652 字节）并通过解包 `moon check`；使用本机 `moon` 凭据中的 token 向 `https://mooncakes.io/api/v0/publish` 发送 `multipart/form-data`（字段 `token`、`file`），返回 `HTTP 200 {"status":"ok"}`；随后匿名查询 manifest 得到上述 `latest_version=0.3.1`、`build_status=success`。
 - **0.3.0 与 0.3.1/当前 HEAD 的差异范围**：仅新增测试 `src/rst/acceptance_audit_wbtest.mbt`、`examples/scenario_1..3/` 场景脚本与文档/证据（`docs/`、README、CHANGELOG 等）；`git diff --name-status a14741b..<0.3.1 基线> -- src cmd` 仅 `A src/rst/acceptance_audit_wbtest.mbt`，`src/` 生产代码（非 `*_wbtest.mbt`）与 `cmd/` 未变。0.3.1 包包含上述全部测试/场景/文档。
-- **tag**：`v0.3.1` 指向 `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8`（2026-12-25 发布后 HEAD；提交后创建并推送，`git rev-parse v0.3.1^{commit}` 与该提交一致）。2026-12-28 为当前 HEAD 重录三个场景视频并追加 `12bed80`、`d7fa443`、`31da1a1` 三个仅含 docs/录屏的提交，当前 HEAD 为 `31da1a146a9be0dab182031ddea68815dd9cbe77`；两者差异仅 `CHANGELOG.md`、`README.md`、`docs/` 下若干文档与三个视频，`src/`、`cmd/`、`tests/`、`moon.mod` 未变，0.3.1 包内生产代码/测试/场景与当前 HEAD 一致。
+- **tag**：`v0.3.1` 指向 `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8`（2026-12-25 发布后 HEAD；提交后创建并推送，`git rev-parse v0.3.1^{commit}` 与该提交一致）。2026-12-28 为当前 HEAD 重录三个场景视频并追加 `12bed80`、`d7fa443`、`31da1a1`、`311db21`、`3ebc483` 五个仅含 docs/录屏的提交，当前 HEAD 为 `3ebc483f7b5d8e4347ed7f69a9262ce14c0125b3`；两者差异仅 `CHANGELOG.md`、`README.md`、`docs/` 下若干文档与三个视频，`src/`、`cmd/`、`tests/`、`moon.mod` 未变，0.3.1 包内生产代码/测试/场景与当前 HEAD 一致。
 - **包页 README 快照**：发布 zip 内含发布时 README；后续回填精确发布时间/CI run 的文档行与快照存在文档性差异，无功能/API/安装/使用/支持范围差异。

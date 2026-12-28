@@ -7,7 +7,7 @@
 
 0.3.0 起 B1–B9 阶段性未完成项已全部实现（受控 `include`、`raw :file:/:url:`、替换 `date` 时钟注入、`contents :backlinks:`、`:local:` 父链、指令 `:class:` 挂载、`docinfo` 提升、`.. title::` 对齐）；允许差异清单 B 类当前 0 条。
 
-> **2026-12-28 验收补充（当前口径优先）**：当前 `moon test --target wasm-gc` 为 **154 条全部通过**（在原 150 条上新增 `src/rst/acceptance_audit_wbtest.mbt` 4 条）；三个申报书场景在 `examples/scenario_1/`、`examples/scenario_2/`、`examples/scenario_3/` 可执行，且已按当前 HEAD `3b1b238` 重录三个演示视频（`docs/demo-recording-3b1b238-scenario-1..3.mp4`，入口命令与本文一致，详见“演示与证据范围”）；终端输出见 [docs/scenario-run-output.txt](docs/scenario-run-output.txt)；设计说明见 [docs/DESIGN.md](docs/DESIGN.md)；逐条验收证据与待执行项见 [docs/acceptance-audit-2026-12-25.md](docs/acceptance-audit-2026-12-25.md)。本文中 `0601210`、150 条、`a4913d5` 录屏等为历史基线；0.3.1 已于 2026-12-25T10:59:07Z 发布（见“发布证据”）。**报名回执/赛事群截图仍为待执行（需参赛者本人补交）**。
+> **2026-12-28 验收补充（当前口径优先）**：当前 `moon test --target wasm-gc` 为 **154 条全部通过**（在原 150 条上新增 `src/rst/acceptance_audit_wbtest.mbt` 4 条）；主演示为 [docs/demo-recording-311db21-full.mp4](docs/demo-recording-311db21-full.mp4)（五条命令真实窗口逐帧采集，代码基线 `311db21`，首帧即 `git rev-parse HEAD` 输出 `311db21700e838c19217887ece87d03b2be39e5e`，3.33 fps，未剪辑，详见“演示”）；三个申报书场景在 `examples/scenario_1/`、`examples/scenario_2/`、`examples/scenario_3/` 可执行并另有补充录屏（代码基线 `3b1b238`）；当前验证输出见 [docs/verify-output.txt](docs/verify-output.txt)；终端输出见 [docs/scenario-run-output.txt](docs/scenario-run-output.txt)；设计说明见 [docs/DESIGN.md](docs/DESIGN.md)；逐条验收证据与待执行项见 [docs/acceptance-audit-2026-12-25.md](docs/acceptance-audit-2026-12-25.md)。本文中 `0601210`、150 条、`a4913d5` 录屏等为历史基线；0.3.1 已于 2026-12-25T10:59:07Z 发布（见“发布证据”）。**报名回执/赛事群截图仍为待执行（需参赛者本人补交）**。
 
 ## 目标规范
 
@@ -182,6 +182,22 @@ python tests/engineering_check.py          # F7.1–F7.6 工程项自检
 
 ### 验证命令与实测输出
 
+**2026-12-28 干净验证（当前口径，代码基线 `311db21700e838c19217887ece87d03b2be39e5e`）**：在仓库根目录先执行 `moon clean`，再依次执行 8 条验证命令；9 条命令全部 exit 0。完整原始输出（stdout+stderr 合并）、退出码与毫秒耗时已落盘到 [docs/verify-output.txt](docs/verify-output.txt) 首节，评审可直接离线核对；环境为 Windows + `moon 0.1.20261104 (940aa18 2026-11-04)` + Python（`tests/diff.py` 依赖 docutils 0.23.1）；输出仅把本机绝对路径替换为 `<repo>`/`<user-home>`，其余原文保留。
+
+| # | 命令 | 退出码 | 耗时(ms) | 关键输出 |
+|---|---|---|---|---|
+| 0 | `moon clean` | 0 | 187 | （清空 `_build`） |
+| 1 | `moon fmt --check` | 0 | 2017 | `Finished. moon: ran 54 tasks, now up to date` |
+| 2 | `moon check --target wasm-gc --deny-warn` | 0 | 1520 | `Finished. moon: ran 17 tasks, now up to date` |
+| 3 | `moon build --target wasm-gc` | 0 | 1877 | `Finished. moon: ran 10 tasks, now up to date` |
+| 4 | `moon test --target wasm-gc` | 0 | 2375 | `Total tests: 154, passed: 154, failed: 0.` |
+| 5 | `moon test` | 0 | 381 | `Total tests: 154, passed: 154, failed: 0.` |
+| 6 | `python tests/diff.py` | 0 | 11958 | `37 passed, 0 failed, 2 skipped, 39 total` |
+| 7 | `python tests/cli_test.py` | 0 | 2377 | `CLI 检查全部通过` |
+| 8 | `python tests/engineering_check.py` | 0 | 115 | `工程项自检全部通过` |
+
+以下 0.3.0 / 0.3.1 的历史记录与旧 15 条输出保留供追溯（旧输出已归档在 `docs/verify-output.txt` 文末“历史存档”）：
+
 **0.3.0 验证基线 `50fcccc`（第 43 条提交）**：2026-12-20 19:12:42 +08:00 在全新目录/无 `~/.moon` 缓存环境复跑：本地克隆到 `<fresh-repo>`，USERPROFILE/HOME/APPDATA/LOCALAPPDATA 指向新建空目录 `<fresh-home>`，依赖由 `moon update` 重新解析。**15 条命令（README 安装步骤 + 验证 + 示例 + 诊断样例）完整原始输出、退出码与耗时**见 [docs/verify-output.txt](docs/verify-output.txt)，全部 exit 0；`moon test --target wasm-gc` 与 `moon test` 均为 `Total tests: 150, passed: 150, failed: 0.`；`python tests/diff.py` 为 `37 passed, 0 failed, 2 skipped, 39 total`。
 
 **2026-12-22 当轮全新空 HOME + 匿名 clone 复跑（克隆 HEAD `0601210`，第 62 条提交）**：已把 GitHub 公开仓库重新 clone 到 `<fresh-repo>`，HOME/USERPROFILE/APPDATA/LOCALAPPDATA 指向新建空目录 `<fresh-home>`，按 README 15 条命令逐条执行，完整输出/退出码/耗时已追加到 [docs/verify-output.txt](docs/verify-output.txt) 新章节；15 条命令全部 exit 0（`moon test` 150/150、`tests/diff.py` 37 passed / 0 failed / 2 skipped / 39 total、CLI/工程自检与 5 个示例通过）。本机 `moon test --target native` 因缺 MSVC Build Tools 失败（exit=-1，原始错误见 verify-output），native 以 CI 最新 run `51062734975`（HEAD `0601210`，双 job success）为准，未写成已通过。
@@ -280,9 +296,9 @@ standalone starts with <!DOCTYPE html>: true
 
 ## 开发时间线与提交说明
 
-开发时间线（`git log --date=short`，+0800 本地日期）：2026-12-06 00:23 至 2026-12-22（截至本轮整改前 HEAD `0601210` 共 62 条；2026-12-22 单日 12 条均为 docs/验收证据提交）。0.3.0 验证基线 `50fcccc` 为第 43 条提交；其后版本/证据文档提交在 git log 单列，不改代码。历史 0.2.2 时期共 40 条（`b31eeeb`）并在其后有第 41 条文档收尾 `06dd16d`。没有倒签日期，也没有改写历史。
+开发时间线（`git log --date=short`，+0800 本地日期）：起于 2026-12-06 00:23，继续至 2026-12-28；截至代码基线 `311db21`（第 73 条提交）共 73 条。每日提交数（实测）：12-06 14、12-07 3、12-08 3、12-12 2、12-13 4、12-14 3、12-17 7、12-18 5、12-19 2、12-20 7、12-22 12、12-23 2、12-25 5、12-28 4（12-28 为录屏/验收证据文档提交）。0.3.0 验证基线 `50fcccc` 为第 43 条提交；其后版本/证据文档提交在 git log 单列，不改代码。历史 0.2.2 时期共 40 条（`b31eeeb`）并在其后有第 41 条文档收尾 `06dd16d`。没有倒签日期，也没有改写历史。
 
-**如实说明提交分布**：项目在本地从零实现，首日（12-06）完成 L1–L4 主链路后一次性推送 14 条；随后按对拍失败和验收意见逐条修复，12-07、12-08、12-12、12-13、12-17、12-18 有集中修复/证据提交。按验收反馈 0.3.0 起改为按功能/测试/证据分离的小步提交：`ac367b9`（B1–B9 实现）→ `50fcccc`（fixture 与单测）→ 后续文档/发布证据提交；没有拆分空提交，也未改写旧历史。
+**如实说明提交分布与集中推送原因**：项目在本地从零连续实现，首日（12-06）完成 L1–L4 主链路后一次性批量推送 14 条（实测 12-06 为 14 条，不是 18 条；00:23:26 至 23:51:37 +08:00）；随后开发/修复多在本地积累，再按批次推送，因此 12-07、12-08、12-12、12-13、12-17、12-18 等日期出现集中提交；后续 12-22、12-25、12-28 的集中提交是验收证据/文档同步。按验收反馈 0.3.0 起改为按功能/测试/证据分离的小步提交：`ac367b9`（B1–B9 实现）→ `50fcccc`（fixture 与单测）→ 后续文档/发布证据提交；没有拆分空提交，也未改写旧历史。
 
 **提交约定（2026-12-22 验收整改起执行，不回改历史）**：证据/文档类改动按验收项合并提交，不拆成碎片提交；提交正文注明对应的真实开发提交（如 `0a241a9`–`c868be6`、`ac367b9`、`50fcccc`）与改动范围，避免把证据提交误读为功能开发；功能/缺陷修复一律配套 issue 或 PR（沿用 Issue #1/#2 与 PR #3/#4/#6 的做法）；不补造、不改写或倒签历史提交。2026-12-12 的 Issue #1/#2 与 PR #3 创建/合并时间接近（约 1 分钟）是 GitHub 上的实际记录，不再改动也不再补造。
 
@@ -305,10 +321,13 @@ standalone starts with <!DOCTYPE html>: true
 | `6a3817b` | 12-12 | 0.2.2 验收证据：CHANGELOG、验证输出、CI 记录、诊断样例、演示 |
 | `ac367b9` | 12-19 | **0.3.0：B1–B9 全部实现**（受控 include/raw file/raw url/date 时钟、contents 回链与父链局部目录、指令 class/figclass/subtitle、docinfo、title 语义），150 单测通过 |
 | `50fcccc` | 12-19 | 0.3.0 对拍 fixture 与单测补齐（39 fixture：37 pass + 2 skip；新增 project-only 38/39） |
+| `fcbc97d` | 12-25 | 新增 `acceptance_audit_wbtest.mbt` 4 条单测（总数 154）与 3 个可执行的申报书场景脚本（`examples/scenario_1..3`） |
 
 旧 0.2.2 时期 22 条中 17 条为功能与工程实质变更；`6a3817b` 之后至 `06dd16d` 的 19 条主要为文档/示例/CI 记录提交（`e5f316b`、`784c863`、`ee2d24f`、`926bc4f`、`0e8f7dc`、`7aea8d3`、`43b0749`、`266f7d5`、`79a0960`、`3ea9dc5`、`bc181b5`、`7538e0a`、`a26abc4`、`2c4b41b`、`f81b2f4`、`d7e838d`、`f77630c`、`b31eeeb`、`06dd16d`）。0.3.0 起功能提交（`ac367b9`）与测试/fixture 提交（`50fcccc`）分离，版本/证据文档提交另列。
 
 **截至 2026-12-22 本轮整改前共 62 条提交**：实质功能提交 17 条（0.2.2 时期口径），另 0.3.0 有功能提交 `ac367b9` 与测试/fixture 提交 `50fcccc` 2 条；其余 43 条为文档/证据/发布/CI 记录提交（其中 2026-12-22 单日 12 条全部为 `docs(acceptance)` 提交，无代码改动）。
+
+**截至 2026-12-28 代码基线 `311db21` 共 73 条提交**：0.2.2 时期 22 条（其中 17 条功能/工程实质变更）；0.3.0 的 `ac367b9`（B1–B9 实现）与 `50fcccc`（fixture/单测）；0.3.1 的 `fcbc97d`（验收单测 4 条 + 场景脚本）与版本/证据/录屏文档提交；其中 2026-12-06 单日 14 条（不是 18 条）。其后 `3ebc483` 与本次文档、录屏提交不改变 `src/`、`cmd/`、`tests/`、`moon.mod`。
 
 **2026-12-22 单日 12 条 docs 提交与验收项对应**：`6959cca` 报名凭证复核（项1，维持未提供）；`9b3d8a4` 验收基线 CI 记录（项2）；`7a73aad`/`a55898a`/`fc6f98e` 0.3.0 发布口径与 README 快照差异（项3）；`48c90d1` 演示基线口径（项4）；`44fda22` 申报书同步与整改索引（项5）；`0af7e31` 第三方依赖声明（项6）；`617c665` 提交约定（项7）；`1a36cab` 验证能力证据（项8）；`7e9a048` 复跑证据与章程边界复核（项8/章程口径）；`0601210` 依赖边界措辞（项6/边界）。截至本轮前 GitHub 上 Issue 仅 #1/#2/#5、PR 仅 #3/#4/#6，均为 12-12/12-17 的文档类记录，未补造历史；今后如继续开发，功能改动必须配套新 Issue/PR 并保留真实日期。
 
@@ -324,16 +343,28 @@ Issue #1/#2 与 PR #3 均创建于 2026-12-12 15:07 UTC（北京时间 23:07）�
 
 ## 发布证据
 
+- **0.2.2 发布页与干净消费实测（验收项 5，2026-12-28 复核）**：包页 <https://mooncakes.io/docs/Xcsa-ee/moonrst>（截图 [docs/publish-page-0.2.2.png](docs/publish-page-0.2.2.png) 显示版本 `0.2.2 (latest)` 与安装命令 `moon add Xcsa-ee/moonrst@0.2.2`）；发布时间以同包版本化 manifest 原文为证：`GET https://mooncakes.io/api/v0/manifest/Xcsa-ee/moonrst@0.2.2` 返回 `created_at=2026-12-12T22:31:45.716855+08:00`（即 `2026-12-12T14:31:45.716855Z`，秒级 `2026-12-12T14:31:45Z`），manifest JSON 截图 [docs/publish-manifest-0.2.2.png](docs/publish-manifest-0.2.2.png)。仓库外新建空 consumer 后 `moon add Xcsa-ee/moonrst@0.2.2` 与 `moon build` 的实测原始输出、退出码、耗时见 [docs/publish-evidence.md](docs/publish-evidence.md) 首节。
+
 - **mooncakes 最新发布 0.3.1**：包页面 <https://mooncakes.io/docs/Xcsa-ee/moonrst>，版本号 `0.3.1`，发布时间 `2026-12-25T10:59:07Z`（manifest `created_at=2026-12-25T10:59:07.277504+00:00`、`latest_version=0.3.1`、`build_status=success`、`checksum=5caf3c42cfa526279aa32fd2becded8851d3c54dbb618c617b6b9200bcc750ed`）；`moon.mod` 已升为 `version = "0.3.1"`。
 - 历史发布 0.3.0：2026-12-20T15:12:28Z，`build_status=success`；tag `v0.3.0` → `a14741b` 为 0.3.0 发布记录基线。**0.3.0 与当前 HEAD 的差异范围**：仅新增测试（`src/rst/acceptance_audit_wbtest.mbt`）、`examples/scenario_1..3/` 场景脚本与文档/证据（`docs/`、README/CHANGELOG 等）；`src/` 生产代码（非 `*_wbtest.mbt`）与 `cmd/` 未变（`git diff --name-status a14741b..HEAD -- src cmd` 仅 `A src/rst/acceptance_audit_wbtest.mbt`）。0.3.1 包含上述全部测试/场景/文档。
 - 发布方式：`moon publish --dry-run` 打包与解包检查通过，经 `https://mooncakes.io/api/v0/publish` 的 multipart 接口（字段 `token`/`file`）上传 `_build/publish/Xcsa-ee-moonrst-0.3.1.zip`；完整 manifest 与复核见 [docs/publish-evidence.md](docs/publish-evidence.md)。
 - 全新工程验证与历史 0.2.2/0.3.0 证据保留在 [docs/publish-evidence.md](docs/publish-evidence.md)；包页 README 快照与仓库 README 的差异仅限发布后回填的文档证据行，无功能/API/安装/使用/支持范围差异。
 
-## 演示与证据范围
+## 演示
 
-> **2026-12-28 状态：当前 HEAD `3b1b238` 的三个场景演示视频已重录完成。** 见下表 `docs/demo-recording-3b1b238-scenario-1..3.mp4`（录制于 2026-12-28 18:33–18:34 +08:00，首帧显示 HEAD，入口命令与本文表格逐字一致，未剪辑、未跳步）。现有 `docs/demo-recording-0.3.0.mp4` 仅作历史存档，标为“历史基线 `a4913d5`，非当前 HEAD 证据”。
+### 主演示：五条命令真实窗口录屏（2026-12-28，代码基线 `311db21`）
 
-| 场景 | 视频（当前 HEAD `3b1b238`） | 首帧 HEAD | 录制时间（+08:00） | 入口命令（与下方场景表一致） | 末帧结果 |
+- 视频：[docs/demo-recording-311db21-full.mp4](docs/demo-recording-311db21-full.mp4)（H.264/yuv420p，1498×770，33.90 s，113 帧，3.33 fps，无音轨；SHA-256 `98b9b454309da5f7c38d28c862fe82bfe281be03b3f10dd3e22b1105e5d9dade`）。
+- 录制时间：2026-12-28 18:50:51–18:51:32 +08:00。首帧画面显示 `git rev-parse HEAD` 输出 `311db21700e838c19217887ece87d03b2be39e5e`（录制时本地仓库 HEAD，即代码基线 `311db21`；其 CI run `52278861908` 的 `head_sha` 等于该 SHA）。
+- 覆盖的命令与原始输出（同一窗口内依次执行，每条显示退出码）：`moon test`（`Total tests: 154, passed: 154, failed: 0.`，`[exit=0]`）→ `sh examples/single.sh`（`OK: examples/output/hello.html`，`[exit=0]`）→ `sh examples/batch.sh`（`OK: hello.rst`、`OK: nested/tables.rst`、`共 2 个文件，失败 0 个`，`[exit=0]`）→ `moon run examples/diagnostics`（`Document.messages: 3`、3 条诊断、`system-message nodes in body: 3`，`[exit=0]`）→ `python tests/diff.py`（全部 PASS/SKIP 行及 `37 passed, 0 failed, 2 skipped, 39 total`，`[exit=0]`）。同一组命令的文本原始输出另见 [docs/verify-output.txt](docs/verify-output.txt)。
+- 采集方式：真实可见的 Windows 控制台窗口（标题 `MOONRST_FULL_DEMO`），`PrintWindow` 按 0.30 秒间隔逐帧采集窗口像素（1499×770，3.33 fps，无丢帧/裁剪/重排），113 帧按原顺序用 ffmpeg 编码；未剪辑、未合成、未加字幕、未用旧片拼接；**是真实窗口逐帧采样（3.33 fps），不是 30 fps 连续桌面录屏**。帧与录制清单保存在仓库外 `.demo-work/`。
+- 录制后新增的提交仅改文档与录屏文件，`git diff --name-status 311db21..HEAD -- src cmd tests moon.mod` 为空，不改变代码/测试结果。
+
+### 补充：三个场景演示视频（代码基线 `3b1b238`，2026-12-28 录制）
+
+> 这三个视频是在 `3b1b238` 时录制的场景补充，不是上面的五命令主演示。现有 `docs/demo-recording-0.3.0.mp4` 仅作历史存档，标为“历史基线 `a4913d5`，非当前 HEAD 证据”。
+
+| 场景 | 视频（代码基线 `3b1b238`） | 首帧 HEAD | 录制时间（+08:00） | 入口命令（与下方场景表一致） | 末帧结果 |
 |---|---|---|---|---|---|
 | 1 静态文档站生成 | [docs/demo-recording-3b1b238-scenario-1.mp4](docs/demo-recording-3b1b238-scenario-1.mp4) | `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8` | 2026-12-28 18:33:07–18:33:18 | `sh examples/scenario_1/run.sh` | `scenario_1: 2 fragment(s) generated, failed 0; python/docutils not invoked`、`[exit=0]` |
 | 2 流水线批量转换 | [docs/demo-recording-3b1b238-scenario-2.mp4](docs/demo-recording-3b1b238-scenario-2.mp4) | `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8` | 2026-12-28 18:34:14–18:34:26 | `sh examples/scenario_2/run.sh` | 批量 2 文件失败 0、单文件 `-o` 成功、读失败 `exit=1`、写失败 `exit=1`、`[exit=0]` |
@@ -344,7 +375,7 @@ Issue #1/#2 与 PR #3 均创建于 2026-12-12 15:07 UTC（北京时间 23:07）�
 - **历史基线 `a4913d5`（第 47 条，2026-12-20 22:48 +08:00 录制）**：`docs/demo-recording-0.3.0.mp4` 为演示基线 `a4913d5` 实际终端窗口录屏（991×518，70 帧 × 1 fps，经 PrintWindow 逐帧采集，无剪辑），画面顺序为：`git rev-parse HEAD`（首帧显示 `a4913d5bcdbe7d0719515853a659816e38b76f53`）→ `moon test --target wasm-gc`（`Total tests: 150, passed: 150, failed: 0.`）→ `sh examples/single.sh` → `sh examples/batch.sh` → `sh examples/batch_fragment.sh` → `moon run examples/diagnostics` → `python tests/diff.py`（`37 passed, 0 failed, 2 skipped, 39 total`）→ `moon run examples/fragment_api --target wasm-gc`。范围：仅终端命令段，不含浏览器与 CI 页面。**仅历史存档，非当前 HEAD 证据。**
 - **演示基线浏览器渲染截图（当前 HEAD 仅 docs 提交，不改渲染结果）**：`docs/demo-browser-hello-0.3.0.png`（2026-12-20，Edge 打开 `examples/output/hello.html` 的实际截图，1256×808，可见标题、行内标记、列表与代码块）。
 - **演示基线 CI 页面截图**：`docs/demo-ci-run-0.3.0.png`（2026-12-20，演示基线 `a4913d5` 的 run `50638421509`，页面显示 Success 与两个 job 绿色通过；当前 HEAD `0601210` 的 run `51062734975` 双 job success，历史 run `50643402465` 亦通过，见 [docs/ci-evidence.md](docs/ci-evidence.md)）。
-- **历史材料（仅存档，不作当前证据）**：`docs/demo-recording.mp4`（2026-12-13，基线 `6a3817b`）、`docs/demo-browser-hello.jpg`、`docs/demo-ci-run.jpg`（2026-12-17，基线 `2c4b41b`）、`docs/demo-synthetic-not-recording.mp4`（旧合成视频，非桌面录制，已移出证据引用）。
+- **历史材料（仅存档，不作当前证据）**：`docs/demo-recording.mp4`（2026-12-13，基线 `6a3817b`）、`docs/demo-browser-hello.jpg`、`docs/demo-ci-run.jpg`（2026-12-17，基线 `2c4b41b`）、`docs/demo-synthetic-not-recording.mp4`（旧合成视频，**合成、非录制**，已移出证据引用）。
 - 0.3.0 验证基线 `50fcccc` 的终端操作路径已于 2026-12-20 19:12:42 +08:00 在全新目录/无缓存环境实际执行，原始输出与耗时记录在 [docs/verify-output.txt](docs/verify-output.txt)（文本证据）。
 - 官网“参赛必读”截图（`docs/demo-official-must-read*.jpg`，2026-12-17）与章程口径差异单列说明见 [docs/charter-discrepancies.md](docs/charter-discrepancies.md)。
 
@@ -441,9 +472,9 @@ Apache-2.0，见 `LICENSE`。参考的上游项目（Docutils 0.23.1、flying-sh
 
 | 场景 | 可执行脚本 | 复现命令（仓库根目录） | 实际输出要点 | 与申报书文字对照 | 录屏 |
 |---|---|---|---|---|---|
-| 1 静态文档站生成 | `examples/scenario_1/run.sh` | `sh examples/scenario_1/run.sh` | 2 个 HTML5 fragment 生成；每个输出不含 `<!DOCTYPE`；`python/docutils not invoked` | 与“`rst2html doc.rst --fragment` 批量转 HTML5 片段、无需 Python+docutils”一致；实际命令前缀按 README 为 `moon run cmd/rst2html --target wasm-gc --` | 已录屏（当前 HEAD `3b1b238`）：`docs/demo-recording-3b1b238-scenario-1.mp4` |
-| 2 流水线批量转换 | `examples/scenario_2/run.sh` | `sh examples/scenario_2/run.sh` | `sh examples/batch.sh` 2 文件失败 0；单文件 `-o` 成功；读失败 exit=1；写失败 exit=1 | 与“批量转换 + 读写失败均非零退出”逐条一致 | 已录屏（当前 HEAD `3b1b238`）：`docs/demo-recording-3b1b238-scenario-2.mp4` |
-| 3 应用内即时渲染 | `examples/scenario_3/run.sh` | `sh examples/scenario_3/run.sh`（内部执行 `moon run examples/scenario_3 --target wasm-gc`） | fragment 无 `<!DOCTYPE html>`；合法文档 messages=0；坏文档 messages=1 且 `system-message=true` | 与“`@rst.to_html(source, standalone=false)`；`parse()` 返回诊断”一致 | 已录屏（当前 HEAD `3b1b238`）：`docs/demo-recording-3b1b238-scenario-3.mp4` |
+| 1 静态文档站生成 | `examples/scenario_1/run.sh` | `sh examples/scenario_1/run.sh` | 2 个 HTML5 fragment 生成；每个输出不含 `<!DOCTYPE`；`python/docutils not invoked` | 与“`rst2html doc.rst --fragment` 批量转 HTML5 片段、无需 Python+docutils”一致；实际命令前缀按 README 为 `moon run cmd/rst2html --target wasm-gc --` | 已录屏（代码基线 `3b1b238`）：`docs/demo-recording-3b1b238-scenario-1.mp4` |
+| 2 流水线批量转换 | `examples/scenario_2/run.sh` | `sh examples/scenario_2/run.sh` | `sh examples/batch.sh` 2 文件失败 0；单文件 `-o` 成功；读失败 exit=1；写失败 exit=1 | 与“批量转换 + 读写失败均非零退出”逐条一致 | 已录屏（代码基线 `3b1b238`）：`docs/demo-recording-3b1b238-scenario-2.mp4` |
+| 3 应用内即时渲染 | `examples/scenario_3/run.sh` | `sh examples/scenario_3/run.sh`（内部执行 `moon run examples/scenario_3 --target wasm-gc`） | fragment 无 `<!DOCTYPE html>`；合法文档 messages=0；坏文档 messages=1 且 `system-message=true` | 与“`@rst.to_html(source, standalone=false)`；`parse()` 返回诊断”一致 | 已录屏（代码基线 `3b1b238`）：`docs/demo-recording-3b1b238-scenario-3.mp4` |
 
 ### 未完成 / 不实现事项（对应申报书“交付范围与工程边界”）
 
@@ -458,7 +489,7 @@ Apache-2.0，见 `LICENSE`。参考的上游项目（Docutils 0.23.1、flying-sh
 | 不做非 HTML writer（LaTeX/ODT/man） | 不实现（有意边界） | 目标为 HTML5 输出；后续如需可基于节点树扩展 writer |
 | 不默认联网（`raw :url:` 需宿主注入 fetcher；CLI 默认拒绝） | 保持不默认联网 | 安全边界；后续仍由宿主显式注入，不改成默认网络访问 |
 | Windows 本机 native 构建 | **待执行（本机缺 MSVC Build Tools，exit=-1）** | 本会话复跑 `moon build/test --target native` 失败，原文见下文；native 由 CI 的 Ubuntu job 验证；计划需在本机安装 MSVC Build Tools 后复跑 |
-| 当前 HEAD 演示录屏 | 已完成（2026-12-28，HEAD `3b1b238`） | 三个场景视频 `docs/demo-recording-3b1b238-scenario-1..3.mp4` 已按 README 命令重录，首帧显示 HEAD、无剪辑；旧视频 `docs/demo-recording-0.3.0.mp4` 仅标“历史基线 `a4913d5`，非当前 HEAD 证据” |
+| 演示录屏（主演示 + 场景补充） | 已完成（2026-12-28） | 主演示：五条命令真实窗口录屏 `docs/demo-recording-311db21-full.mp4`（代码基线 `311db21`，首帧 HEAD `311db21700e838c19217887ece87d03b2be39e5e`，3.33 fps PrintWindow 逐帧采集，未剪辑）；补充：三个场景视频 `docs/demo-recording-3b1b238-scenario-1..3.mp4`（代码基线 `3b1b238`）；旧视频 `docs/demo-recording-0.3.0.mp4` 仅标历史存档 |
 | 0.3.1 增量发布、tag 对齐发布基线 | 已完成（2026-12-25 收尾执行；之后仅追加 docs/录屏提交） | `moon.mod` 升为 `0.3.1`；发布与 tag `v0.3.1` 记录见本节“发布证据”；`v0.3.1` 指向 `3b1b238`（2026-12-25 发布后 HEAD），2026-12-28 追加的录屏/文档提交不改变 tag 指向，`src/`、`cmd/`、`tests/`、`moon.mod` 未变；0.3.0 与 HEAD 差异仅新增测试/场景/文档，`src/` 生产代码未变 |
 | 报名回执/赛事群截图 | 待执行（需参赛者本人补交；当前未提供） | 见 [docs/enrollment-evidence.md](docs/enrollment-evidence.md)：2026-12-25 复核仍未发现可确认凭证，不伪造、不用他人截图；参赛者补交后替换 |
 
@@ -703,17 +734,17 @@ standalone starts with <!DOCTYPE html>: true
 ### CI 与最近一次通过的 run
 
 - 配置：`.github/workflows/ci.yml` 含 `check / build / test (wasm-gc)` job（`moon fmt --check`、`moon check --target wasm-gc --deny-warn`、`moon build --target wasm-gc`、`moon test --target wasm-gc`、本机绝对路径守卫）与 `build / test (native)` job（`moon build --target native`、`moon test --target native`），覆盖 check/build/test 三项。
-- **本轮最新通过 run（2026-12-28 收尾系列提交）**：run `52278861908`，head_sha `311db21700e838c19217887ece87d03b2be39e5e`，`status=completed`、`conclusion=success`（2026-12-28T10:46:53Z 创建，updated 10:47:19Z）；`check / build / test (wasm-gc)`（job `161673823660`）与 `build / test (native)`（job `161673823280`）均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/52278861908>。此前 run `52278534956`（head `31da1a1`）、`52278042467`（head `d7fa443`）与 `52277753337`（head `12bed80`）双 job 同样 success；run `51775683511`（head `83605e1`）、`51727885463`（head `9600cbc`）与 tag `v0.3.0` 推送触发的 run `51726687479`（head `a14741b`）亦 success。本节只做文档口径同步；其后仅文档提交触发的新 run 可在同一 Actions 页面查看。
+- **本轮最新通过 run（验收项 2 统一口径；2026-12-28）**：run `52278861908`，head_sha `311db21700e838c19217887ece87d03b2be39e5e`，master，`status=completed`、`conclusion=success`（2026-12-28T10:46:53Z 创建，updated 10:47:19Z）；`check / build / test (wasm-gc)`（job `161673823660`）与 `build / test (native)`（job `161673823280`）均 success：<https://github.com/Xcsa-ee/moonrst/actions/runs/52278861908>。**申报书、README、docs/ci-evidence.md 三处统一引用本 run 与 head SHA**；逐 job/step conclusion 原文与取证时间 2026-12-28 18:48:54 +08:00 见 [docs/ci-evidence.md](docs/ci-evidence.md)。文档提交本身不能写入自身触发的 run id，后续仅文档/录屏提交（如 `3ebc483`、本次提交）触发的 run 不改变代码/测试基线，仅作追记。
 - 历史通过 run：`51062734975`（HEAD `0601210`，2026-12-22T12:54:58Z，双 job success）<https://github.com/Xcsa-ee/moonrst/actions/runs/51062734975>；`50643402465`（HEAD `a14741b`，双 job success）<https://github.com/Xcsa-ee/moonrst/actions/runs/50643402465>。逐 job/step 见 [docs/ci-evidence.md](docs/ci-evidence.md)。
 - 说明：本节记录的是 2026-12-28 已完成的通过 run；后续改动将重跑 CI 并在 `docs/ci-evidence.md`/README 追加新 run 链接。
 
 ### 发布、版本与 tag 对齐
 
-- **当前发布**：mooncakes 包页 <https://mooncakes.io/docs/Xcsa-ee/moonrst>，最新版本 `0.3.1`，发布时间 `2026-12-25T10:59:07Z`（`build_status=success`，`created_at=2026-12-25T10:59:07.277504+00:00`）；`moon.mod` 为 `version = "0.3.1"`；tag `v0.3.1` 指向 `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8`（2026-12-25 发布后 HEAD，`git rev-parse v0.3.1^{commit}` 与该提交一致）。2026-12-28 为当前 HEAD 重录三个场景视频并追加 `12bed80`、`d7fa443`、`31da1a1`、`311db21` 四个仅含 docs/录屏的提交，因此当前 HEAD 为 `311db21700e838c19217887ece87d03b2be39e5e`，与 tag `v0.3.1` 的差异仅 `CHANGELOG.md`、`README.md`、`docs/` 下若干文档与三个视频；`src/`、`cmd/`、`tests/`、`moon.mod` 未变，0.3.1 包内生产代码/测试/场景与当前 HEAD 一致。历史 0.3.0（2026-12-20T15:12:28Z，tag `v0.3.0` → `a14741b`）与当前 HEAD 的差异仅新增测试/场景/文档，`src/` 生产代码与 `cmd/` 未变（`git diff --name-status a14741b..HEAD -- src cmd` 仅 `A src/rst/acceptance_audit_wbtest.mbt`）。发布过程与 manifest 复核见 [docs/publish-evidence.md](docs/publish-evidence.md)。
+- **当前发布**：mooncakes 包页 <https://mooncakes.io/docs/Xcsa-ee/moonrst>，最新版本 `0.3.1`，发布时间 `2026-12-25T10:59:07Z`（`build_status=success`，`created_at=2026-12-25T10:59:07.277504+00:00`）；`moon.mod` 为 `version = "0.3.1"`；tag `v0.3.1` 指向 `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8`（2026-12-25 发布后 HEAD，`git rev-parse v0.3.1^{commit}` 与该提交一致）。2026-12-28 重录五命令主演示并补录三个场景视频；追加的 `12bed80`、`d7fa443`、`31da1a1`、`311db21`、`3ebc483` 及本次文档提交均只改 docs/录屏与说明文档；代码基线为 `311db21700e838c19217887ece87d03b2be39e5e`，与 tag `v0.3.1` 的差异仅 `CHANGELOG.md`、`README.md`、`docs/` 下文档与录屏视频；`src/`、`cmd/`、`tests/`、`moon.mod` 未变，0.3.1 包内生产代码/测试/场景与代码基线一致。历史 0.3.0（2026-12-20T15:12:28Z，tag `v0.3.0` → `a14741b`）与当前 HEAD 的差异仅新增测试/场景/文档，`src/` 生产代码与 `cmd/` 未变（`git diff --name-status a14741b..HEAD -- src cmd` 仅 `A src/rst/acceptance_audit_wbtest.mbt`）。发布过程与 manifest 复核见 [docs/publish-evidence.md](docs/publish-evidence.md)。
 
 ### 演示录屏
 
-- 当前 HEAD 录屏：已完成（2026-12-28 录制，首帧 HEAD `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8`）：`docs/demo-recording-3b1b238-scenario-1.mp4`、`docs/demo-recording-3b1b238-scenario-2.mp4`、`docs/demo-recording-3b1b238-scenario-3.mp4`，录制方式与时间点见“演示与证据范围”表及 [docs/demo-script.md](docs/demo-script.md)。
+- 当前主演示录屏：已完成（2026-12-28 录制）：[docs/demo-recording-311db21-full.mp4](docs/demo-recording-311db21-full.mp4)，首帧 HEAD `311db21700e838c19217887ece87d03b2be39e5e`，五条命令与原始输出完整呈现，3.33 fps PrintWindow 逐帧采集、未剪辑；详见“演示”与 [docs/demo-script.md](docs/demo-script.md)。补充场景视频：`docs/demo-recording-3b1b238-scenario-1..3.mp4`（代码基线 `3b1b238`，1.538 fps）。
 - 历史存档：`docs/demo-recording-0.3.0.mp4` 为 2026-12-20 基线 `a4913d5` 的终端录屏；`docs/demo-recording.mp4` 更早基线 `6a3817b`；已在 [docs/demo-script.md](docs/demo-script.md) 顶部标明仅为历史，不作为当前 HEAD 证据。
 - 本轮已执行的是三个场景脚本的文本复跑，完整终端输出见 [docs/scenario-run-output.txt](docs/scenario-run-output.txt)。
 

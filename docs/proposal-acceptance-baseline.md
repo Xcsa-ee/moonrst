@@ -57,7 +57,7 @@
 原申报时：20 个有效提交、CI 双 job success、`test` 129/129、`diff.py` 29 PASS + 2 SKIP / 31、消费方仅依赖 mooncakes 0.2.1（数据保留为历史）。
 2026-12-25 按实际仓库核对更新：真实提交历史继续保留（未 squash/rebase，新增提交见 CHANGELOG 与 `git log`）；`moon test --target wasm-gc` 154/154；`tests/diff.py` 37 passed / 0 failed / 2 skipped / 39 total；已完成 CI run `51727885463`（HEAD `9600cbc`，双 job success），后续改动重跑的新 run 见 README；mooncakes 0.3.1 已于 2026-12-25T10:59:07Z 发布（`latest_version=0.3.1`、`build_status=success`，tag `v0.3.1` 指向发布后 HEAD）；0.3.0 与当前 HEAD 差异仅新增测试/场景/文档，`src/` 生产代码与 `cmd/` 未变；干净环境克隆复跑输出已回填 README。
 
-2026-12-28 补充：当前 HEAD 三个场景演示视频已按 README 命令重录（`docs/demo-recording-3b1b238-scenario-1..3.mp4`，首帧 HEAD `3b1b238`，录制于 2026-12-28 18:33–18:34 +08:00，无剪辑），随后提交 `12bed80`、`d7fa443`、`31da1a1`（仅 docs/录屏，不改 `src/`、`cmd/`、`tests/`、`moon.mod`）；CI run `52278534956`（head `31da1a1`）双 job success。报名回执/赛事群截图仍**待执行**（需参赛者本人补交）。
+2026-12-28 补充：当前 HEAD 三个场景演示视频已按 README 命令重录（`docs/demo-recording-3b1b238-scenario-1..3.mp4`，首帧 HEAD `3b1b238`，录制于 2026-12-28 18:33–18:34 +08:00，无剪辑），随后提交 `12bed80`、`d7fa443`、`31da1a1`、`311db21`、`3ebc483`（仅 docs/录屏，不改 `src/`、`cmd/`、`tests/`、`moon.mod`）；CI run `52279424993`（head `3ebc483`）双 job success。报名回执/赛事群截图仍**待执行**（需参赛者本人补交）。
 
 ## 九、修订记录（2026-12-25）
 

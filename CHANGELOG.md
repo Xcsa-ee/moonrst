@@ -105,7 +105,7 @@ v0.3.0 指向 a14741b，为 0.3.0 发布基线；分节依据 mooncakes 上的�
   - 新增 `docs/DESIGN.md`、`docs/acceptance-audit-2026-12-25.md`、`docs/proposal-vs-repo-2026-12-25.md`、`docs/scenario-run-output.txt`。
   - `docs/verification-capability.md` 移除自评分，改为按章程 4.3 第 4 项三档原文（2026-12-25 收尾轮按本地存档第 97–103 行逐字补录：（一般）/（良好）/（优秀））逐档列证据。
   - `docs/demo-script.md` 与 README 顶部明确：当前 HEAD 录屏为待执行，旧视频仅历史，不作为当前 HEAD 证据。
-- 如实记录的未完成项（未写成通过）：当前 HEAD 录屏（截至 2026-12-25 收尾轮仍待执行）；mooncakes 0.3.1 增量发布与 tag 对齐当前 HEAD（2026-12-25 收尾轮执行，见下方新条目）；干净克隆复跑输出回填（已完成）；章程三档原文（已按参赛者本地存档补录）。
+- 如实记录的未完成项（未写成通过）：当前 HEAD 录屏（2026-12-25 收尾轮时仍待执行，**2026-12-28 已按 HEAD `3b1b238` 重录三个场景视频**，见下方“2026-12-28”条目）；mooncakes 0.3.1 增量发布与 tag 对齐当前 HEAD（2026-12-25 收尾轮执行，见下方新条目）；干净克隆复跑输出回填（已完成）；章程三档原文（已按参赛者本地存档补录）。
 - 说明：第一轮时新增测试/场景/文档使 HEAD 与已发布 0.3.0 包内容不一致，当时 sandbox 仅允许 `moon publish --dry-run`，未发布 0.3.1；第二轮（2026-12-25 收尾）已发布 0.3.1，见下方“2026-12-25 收尾轮”。历史 0.3.0 发布记录与时间线保留在前文。
 
 ## 2026-12-25 收尾轮（验收方 5 项要求 + 申报书脱敏入仓）
@@ -114,4 +114,12 @@ v0.3.0 指向 a14741b，为 0.3.0 发布基线；分节依据 mooncakes 上的�
 - 发布：`moon.mod` version 升为 `0.3.1`；`moon publish --dry-run` 打包并通过解包 `moon check`；经 `https://mooncakes.io/api/v0/publish` multipart 上传成功（HTTP 200 `{"status":"ok"}`）；manifest 复核 `latest_version=0.3.1`、`build_status=success`、`created_at=2026-12-25T10:59:07.277504+00:00`、`checksum=5caf3c42cfa526279aa32fd2becded8851d3c54dbb618c617b6b9200bcc750ed`；README“发布证据”写入包页/版本/发布时间/checksum，并如实写明 0.3.0 与 HEAD 差异仅新增测试/场景/文档、`src/` 生产代码与 `cmd/` 未变；tag `v0.3.1` 指向发布后 HEAD。
 - 口径统一：`CHANGELOG.md` 第 3 行改为“v0.3.0 指向 a14741b，为 0.3.0 发布基线”；README 与 `docs/verification-capability.md` 的最新通过 run 改为 `51727885463`（head `9600cbc`）；改动后推送重跑 CI，新 run 链接见 README/`docs/ci-evidence.md`。
 - 申报书：脱敏后的验收基准版本存入 `docs/proposal-acceptance-baseline.md`；原申报书副本到修订版的脱敏 diff 存入 `docs/proposal-revision-diff.md`；含姓名/联系方式版本仍只在仓库外，不推送。
-- 未完成 / 待执行（不写成已完成）：当前 HEAD 三个场景录屏（本会话 sandbox 拒绝外部 PowerShell/录屏/ffmpeg 进程，未重录；旧视频仅标历史基线 `a4913d5`，非当前 HEAD 证据）；报名回执/赛事群截图需参赛者本人补交，`docs/enrollment-evidence.md` 维持“未提供（阻断项）”。
+- 未完成 / 待执行（不写成已完成）：当前 HEAD 三个场景录屏（2026-12-25 时本会话 sandbox 拒绝外部 PowerShell/录屏/ffmpeg 进程，未重录；旧视频仅标历史基线 `a4913d5`，非当前 HEAD 证据；**2026-12-28 已按 HEAD `3b1b238` 重录完成**）；报名回执/赛事群截图需参赛者本人补交，`docs/enrollment-evidence.md` 维持“未提供（阻断项）”。
+
+## 2026-12-28 当前 HEAD 三个场景录屏
+
+- 按当前 HEAD `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8` 重录三个申报书场景演示视频：`docs/demo-recording-3b1b238-scenario-1.mp4`、`docs/demo-recording-3b1b238-scenario-2.mp4`、`docs/demo-recording-3b1b238-scenario-3.mp4`（录制于 2026-12-28 18:33–18:34 +08:00）。
+- 入口命令与 README 场景表逐字一致：`sh examples/scenario_1/run.sh`、`sh examples/scenario_2/run.sh`、`sh examples/scenario_3/run.sh`；视频首帧显示 `git rev-parse HEAD` 输出 `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8`，末帧 `[exit=0]`。
+- 录制方式：可见 Windows 控制台窗口 + `PrintWindow` 逐帧采集（1499×770，0.65 秒间隔，1.538 fps，无丢帧/裁剪/重排），ffmpeg 按原顺序编码为 H.264 MP4（1498×770，yuv420p，无音轨），未剪辑、未合成、未用旧版冒充；帧数 14/16/13，时长 8.45/9.75/7.80 秒，SHA-256 见 README“演示与证据范围”与 `docs/demo-script.md`。
+- 旧 `docs/demo-recording-0.3.0.mp4` 仅标“历史基线 `a4913d5`，非当前 HEAD 证据”。
+- 未完成 / 待执行：报名回执/赛事群截图仍需参赛者本人补交，`docs/enrollment-evidence.md` 维持“未提供（阻断项）”。

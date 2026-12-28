@@ -5,7 +5,7 @@
 | 项 | 要求 | 状态 | 证据 / 说明 |
 |---|---|---|---|
 | ① | 申报书“拟实现的核心功能”逐条映射表（功能→源码→复现命令→终端输出） | 已完成 | README 新增“核心功能 → 源码 → 复现命令 → 终端输出”映射表；缺实现的功能经核查无缺口，未完成/不实现项见 ③ | 
-| ② | 3 个完整预期场景脚本，逐条重跑并录屏，输出与申报书逐字对照 | 脚本文本已完成；**录屏待执行** | `examples/scenario_1/run.sh`、`examples/scenario_2/run.sh`、`examples/scenario_3/run.sh` 已实际运行（exit 0），完整输出与逐条对照见 `docs/scenario-run-output.txt`；本会话 sandbox 不允许启动桌面录屏/编码程序，**未生成当前 HEAD 录屏**，旧录屏不作为证据 |
+| ② | 3 个完整预期场景脚本，逐条重跑并录屏，输出与申报书逐字对照 | 已完成（2026-12-28 当前 HEAD `3b1b238` 重录） | `examples/scenario_1/run.sh`、`examples/scenario_2/run.sh`、`examples/scenario_3/run.sh` 已实际运行（exit 0），完整输出与逐条对照见 `docs/scenario-run-output.txt`；当前 HEAD 录屏见 `docs/demo-recording-3b1b238-scenario-1..3.mp4`（2026-12-28 18:33–18:34 +08:00，首帧 HEAD `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8`，入口命令与 README 一致，无剪辑）；旧录屏仅历史存档 |
 | ③ | README 新增“未完成 / 不实现事项”清单，对应申报书“交付范围与工程边界” | 已完成 | README 新增同名章节，逐条列 5.1/5.2、当前不做、平台边界与待执行发布/录屏 |
 | ④ | 最小使用样例，干净环境 `git clone` 后严格按 README 命令运行并贴完整终端输出 | 已完成（等价方式说明见下） | 2026-12-25 从 GitHub 公开仓库获取干净副本（本会话 sandbox 禁止 `git clone` 子命令，改用 `git init` + `git remote add` + `git fetch --depth 1` + `git checkout FETCH_HEAD`，HEAD `2bb3873` 与 `origin/master` 一致）；HOME/USERPROFILE/APPDATA/LOCALAPPDATA 指向全新空目录；按 README 的 9 条命令逐条执行全部 exit 0，完整终端输出（含耗时：version 117ms、update 221345ms、fmt 2948ms、check 6263ms、build 1328ms、test 2351ms、diagnostics 305ms、fragment_api 290ms、CLI 291ms）已贴入 README“最小使用样例”并另存 `docs/clean-clone-output.txt` |
 | ⑤ | 核心路径非硬编码：每个核心功能至少一条断言真实计算的测试；删除返回固定值的演示桩 | 已完成 | 154 条 MoonBit 测试（新增 `src/rst/acceptance_audit_wbtest.mbt` 4 条：BOM、9 种提示块、循环替换诊断、符号脚注序列）；`docs/DESIGN.md` 有数据流路径；扫描 `src/`/`cmd/`/`examples/` 未发现返回固定常量的演示桩，示例均调用真实 API/CLI |
@@ -16,7 +16,7 @@
 | ⑩ | `.github/workflows/ci.yml` 覆盖 check/build/test，给出最近一次通过的 CI run 链接 | 已完成（本轮 run 通过） | `.github/workflows/ci.yml`：wasm-gc job 含 `moon fmt --check`、`moon check --target wasm-gc --deny-warn`、`moon build --target wasm-gc`、`moon test --target wasm-gc` 与本地路径守卫；native job 含 build/test。**本轮最新通过 run `51775683511`**（head_sha `83605e1afca8ff343ee23dead93603228caf09ad`，completed/success，双 job 全部 step success）：<https://github.com/Xcsa-ee/moonrst/actions/runs/51775683511>；tag `v0.3.0` 推送触发 run `51726687479`（head `a14741b`）success：<https://github.com/Xcsa-ee/moonrst/actions/runs/51726687479>；历史 run `51062734975`、`50643402465` 保留见 docs/ci-evidence.md |
 | ⑪ | README 四要素（项目目标、安装方式、使用方法、示例）且可复现 | 已完成（干净环境复现输出已回填 README） | README 现有“目标规范/目标”“安装”“用法”“示例”四节；`tests/engineering_check.py` 实际断言这四节标题存在（历史输出见 docs/reverify-2026-12-22.txt）；本轮未破坏这些标题 |
 | ⑫ | mooncakes 发布并把包页链接、版本号、发布时间写入 README；`moon.mod` version 与 tag 对齐；包内容与 HEAD 一致 | 已完成（2026-12-25 收尾轮） | 已发布：<https://mooncakes.io/docs/Xcsa-ee/moonrst>，版本 `0.3.1`，发布时间 `2026-12-25T10:59:07Z`（manifest `created_at=2026-12-25T10:59:07.277504+00:00`、`latest_version=0.3.1`、`build_status=success`、`checksum=5caf3c42cfa526279aa32fd2becded8851d3c54dbb618c617b6b9200bcc750ed`）；`moon.mod` 已为 `version = "0.3.1"`；tag `v0.3.1` 指向发布后最终 HEAD；历史 tag `v0.3.0` → `a14741b` 保留；0.3.0 与当前 HEAD 差异仅新增测试/场景/文档，`src/` 生产代码与 `cmd/` 未变 |
-| ⑬ | 演示录屏用当前 HEAD，入口命令与 README 一致，不剪跳步、不用旧版 | **待执行** | 旧 `docs/demo-recording-0.3.0.mp4` 基线 `a4913d5`，已在 README 与 docs/demo-script.md 标明仅历史存档；当前 HEAD 录屏未执行，待人工/可录屏环境按 `examples/scenario_1..3` 与 README 命令重录 |
+| ⑬ | 演示录屏用当前 HEAD，入口命令与 README 一致，不剪跳步、不用旧版 | 已完成（2026-12-28 当前 HEAD `3b1b238` 重录） | `docs/demo-recording-3b1b238-scenario-1..3.mp4`：2026-12-28 18:33–18:34 +08:00 录制，首帧显示 HEAD `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8`，随后原样执行 `sh examples/scenario_N/run.sh`（与 README 场景表逐字一致），末帧 `[exit=0]`，14/16/13 帧按 0.65 秒间隔 PrintWindow 采集、无剪辑跳步；旧 `docs/demo-recording-0.3.0.mp4` 仅标“历史基线 a4913d5，非当前 HEAD 证据” |
 | ⑭ | 保留跨周期真实提交、Issues、PR、CHANGELOG，不 squash/rebase；集中提交如实说明 | 已完成（继续保留） | 未改写历史；本轮仅追加提交。真实 Issue #1/#2、PR #3/#4/#6 记录保留；CHANGELOG 追加 2026-12-25 段并说明本轮提交与开发节奏；README 保留“开发时间线与提交说明” |
 | ⑮ | 开发与验证能力不自行加分，按章程 4.3 第 4 项三档原文比附并列证据 | 已完成 | `docs/verification-capability.md` §1 已按参赛者提供的本地存档《MoonBit 黑客松大赛章程 .md》第 97–103 行逐字照抄三档原文（（一般）/（良好）/（优秀）），删除“原文待补充”占位，只列原文与证据、不做自评加分；`docs/charter-discrepancies.md` 已按同存档核对并保留历史差异说明 |
 | ⑯ | 确认 GitHub 仓库公开、匿名可访问、含完整源码 | 已完成（推送后已复核） | `gh api repos/Xcsa-ee/moonrst` 返回 `private=false`、`default_branch=master`、`visibility=public`；匿名 HTTP `GET https://api.github.com/repos/Xcsa-ee/moonrst` 返回 `HTTP 200`（未携带 token）；源码 `git ls-files` 含 `src/rst/*.mbt`、`cmd/`、`examples/`、`tests/`；推送后复核链接见 README |
@@ -26,9 +26,10 @@
 
 ## 待执行清单（不隐藏）
 
-1. **当前 HEAD 录制演示视频**：本会话 sandbox 禁止启动外部录屏/编码程序，未执行；需要在可录屏的桌面环境按 README 命令重录，替换或新增当前 HEAD 视频，并在 `docs/demo-script.md` 写明首帧 HEAD。
+1. **当前 HEAD 录制演示视频**：已完成（2026-12-28，HEAD `3b1b238`），三个场景视频 `docs/demo-recording-3b1b238-scenario-1..3.mp4` 见 README“演示与证据范围”与 `docs/demo-script.md`。
 2. **0.3.1 发布与 tag 对齐**：2026-12-25 收尾轮已完成发布（`0.3.1`，`2026-12-25T10:59:07Z`，`build_status=success`）；tag `v0.3.1` 指向发布后最终 HEAD，不再是待执行项。
 3. **§⑮ 章程三档原文**：已按参赛者提供的本地存档补录到 `docs/verification-capability.md`，本项不再是待执行项。
+4. **报名回执 / 赛事群截图**：待执行，需参赛者本人补交（`docs/enrollment-evidence.md` 维持“未提供（阻断项）”）。
 
 ## 本轮实际执行的命令与结果（可复现）
 

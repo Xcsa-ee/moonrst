@@ -7,7 +7,7 @@
 
 0.3.0 起 B1–B9 阶段性未完成项已全部实现（受控 `include`、`raw :file:/:url:`、替换 `date` 时钟注入、`contents :backlinks:`、`:local:` 父链、指令 `:class:` 挂载、`docinfo` 提升、`.. title::` 对齐）；允许差异清单 B 类当前 0 条。
 
-> **2026-12-25 验收补充（当前口径优先）**：当前 `moon test --target wasm-gc` 为 **154 条全部通过**（在原 150 条上新增 `src/rst/acceptance_audit_wbtest.mbt` 4 条）；三个申报书场景在 `examples/scenario_1/`、`examples/scenario_2/`、`examples/scenario_3/` 可执行，输出见 [docs/scenario-run-output.txt](docs/scenario-run-output.txt)；设计说明见 [docs/DESIGN.md](docs/DESIGN.md)；逐条验收证据与待执行项见 [docs/acceptance-audit-2026-12-25.md](docs/acceptance-audit-2026-12-25.md)。本文中 `0601210`、150 条、`a4913d5` 录屏等为历史基线；0.3.1 已于 2026-12-25T10:59:07Z 发布（见“发布证据”），**当前 HEAD 的录屏仍为待执行**。
+> **2026-12-28 验收补充（当前口径优先）**：当前 `moon test --target wasm-gc` 为 **154 条全部通过**（在原 150 条上新增 `src/rst/acceptance_audit_wbtest.mbt` 4 条）；三个申报书场景在 `examples/scenario_1/`、`examples/scenario_2/`、`examples/scenario_3/` 可执行，且已按当前 HEAD `3b1b238` 重录三个演示视频（`docs/demo-recording-3b1b238-scenario-1..3.mp4`，入口命令与本文一致，详见“演示与证据范围”）；终端输出见 [docs/scenario-run-output.txt](docs/scenario-run-output.txt)；设计说明见 [docs/DESIGN.md](docs/DESIGN.md)；逐条验收证据与待执行项见 [docs/acceptance-audit-2026-12-25.md](docs/acceptance-audit-2026-12-25.md)。本文中 `0601210`、150 条、`a4913d5` 录屏等为历史基线；0.3.1 已于 2026-12-25T10:59:07Z 发布（见“发布证据”）。**报名回执/赛事群截图仍为待执行（需参赛者本人补交）**。
 
 ## 目标规范
 
@@ -331,9 +331,17 @@ Issue #1/#2 与 PR #3 均创建于 2026-12-12 15:07 UTC（北京时间 23:07）�
 
 ## 演示与证据范围
 
-> **2026-12-25 状态：当前 HEAD 的三个场景录屏为待执行。** 现有 `docs/demo-recording-0.3.0.mp4` 是**历史基线 `a4913d5`，非当前 HEAD 证据**；本会话 sandbox 拒绝外部 PowerShell/桌面录屏/视频编码进程（升级审批被拒绝），未重录当前 HEAD，不伪造、不剪辑、不用旧版冒充。当前 HEAD 可用的复现证据是三个场景脚本的终端输出 [docs/scenario-run-output.txt](docs/scenario-run-output.txt)，入口命令与 README 完全一致。
+> **2026-12-28 状态：当前 HEAD `3b1b238` 的三个场景演示视频已重录完成。** 见下表 `docs/demo-recording-3b1b238-scenario-1..3.mp4`（录制于 2026-12-28 18:33–18:34 +08:00，首帧显示 HEAD，入口命令与本文表格逐字一致，未剪辑、未跳步）。现有 `docs/demo-recording-0.3.0.mp4` 仅作历史存档，标为“历史基线 `a4913d5`，非当前 HEAD 证据”。
 
-- **演示/录屏基线 `a4913d5`（第 47 条），当前 HEAD `0601210`（第 62 条），其间提交仅 docs/README/CHANGELOG、不改 `src/`、`cmd/`、`tests/`（2026-12-20 22:48 +08:00 录制）**：`docs/demo-recording-0.3.0.mp4` 为演示基线 `a4913d5` 实际终端窗口录屏（991×518，70 帧 × 1 fps，经 PrintWindow 逐帧采集，无剪辑），画面顺序为：`git rev-parse HEAD`（首帧显示 `a4913d5bcdbe7d0719515853a659816e38b76f53`）→ `moon test --target wasm-gc`（`Total tests: 150, passed: 150, failed: 0.`）→ `sh examples/single.sh` → `sh examples/batch.sh` → `sh examples/batch_fragment.sh` → `moon run examples/diagnostics` → `python tests/diff.py`（`37 passed, 0 failed, 2 skipped, 39 total`）→ `moon run examples/fragment_api --target wasm-gc`。范围：仅终端命令段，不含浏览器与 CI 页面。
+| 场景 | 视频（当前 HEAD `3b1b238`） | 首帧 HEAD | 录制时间（+08:00） | 入口命令（与下方场景表一致） | 末帧结果 |
+|---|---|---|---|---|---|
+| 1 静态文档站生成 | [docs/demo-recording-3b1b238-scenario-1.mp4](docs/demo-recording-3b1b238-scenario-1.mp4) | `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8` | 2026-12-28 18:33:07–18:33:18 | `sh examples/scenario_1/run.sh` | `scenario_1: 2 fragment(s) generated, failed 0; python/docutils not invoked`、`[exit=0]` |
+| 2 流水线批量转换 | [docs/demo-recording-3b1b238-scenario-2.mp4](docs/demo-recording-3b1b238-scenario-2.mp4) | `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8` | 2026-12-28 18:34:14–18:34:26 | `sh examples/scenario_2/run.sh` | 批量 2 文件失败 0、单文件 `-o` 成功、读失败 `exit=1`、写失败 `exit=1`、`[exit=0]` |
+| 3 应用内即时渲染 | [docs/demo-recording-3b1b238-scenario-3.mp4](docs/demo-recording-3b1b238-scenario-3.mp4) | `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8` | 2026-12-28 18:34:02–18:34:12 | `sh examples/scenario_3/run.sh` | fragment 无 `<!DOCTYPE html>`、合法文档 `messages=0`、坏文档 `messages=1` 且 `system-message=true`、`[exit=0]` |
+
+录制方式：真实可见的 Windows 控制台窗口（标题 `MOONRST_SCENARIO_1..3`）先执行 `git rev-parse HEAD` 显示当前 HEAD，再原样执行上述命令；按 0.65 秒间隔用 `PrintWindow` 逐帧采集窗口内容（1499×770，1.538 fps，无丢帧、无裁剪、无重排），用 ffmpeg 将全部帧按原顺序编码为 H.264 MP4（1498×770，yuv420p，无音轨），未剪辑、未合成、未用旧版冒充。录制时 `git status --short` 为空（场景 1 首帧可见；场景 2/3 录制时工作区同样干净）。逐帧 PNG 与录制清单保存在仓库外工作区 `.demo-work/`（未纳入 Git）。SHA-256：scenario-1 `3aaa5347f38d6e3f400746865cee261154d5c42ce9a5be200899d77a80466934`、scenario-2 `016433b43714e9281e70edabae9f19fcaa524c77b79deb401c3c3c368f43bcb3`、scenario-3 `d60730555ee0b0d1e5202a4042aa29ab4fd8f0a8be6db1cf5dc3e8f45ff8cf95`。
+
+- **历史基线 `a4913d5`（第 47 条，2026-12-20 22:48 +08:00 录制）**：`docs/demo-recording-0.3.0.mp4` 为演示基线 `a4913d5` 实际终端窗口录屏（991×518，70 帧 × 1 fps，经 PrintWindow 逐帧采集，无剪辑），画面顺序为：`git rev-parse HEAD`（首帧显示 `a4913d5bcdbe7d0719515853a659816e38b76f53`）→ `moon test --target wasm-gc`（`Total tests: 150, passed: 150, failed: 0.`）→ `sh examples/single.sh` → `sh examples/batch.sh` → `sh examples/batch_fragment.sh` → `moon run examples/diagnostics` → `python tests/diff.py`（`37 passed, 0 failed, 2 skipped, 39 total`）→ `moon run examples/fragment_api --target wasm-gc`。范围：仅终端命令段，不含浏览器与 CI 页面。**仅历史存档，非当前 HEAD 证据。**
 - **演示基线浏览器渲染截图（当前 HEAD 仅 docs 提交，不改渲染结果）**：`docs/demo-browser-hello-0.3.0.png`（2026-12-20，Edge 打开 `examples/output/hello.html` 的实际截图，1256×808，可见标题、行内标记、列表与代码块）。
 - **演示基线 CI 页面截图**：`docs/demo-ci-run-0.3.0.png`（2026-12-20，演示基线 `a4913d5` 的 run `50638421509`，页面显示 Success 与两个 job 绿色通过；当前 HEAD `0601210` 的 run `51062734975` 双 job success，历史 run `50643402465` 亦通过，见 [docs/ci-evidence.md](docs/ci-evidence.md)）。
 - **历史材料（仅存档，不作当前证据）**：`docs/demo-recording.mp4`（2026-12-13，基线 `6a3817b`）、`docs/demo-browser-hello.jpg`、`docs/demo-ci-run.jpg`（2026-12-17，基线 `2c4b41b`）、`docs/demo-synthetic-not-recording.mp4`（旧合成视频，非桌面录制，已移出证据引用）。
@@ -433,9 +441,9 @@ Apache-2.0，见 `LICENSE`。参考的上游项目（Docutils 0.23.1、flying-sh
 
 | 场景 | 可执行脚本 | 复现命令（仓库根目录） | 实际输出要点 | 与申报书文字对照 | 录屏 |
 |---|---|---|---|---|---|
-| 1 静态文档站生成 | `examples/scenario_1/run.sh` | `sh examples/scenario_1/run.sh` | 2 个 HTML5 fragment 生成；每个输出不含 `<!DOCTYPE`；`python/docutils not invoked` | 与“`rst2html doc.rst --fragment` 批量转 HTML5 片段、无需 Python+docutils”一致；实际命令前缀按 README 为 `moon run cmd/rst2html --target wasm-gc --` | **待执行（当前 HEAD 未录屏）** |
-| 2 流水线批量转换 | `examples/scenario_2/run.sh` | `sh examples/scenario_2/run.sh` | `sh examples/batch.sh` 2 文件失败 0；单文件 `-o` 成功；读失败 exit=1；写失败 exit=1 | 与“批量转换 + 读写失败均非零退出”逐条一致 | **待执行（当前 HEAD 未录屏）** |
-| 3 应用内即时渲染 | `examples/scenario_3/run.sh` | `sh examples/scenario_3/run.sh`（内部执行 `moon run examples/scenario_3 --target wasm-gc`） | fragment 无 `<!DOCTYPE html>`；合法文档 messages=0；坏文档 messages=1 且 `system-message=true` | 与“`@rst.to_html(source, standalone=false)`；`parse()` 返回诊断”一致 | **待执行（当前 HEAD 未录屏）** |
+| 1 静态文档站生成 | `examples/scenario_1/run.sh` | `sh examples/scenario_1/run.sh` | 2 个 HTML5 fragment 生成；每个输出不含 `<!DOCTYPE`；`python/docutils not invoked` | 与“`rst2html doc.rst --fragment` 批量转 HTML5 片段、无需 Python+docutils”一致；实际命令前缀按 README 为 `moon run cmd/rst2html --target wasm-gc --` | 已录屏（当前 HEAD `3b1b238`）：`docs/demo-recording-3b1b238-scenario-1.mp4` |
+| 2 流水线批量转换 | `examples/scenario_2/run.sh` | `sh examples/scenario_2/run.sh` | `sh examples/batch.sh` 2 文件失败 0；单文件 `-o` 成功；读失败 exit=1；写失败 exit=1 | 与“批量转换 + 读写失败均非零退出”逐条一致 | 已录屏（当前 HEAD `3b1b238`）：`docs/demo-recording-3b1b238-scenario-2.mp4` |
+| 3 应用内即时渲染 | `examples/scenario_3/run.sh` | `sh examples/scenario_3/run.sh`（内部执行 `moon run examples/scenario_3 --target wasm-gc`） | fragment 无 `<!DOCTYPE html>`；合法文档 messages=0；坏文档 messages=1 且 `system-message=true` | 与“`@rst.to_html(source, standalone=false)`；`parse()` 返回诊断”一致 | 已录屏（当前 HEAD `3b1b238`）：`docs/demo-recording-3b1b238-scenario-3.mp4` |
 
 ### 未完成 / 不实现事项（对应申报书“交付范围与工程边界”）
 
@@ -450,7 +458,7 @@ Apache-2.0，见 `LICENSE`。参考的上游项目（Docutils 0.23.1、flying-sh
 | 不做非 HTML writer（LaTeX/ODT/man） | 不实现（有意边界） | 目标为 HTML5 输出；后续如需可基于节点树扩展 writer |
 | 不默认联网（`raw :url:` 需宿主注入 fetcher；CLI 默认拒绝） | 保持不默认联网 | 安全边界；后续仍由宿主显式注入，不改成默认网络访问 |
 | Windows 本机 native 构建 | **待执行（本机缺 MSVC Build Tools，exit=-1）** | 本会话复跑 `moon build/test --target native` 失败，原文见下文；native 由 CI 的 Ubuntu job 验证；计划需在本机安装 MSVC Build Tools 后复跑 |
-| 当前 HEAD 演示录屏 | **待执行** | 本会话 sandbox 无桌面录屏/视频编码能力，旧视频为 `a4913d5` 历史基线，不作当前证据；计划在可录屏环境按 README 命令重录 |
+| 当前 HEAD 演示录屏 | 已完成（2026-12-28，HEAD `3b1b238`） | 三个场景视频 `docs/demo-recording-3b1b238-scenario-1..3.mp4` 已按 README 命令重录，首帧显示 HEAD、无剪辑；旧视频 `docs/demo-recording-0.3.0.mp4` 仅标“历史基线 `a4913d5`，非当前 HEAD 证据” |
 | 0.3.1 增量发布、tag 对齐当前 HEAD | 已完成（本项按 2026-12-25 收尾执行） | `moon.mod` 升为 `0.3.1`；发布与 tag `v0.3.1` 记录见本节“发布证据”；0.3.0 与 HEAD 差异仅新增测试/场景/文档，`src/` 生产代码未变 |
 | 报名回执/赛事群截图 | 待执行（需参赛者本人补交；当前未提供） | 见 [docs/enrollment-evidence.md](docs/enrollment-evidence.md)：2026-12-25 复核仍未发现可确认凭证，不伪造、不用他人截图；参赛者补交后替换 |
 
@@ -705,7 +713,7 @@ standalone starts with <!DOCTYPE html>: true
 
 ### 演示录屏
 
-- 当前 HEAD 录屏：**待执行**（本会话 sandbox 无法启动桌面录屏/视频编码程序，未伪造、未剪辑、未拿旧版冒充）。
+- 当前 HEAD 录屏：已完成（2026-12-28 录制，首帧 HEAD `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8`）：`docs/demo-recording-3b1b238-scenario-1.mp4`、`docs/demo-recording-3b1b238-scenario-2.mp4`、`docs/demo-recording-3b1b238-scenario-3.mp4`，录制方式与时间点见“演示与证据范围”表及 [docs/demo-script.md](docs/demo-script.md)。
 - 历史存档：`docs/demo-recording-0.3.0.mp4` 为 2026-12-20 基线 `a4913d5` 的终端录屏；`docs/demo-recording.mp4` 更早基线 `6a3817b`；已在 [docs/demo-script.md](docs/demo-script.md) 顶部标明仅为历史，不作为当前 HEAD 证据。
 - 本轮已执行的是三个场景脚本的文本复跑，完整终端输出见 [docs/scenario-run-output.txt](docs/scenario-run-output.txt)。
 

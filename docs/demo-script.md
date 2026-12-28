@@ -1,6 +1,18 @@
 # 演示脚本、证据范围与时间点
 
-> **2026-12-25 重要状态：当前 HEAD 的三个场景录屏为待执行。** 本文件下方描述的 `docs/demo-recording-0.3.0.mp4` 录制于**历史基线 `a4913d5`，非当前 HEAD 证据**（2026-12-20）；本会话 sandbox 拒绝外部 PowerShell/桌面录屏/视频编码进程（升级审批被拒绝），未重录当前 HEAD，不伪造、不剪辑、不用旧版冒充。当前 HEAD 的终端复现证据见 `examples/scenario_1..3/` 与 `docs/scenario-run-output.txt`，入口命令与 README 完全一致；旧录屏仅作历史记录保留，后续需在可录屏环境按当前 HEAD 重录并写明 commit SHA 与时间点。
+> **2026-12-28 状态：当前 HEAD `3b1b238` 的三个场景演示视频已重录完成。** 视频：`docs/demo-recording-3b1b238-scenario-1.mp4`、`docs/demo-recording-3b1b238-scenario-2.mp4`、`docs/demo-recording-3b1b238-scenario-3.mp4`（录制于 2026-12-28 18:33–18:34 +08:00，首帧显示 `git rev-parse HEAD` 输出 `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8`，随后原样执行 README 表格中的入口命令 `sh examples/scenario_N/run.sh`，未剪辑、未跳步，末帧 `[exit=0]`）。本文件下方描述的 `docs/demo-recording-0.3.0.mp4` 录制于**历史基线 `a4913d5`，非当前 HEAD 证据**（2026-12-20），仅作历史存档保留。
+
+## 当前 HEAD 三个场景演示视频（2026-12-28 录制）
+
+全部命令在仓库根目录执行；前置：MoonBit 工具链 `moon 0.1.20261104 (940aa18 2026-11-04)`、Git for Windows 的 `sh`（录制批处理临时把 Git 的 `bin` 目录加入 PATH，仅用于本次采集）。录制环境：Windows 可见控制台窗口（标题 `MOONRST_SCENARIO_1..3`），按 0.65 秒间隔用 `PrintWindow` 逐帧采集窗口内容（1499×770，1.538 fps，无丢帧、无裁剪、无重排），用 ffmpeg 将全部帧按原顺序编码为 H.264 MP4（1498×770，yuv420p，无音轨）；未剪辑、未合成、未用旧版冒充。逐帧 PNG 与录制清单保存在仓库外工作区 `.demo-work/`（未纳入 Git）。
+
+| 场景 | 视频 | 首帧 HEAD（commit SHA） | 录制时间（+08:00） | 入口命令（与 README 场景表逐字一致） | 末帧结果 | 帧数 / 时长 | SHA-256 |
+|---|---|---|---|---|---|---|---|
+| 1 静态文档站生成 | `docs/demo-recording-3b1b238-scenario-1.mp4` | `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8` | 2026-12-28 18:33:07–18:33:18 | `sh examples/scenario_1/run.sh` | `scenario_1: 2 fragment(s) generated, failed 0; python/docutils not invoked`、`[exit=0]` | 14 帧 / 8.45 s | `3aaa5347f38d6e3f400746865cee261154d5c42ce9a5be200899d77a80466934` |
+| 2 流水线批量转换 | `docs/demo-recording-3b1b238-scenario-2.mp4` | `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8` | 2026-12-28 18:34:14–18:34:26 | `sh examples/scenario_2/run.sh` | 批量 2 文件失败 0、单文件 `-o` 成功、读失败 `exit=1`、写失败 `exit=1`、`[exit=0]` | 16 帧 / 9.75 s | `016433b43714e9281e70edabae9f19fcaa524c77b79deb401c3c3c368f43bcb3` |
+| 3 应用内即时渲染 | `docs/demo-recording-3b1b238-scenario-3.mp4` | `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8` | 2026-12-28 18:34:02–18:34:12 | `sh examples/scenario_3/run.sh` | fragment 无 `<!DOCTYPE html>`、合法文档 `messages=0`、坏文档 `messages=1` 且 `system-message=true`、`[exit=0]` | 13 帧 / 7.80 s | `d60730555ee0b0d1e5202a4042aa29ab4fd8f0a8be6db1cf5dc3e8f45ff8cf95` |
+
+说明：录制时工作区干净（场景 1 首帧可见 `git status --short` 为空）；视频内显示的是命令输出，与 `docs/scenario-run-output.txt` 的 2026-12-25 文本复跑一致。仓库外的录制批处理先打印 `git rev-parse HEAD` 再调用同一入口命令，不修改任何源码或测试。
 
 整理时间：2026-12-15（Asia/Shanghai）；补充官网截图：2026-12-17；2026-12-19 复核 0.3.0 范围；**2026-12-20 22:48 +08:00 按演示/录屏基线 `a4913d5` 重录终端视频并重拍浏览器/CI 截图（历史基线，非当前 HEAD）**。
 

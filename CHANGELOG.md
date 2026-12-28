@@ -2,6 +2,14 @@
 
 v0.3.0 指向 a14741b，为 0.3.0 发布基线；分节依据 mooncakes 上的发布版本、提交信息中的版本声明，以及 `0.1.0` 包内实测功能边界（`0.1.0` 的 `table_csv.mbt` 尚无 `:delim:` 支持，即不含 70cdbba）。条目逐条转写自 `git log`，未补写未发生的变更。
 
+## 2026-12-28 验收前清理（不改变功能行为）
+
+- 重写 README 为常规项目文档（目标、功能范围、安装、用法、示例、测试、结构、边界、许可证），移除过程性验收材料与过期待办；补充 `moon add Xcsa-ee/moonrst@0.3.1` 依赖安装方式。
+- 收敛 `src/rst` 公开 API：内部辅助函数与内部类型改为私有，`pkg.generated.mbti` 仅保留 `parse` / `parse_with` / `render_document` / `to_html` / `to_html_with` / `parse_iso_date` / `DateTime` 与文档树类型；移除未使用的 `FootDef.body`、`ContentsSpec.local_only` 与 `plain_inline`。
+- 新增 `.moonbit-version`（`1.0.0-rc3+59b6157b9`），CI 三个 job 固定该工具链（满足 moonc ≥ 1.0.0-rc3）；新增 docutils job 运行 `tests/cli_test.py`、`tests/engineering_check.py`、`tests/diff.py`。
+- 将“完整兼容 / 规范不兼容项 0 条”改为“在现有 39 个 fixture 覆盖范围内对拍”，未覆盖构造不做逐项兼容承诺；同步更新 `tests/allowed-differences.md` 与 `docs/DESIGN.md`。
+- `docs/enrollment-evidence.md` 标记为已关闭：按 2026-12-28 验收指南，审核通过选手验收前无需再提交表格或凭证；相关“待执行 / 阻断项”表述已从 README 与验收清单移除。
+
 ## 0.3.0 发布后文档与验收证据（2026-12-20）
 
 - `a4913d5` `docs: record 4dfa599 final CI run in evidence and README` — 记录 `4dfa599` 的 run `50618849541`（双 job success）。

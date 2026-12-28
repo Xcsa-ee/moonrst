@@ -13,11 +13,11 @@ jobs:
 
       - name: Install MoonBit
         run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "$(cat .moonbit-version)"
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
 
       - name: moon version
-        run: moon version
+        run: moon version --all
 
       # 全新 runner 的 registry 索引可能过期，导致依赖解析失败
       - name: moon update
@@ -57,7 +57,7 @@ jobs:
 
       - name: Install MoonBit
         run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "$(cat .moonbit-version)"
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
 
       - name: moon update
@@ -70,3 +70,33 @@ jobs:
 
       - name: moon test (native)
         run: moon test --target native
+
+  docutils:
+    name: docutils diff / cli / engineering
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install docutils
+        run: python -m pip install "docutils==0.23.1"
+
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "$(cat .moonbit-version)"
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: moon update
+        run: moon update
+
+      - name: CLI end-to-end
+        run: python tests/cli_test.py
+
+      - name: Engineering check
+        run: python tests/engineering_check.py
+
+      - name: Differential tests against docutils
+        run: python tests/diff.py

@@ -9,18 +9,18 @@
 2. `tokens()` 把 HTML 拆成「标签 / 文本」序列，`<pre>` 内文本原样保留，其余文本空白归一化；
 3. 逐 token 严格相等才算 PASS。
 
-当前状态（2026-12-19，0.3.0）：39 个 fixture 中 37 个 PASS、2 个 SKIP（`15-date`、`19-roles-unknown`），
+当前状态（2026-12-28）：在现有 39 个 fixture 覆盖范围内，37 个 PASS、2 个 SKIP（`15-date`、`19-roles-unknown`），
 `python tests/diff.py` 输出 `37 passed, 0 failed, 2 skipped, 39 total`。其中 `38-raw-url`、
 `39-contents-local-container` 为 project-only 用例（原因见下文与脚本 `PROJECT_ONLY` 表），
-仍计入 fixture 总数与通过数。MoonBit 单元测试 150 条（`moon test --target wasm-gc`）。
+仍计入 fixture 总数与通过数。MoonBit 单元测试 154 条（`moon test --target wasm-gc`）。
 
-> 说明：本清单只覆盖"已用 fixture 验证过"的差异；未在 fixture 中出现的构造，其差异不在本清单承诺范围内。
+> 范围说明：本清单与对拍结果仅覆盖已纳入 fixture 的构造；未在 fixture 中出现的 RST 构造尚未逐一验证，可能存在输出差异或尚未实现，不属于本清单的兼容承诺范围。
 
 ## 差异分类
 
 - **A 纯输出形态差异**：合法输入下文档结构与语义等价，仅标签形态、锚点 id 或错误恢复输出不同。可保留，逐条注明。
 - **B 阶段性未完成**：规范/基准中存在、当前版本尚未实现的功能。0.3.0 起 B1–B9 全部实现，当前 0 条。
-- **C 规范不兼容**：合法输入下与规范或 docutils 0.23.1 行为冲突。**当前 0 条**；此类条目不允许保留。
+- **C 规范不兼容**：合法输入下与规范或 docutils 0.23.1 行为冲突。**现有 39 个 fixture 覆盖范围内未登记（0 条）**；此类条目不允许保留。未覆盖构造不在本清单承诺范围内。
 
 ## A. 纯输出形态差异
 
@@ -58,7 +58,7 @@
 
 ## C. 规范不兼容项
 
-当前 **0 条**。
+在现有 39 组 fixture 覆盖范围内**未登记规范不兼容项（0 条）**。未纳入 fixture 的构造尚未逐一验证，不在本清单的兼容承诺范围内。
 
 原第 16 条（嵌套行内标记）已在 0.2.0 修复：行内标记从起始串到闭合串之间不再识别新的起始串，内层按字面文本处理；`**bold *emph* bold**` 现输出 `<strong>bold *emph* bold</strong>`，与 docutils 0.23.1 一致，由 `tests/fixtures/31-inline-nesting.rst` 固化。
 

@@ -61,7 +61,7 @@
 
 真实处理记录（2026-12-28 匿名 GitHub API 原文）：https://github.com/Xcsa-ee/moonrst/issues/1 《验收 P0：版本、测试数、README 引用与 CHANGELOG》状态 closed；https://github.com/Xcsa-ee/moonrst/issues/2 《验收 P1/P2：CI 证据、演示材料、诊断样例与验证输出》状态 closed；https://github.com/Xcsa-ee/moonrst/pull/3 《docs: 补齐验收证据（CHANGELOG、验证输出、CI 记录、诊断样例与演示）》状态 merged（合并提交 `6a3817b`）。
 
-2026-12-28 补充：三个场景演示视频 `docs/demo-recording-3b1b238-scenario-1..3.mp4`（代码基线 `3b1b238`，2026-12-28 18:33–18:34 +08:00，无剪辑）保留为补充；主演示为五条命令真实窗口录屏 `docs/demo-recording-311db21-full.mp4`（代码基线 `311db21`，2026-12-28 18:50:51–18:51:32 +08:00，首帧 HEAD `311db21700e838c19217887ece87d03b2be39e5e`，3.33 fps PrintWindow 逐帧采集，未剪辑，非 30 fps 连续桌面录屏）。随后提交 `12bed80`、`d7fa443`、`31da1a1`、`311db21`、`3ebc483`、`522acde`、`363e846`、`ede7d7e` 仅 docs/录屏，不改 `src/`、`cmd/`、`tests/`、`moon.mod`。报名回执/赛事群截图仍**待执行**（需参赛者本人补交）。
+2026-12-28 补充：三个场景演示视频 `docs/demo-recording-3b1b238-scenario-1..3.mp4`（代码基线 `3b1b238`，2026-12-28 18:33–18:34 +08:00，无剪辑）保留为补充；主演示为五条命令真实窗口录屏 `docs/demo-recording-311db21-full.mp4`（代码基线 `311db21`，2026-12-28 18:50:51–18:51:32 +08:00，首帧 HEAD `311db21700e838c19217887ece87d03b2be39e5e`，3.33 fps PrintWindow 逐帧采集，未剪辑，非 30 fps 连续桌面录屏）。随后提交 `12bed80`、`d7fa443`、`31da1a1`、`311db21`、`3ebc483`、`522acde`、`363e846`、`ede7d7e` 仅 docs/录屏，不改 `src/`、`cmd/`、`tests/`、`moon.mod`。按 2026-12-28 验收指南，审核通过选手验收前无需再提交表格或凭证，报名回执/赛事群截图项已关闭。
 
 ## 九、修订记录（2026-12-25）
 

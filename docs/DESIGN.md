@@ -5,8 +5,8 @@
 ## 1. 目标与边界
 
 - 输入：UTF-8 的 reStructuredText（下称 RST）字符串。
-- 输出：与 docutils 0.23.1 `html5` writer 结构一致的 HTML5（standalone 或 body 片段）。
-- 行为基准：`reStructuredText Markup Specification`，具体行为以 docutils 0.23.1 实测输出为准；与基准的允许差异登记在 `tests/allowed-differences.md`。
+- 输出：以 docutils 0.23.1 `html5` writer 为行为对齐基准的 HTML5（standalone 或 body 片段）。
+- 行为基准：`reStructuredText Markup Specification`，具体行为以 docutils 0.23.1 实测输出为准；当前在 39 个对拍 fixture 覆盖范围内逐 token 验证，允许差异与覆盖边界登记在 `tests/allowed-differences.md`（未覆盖构造可能存在差异）。
 - 运行边界：实现与唯一第三方依赖都是 MoonBit（`moonbitlang/x@0.5.7` 仅用于受控文件读写）；运行时不调用 Python、不启动子进程、不默认联网。`tests/*.py` 与 `examples/*.sh` 是开发/验收期的边界脚本，不随库 API 运行。
 
 ## 2. 总体数据流（L1→L4）

@@ -2,6 +2,8 @@
 
 本文件记录按验收意见逐项处理的文档与证据整改，不改 `src/`、`cmd/`、`tests/`。验收基线：本地 HEAD `a14741b`（第 50 条提交）、`moon test` 150/150、`tests/diff.py` 37 passed / 0 failed / 2 skipped / 39 total、mooncakes `Xcsa-ee/moonrst` 0.3.0（`created_at=2026-12-20T15:12:28Z`、`build_status=success`）、CI run `50643402465`（run_number 44，双 job success）。
 
+> 后续状态（2026-12-28）：按当前验收指南，审核通过的选手验收前无需再提交任何表格或凭证，本文件中的“报名凭证/阻断项”条目已关闭，见 `docs/enrollment-evidence.md`。
+
 | 项 | 处理结果 | 证据路径 |
 |---|---|---|
 | 1 报名与赛事群凭证 | 2026-12-22 复核仓库 `docs/`、工作区与本机常见图片目录，仍未发现报名回执或赛事群截图；按“禁止编造未验证事实”红线，结论维持“未提供”，作为阻断项保留，不生成占位图；需参赛者本人补交后更新 | `docs/enrollment-evidence.md` |

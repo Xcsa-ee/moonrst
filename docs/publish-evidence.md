@@ -1,6 +1,6 @@
 # 发布证据（mooncakes.io）
 
-取证时间：2026-12-13；2026-12-14、2026-12-15 复核 0.2.2；2026-12-19 复核 0.3.0 发布尝试；**2026-12-20 23:12（Asia/Shanghai）0.3.0 发布成功并复核**；2026-12-22 验收复核包页 README 快照差异范围，并在全新空 HOME 完成 `moon add Xcsa-ee/moonrst@0.3.0` 验证；**2026-12-25 收尾轮发布 0.3.1（`2026-12-25T10:59:07Z`、`build_status=success`），当前最新版本为 0.3.1，见文末“2026-12-25 收尾轮：0.3.1 发布成功”**；**2026-12-28 复核 0.2.2 包页截图与版本化 manifest，并在全新空 HOME 中完成 `moon add Xcsa-ee/moonrst@0.2.2` + `moon build` 实测（退出码均 0，原始输出见首节“验收项 5”）**。
+取证时间：2026-12-13；2026-12-14、2026-12-15 复核 0.2.2；2026-12-19 复核 0.3.0 发布尝试；**2026-12-20 23:12（Asia/Shanghai）0.3.0 发布成功并复核**；2026-12-22 验收复核包页 README 快照差异范围，并在全新空 HOME 完成 `moon add Xcsa-ee/moonrst@0.3.0` 验证；**2026-12-25 收尾轮发布 0.3.1（`2026-12-25T10:59:07Z`、`build_status=success`），当前最新版本为 0.3.2，见文末“2026-12-25 收尾轮：0.3.1 发布成功”**；**2026-12-28 复核 0.2.2 包页截图与版本化 manifest，并在全新空 HOME 中完成 `moon add Xcsa-ee/moonrst@0.2.2` + `moon build` 实测（退出码均 0，原始输出见首节“验收项 5”）**。
 
 ## 验收项 5：0.2.2 发布页证据与干净消费实测（2026-12-28 复核）
 
@@ -187,10 +187,18 @@ import {
 - 第一轮时本轮在 0.3.0 后新增了 4 条测试（`src/rst/acceptance_audit_wbtest.mbt`）、3 个 scenario 示例与多份文档，当时 HEAD 与已发布 0.3.0 包内容不一致；第二轮（2026-12-25 收尾）已发布 0.3.1，见下节。
 - 第一轮时 sandbox 仅允许 `moon publish --dry-run`，当时未上传；第二轮改用 `moon` 凭据 + `https://mooncakes.io/api/v0/publish` multipart 接口上传成功，见下节。
 
-## 2026-12-25 收尾轮：0.3.1 发布成功（当前最新）
+## 2026-12-25 收尾轮：0.3.1 发布成功（历史）
 
 - **版本**：`0.3.1`；**包页**：<https://mooncakes.io/docs/Xcsa-ee/moonrst>；**发布时间**：`2026-12-25T10:59:07Z`（manifest `created_at = 2026-12-25T10:59:07.277504+00:00`）；**`latest_version`**：`0.3.1`；**`build_status`**：`success`；**`checksum`**：`5caf3c42cfa526279aa32fd2becded8851d3c54dbb618c617b6b9200bcc750ed`。
 - **发布过程**：`moon.mod` 升至 `version = "0.3.1"`；`moon publish --dry-run` 打包 `_build/publish/Xcsa-ee-moonrst-0.3.1.zip`（3640652 字节）并通过解包 `moon check`；使用本机 `moon` 凭据中的 token 向 `https://mooncakes.io/api/v0/publish` 发送 `multipart/form-data`（字段 `token`、`file`），返回 `HTTP 200 {"status":"ok"}`；随后匿名查询 manifest 得到上述 `latest_version=0.3.1`、`build_status=success`。
 - **0.3.0 与 0.3.1/当前 HEAD 的差异范围**：仅新增测试 `src/rst/acceptance_audit_wbtest.mbt`、`examples/scenario_1..3/` 场景脚本与文档/证据（`docs/`、README、CHANGELOG 等）；`git diff --name-status a14741b..<0.3.1 基线> -- src cmd` 仅 `A src/rst/acceptance_audit_wbtest.mbt`，`src/` 生产代码（非 `*_wbtest.mbt`）与 `cmd/` 未变。0.3.1 包包含上述全部测试/场景/文档。
 - **tag**：`v0.3.1` 指向 `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8`（2026-12-25 发布后 HEAD；提交后创建并推送，`git rev-parse v0.3.1^{commit}` 与该提交一致）。2026-12-28 为当前 HEAD 重录五命令主演示与三个场景视频并追加 `12bed80`、`d7fa443`、`31da1a1`、`311db21`、`3ebc483`、`522acde`、`363e846`、`ede7d7e` 等仅含 docs/录屏的提交，当前 HEAD 为 `ede7d7ebe3a871d22a2dacbc515559ae49708758`；与 tag 差异仅 `CHANGELOG.md`、`README.md`、`docs/` 下若干文档与三个视频，`src/`、`cmd/`、`tests/`、`moon.mod` 未变，0.3.1 包内生产代码/测试/场景与当前 HEAD 一致。
 - **包页 README 快照**：发布 zip 内含发布时 README；后续回填精确发布时间/CI run 的文档行与快照存在文档性差异，无功能/API/安装/使用/支持范围差异。
+
+## 2026-12-30：0.3.2 发布成功（当前最新）
+
+- **版本**：`0.3.2`；**包页**：<https://mooncakes.io/docs/Xcsa-ee/moonrst>；**发布时间**：`2026-12-30T02:35:42Z`（manifest `created_at = 2026-12-30T02:35:42.068446+00:00`）；**`latest_version`**：`0.3.2`；**`build_status`**：`success`；**`checksum`**：`e6307c6e9e87ecac8562b51862be5ed05da80da6154aaaf7e51987a6c01261cf`；manifest `versions` 含 `0.3.2` 至 `0.1.0` 共 7 个版本。
+- **发布过程**：`moon.mod` 升至 `version = "0.3.2"`；`moon publish --dry-run` 打包 `_build/publish/Xcsa-ee-moonrst-0.3.2.zip`（4930617 字节）并通过解包 `moon check`；通过 `https://mooncakes.io/api/v0/publish` 的 `multipart/form-data`（字段 `token`、`file`）上传，返回 `HTTP 200 {"status":"ok"}`；随后匿名查询 manifest 得到上述 `latest_version=0.3.2`、`build_status=success`。
+- **0.3.2 改动**：修复 Linux/Unix 绝对路径下 `include` / `raw :file:` 路径守卫丢失前导 `/` 的问题并新增回归测试（`B1 路径守卫保留 Unix 风格绝对根目录`，单元测试 155 条）；包含 2026-12-28 的公开 API 收敛、README 清理、`.moonbit-version`（`1.0.0-rc3+59b6157b9`）固定工具链与 docutils CI job；详见 `CHANGELOG.md` 0.3.2 节。
+- **CI**：提交 `c3e2ccd` 触发 run `52663406746`，`check / build / test (wasm-gc)`、`build / test (native)`、`docutils diff / cli / engineering` 三个 job 全部 success；`moon version --all` 记录 `moon 0.1.20261218`、`moonc v1.0.0-rc3+59b6157b9 (2026-12-22)`。
+- **tag**：`v0.3.2` 指向 `c3e2ccd`（0.3.2 代码与版本提交）。

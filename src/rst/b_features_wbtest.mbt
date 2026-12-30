@@ -237,3 +237,19 @@ test "B9 title 指令与节标题优先级" {
   let only_section = to_html("Sec\n===\n\nBody.\n")
   assert_true(only_section.contains("<title>Sec</title>"))
 }
+
+///|
+test "B1 路径守卫保留 Unix 风格绝对根目录" {
+  let ctx = LoadCtx::new("/tmp/moonrst-fixtures", None, None)
+  let ok = resolve_guarded(ctx, "sub/inc.txt")
+  assert_true(
+    match ok {
+      Some((resolved, dir)) =>
+        resolved == "/tmp/moonrst-fixtures/sub/inc.txt" &&
+        dir == "/tmp/moonrst-fixtures/sub"
+      None => false
+    },
+  )
+  assert_true(resolve_guarded(ctx, "../escape.txt") is None)
+  assert_true(resolve_guarded(ctx, "/etc/passwd") is None)
+}

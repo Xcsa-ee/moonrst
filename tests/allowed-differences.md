@@ -12,7 +12,7 @@
 当前状态（2026-12-28）：在现有 39 个 fixture 覆盖范围内，37 个 PASS、2 个 SKIP（`15-date`、`19-roles-unknown`），
 `python tests/diff.py` 输出 `37 passed, 0 failed, 2 skipped, 39 total`。其中 `38-raw-url`、
 `39-contents-local-container` 为 project-only 用例（原因见下文与脚本 `PROJECT_ONLY` 表），
-仍计入 fixture 总数与通过数。MoonBit 单元测试 154 条（`moon test --target wasm-gc`）。
+仍计入 fixture 总数与通过数。MoonBit 单元测试 155 条（`moon test --target wasm-gc`）。
 
 > 范围说明：本清单与对拍结果仅覆盖已纳入 fixture 的构造；未在 fixture 中出现的 RST 构造尚未逐一验证，可能存在输出差异或尚未实现，不属于本清单的兼容承诺范围。
 

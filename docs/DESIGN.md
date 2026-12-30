@@ -67,7 +67,7 @@
 - **函数值**：`clock : (() -> DateTime)?`、`url_fetcher : ((String) -> String?)?` 把外部世界注入点做成可选闭包，测试可注入固定时钟/假 fetcher，生产默认关闭。
 - **错误作为效果但诊断作为数据**：解析/渲染不在正常路径抛异常；无法恢复的单个构造变成 `SystemMessage` + `Document.messages`，这正是 docutils 的恢复式行为。
 - **包划分**：`src/rst` 单库包（扁平命名空间，文件按职责拆分）、`cmd/rst2html`、`examples/*` 可执行包；文件拆分只为可读性，不改变可见性。
-- **测试**：`src/rst/*_wbtest.mbt` 共 154 条 `test "..."` 块；另有 `tests/diff.py`（docutils 对拍）、`tests/cli_test.py`、`tests/engineering_check.py` 作为外部验证边界。
+- **测试**：`src/rst/*_wbtest.mbt` 共 155 条 `test "..."` 块；另有 `tests/diff.py`（docutils 对拍）、`tests/cli_test.py`、`tests/engineering_check.py` 作为外部验证边界。
 - **工具链**：`moon fmt`/`moon check --deny-warn`/`moon test` 是主门禁；CI 在 wasm-gc 与 native 两个 job 上分别跑 build/test，并用脚本检查仓库内不含本机绝对路径。
 
 ## 6. 技术难点与解决路径

@@ -3,7 +3,7 @@
 moonrst 将 reStructuredText（RST）文本解析为文档树，并渲染为 HTML5（完整文档或 body 片段）。解析、变换与渲染逻辑全部用 MoonBit 编写，运行时不依赖 Python/docutils，也不启动外部进程。
 
 - 仓库：<https://github.com/Xcsa-ee/moonrst>
-- mooncakes：<https://mooncakes.io/docs/Xcsa-ee/moonrst>（最新发布 `0.3.1`）
+- mooncakes：<https://mooncakes.io/docs/Xcsa-ee/moonrst>（最新发布 `0.3.2`）
 - 许可证：Apache-2.0（见 [LICENSE](LICENSE)）
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
 
@@ -32,7 +32,7 @@ moonrst 将 reStructuredText（RST）文本解析为文档树，并渲染为 HTM
 | L3 | 替换展开（深度上限 8）、引用解析（命名 / 匿名 FIFO / 内联）、脚注编号与符号序列、目录与回链、节编号、`target-notes`、docinfo 提升 |
 | L4 | 元素→标签映射、转义、standalone/fragment、class/id、表格 `thead/tbody`/`colspan`/`rowspan`、诊断渲染、`meta` 写入 `<head>` |
 
-仓库当前包含 39 个对拍 fixture 与 154 条 MoonBit 单元测试；`tests/diff.py` 结果为 `37 passed, 0 failed, 2 skipped, 39 total`（2 个 skip 为错误路径约定，原因见 `tests/allowed-differences.md`）。未纳入 fixture 的 RST 构造尚未逐一验证，不做逐项兼容承诺。
+仓库当前包含 39 个对拍 fixture 与 155 条 MoonBit 单元测试；`tests/diff.py` 结果为 `37 passed, 0 failed, 2 skipped, 39 total`（2 个 skip 为错误路径约定，原因见 `tests/allowed-differences.md`）。未纳入 fixture 的 RST 构造尚未逐一验证，不做逐项兼容承诺。
 
 ## 安装
 
@@ -41,7 +41,7 @@ moonrst 将 reStructuredText（RST）文本解析为文档树，并渲染为 HTM
 作为依赖使用（mooncakes）：
 
 ```bash
-moon add Xcsa-ee/moonrst@0.3.1
+moon add Xcsa-ee/moonrst@0.3.2
 ```
 
 从源码构建与测试：
@@ -152,7 +152,7 @@ python tests/engineering_check.py   # 示例 / CI / README / 许可证自检
 python tests/diff.py                # 与 docutils 0.23.1 逐 token 对拍
 ```
 
-- MoonBit 单元测试位于 `src/rst/*_wbtest.mbt`，覆盖 F1–F6 与 B1–B9 核心路径，共 154 条。
+- MoonBit 单元测试位于 `src/rst/*_wbtest.mbt`，覆盖 F1–F6 与 B1–B9 核心路径，共 155 条。
 - `tests/fixtures/*.rst` 共 39 个对拍用例；`tests/diff.py` 需要 `docutils==0.23.1`，当前结果为 `37 passed, 0 failed, 2 skipped, 39 total`。2 个 SKIP（`15-date`、`19-roles-unknown`）为错误路径差异约定，详见 [tests/allowed-differences.md](tests/allowed-differences.md)。
 - CI 配置见 [.github/workflows/ci.yml](.github/workflows/ci.yml)：`wasm-gc`（fmt/check/build/test/路径守卫）、`native`（build/test）与 `docutils`（cli_test/engineering_check/diff）三个 job，均固定使用 `.moonbit-version` 指定的工具链。
 
@@ -200,6 +200,6 @@ docs/                       设计与验证文档
 
 ## 发布与状态
 
-- mooncakes 最新发布：`0.3.1`（2026-12-25，`build_status=success`），包页 <https://mooncakes.io/docs/Xcsa-ee/moonrst>；tag `v0.3.1`。
+- mooncakes 最新发布：`0.3.2`（2026-12-30，`build_status=success`），包页 <https://mooncakes.io/docs/Xcsa-ee/moonrst>；tag `v0.3.2`（历史 tag：`v0.3.0`、`v0.3.1`）。
 - GitHub 仓库默认分支 `master`，CI 状态见 <https://github.com/Xcsa-ee/moonrst/actions>。
 - 验收过程中的历史记录与设计文档归档在 `docs/` 目录。

@@ -45,6 +45,7 @@ fn LoadCtx::new(
 /// 路径统一成 `/` 分隔、无首尾斜杠、无 `.` 的形式（不做 `..` 解析）。
 fn normalize_dir(path : String) -> String {
   let p = path.replace_all(old="\\", new="/")
+  let absolute = p.has_prefix("/")
   let parts = p.split("/")
   let out : Array[String] = []
   for raw in parts {
@@ -54,7 +55,16 @@ fn normalize_dir(path : String) -> String {
     }
     out.push(seg)
   }
-  join_slash(out)
+  let joined = join_slash(out)
+  if absolute {
+    if joined.is_empty() {
+      "/"
+    } else {
+      "/" + joined
+    }
+  } else {
+    joined
+  }
 }
 
 ///|
@@ -112,9 +122,15 @@ fn resolve_guarded(ctx : LoadCtx, raw_path : String) -> (String, String)? {
   if segs.length() == 0 {
     return None
   }
+  let absolute = ctx.current_dir.has_prefix("/")
+  let current = if absolute {
+    sub_from(ctx.current_dir, 1)
+  } else {
+    ctx.current_dir
+  }
   let base_parts : Array[String] = []
-  if !ctx.current_dir.is_empty() {
-    for part in ctx.current_dir.split("/") {
+  if !current.is_empty() {
+    for part in current.split("/") {
       let seg = part.to_owned()
       if !seg.is_empty() {
         base_parts.push(seg)
@@ -124,11 +140,17 @@ fn resolve_guarded(ctx : LoadCtx, raw_path : String) -> (String, String)? {
   for seg in segs {
     base_parts.push(seg)
   }
-  let resolved = join_slash(base_parts)
-  if !ctx.root_dir.is_empty() &&
-    resolved != ctx.root_dir &&
-    !resolved.has_prefix(ctx.root_dir + "/") {
-    return None
+  let joined = join_slash(base_parts)
+  let resolved = if absolute { "/" + joined } else { joined }
+  if !ctx.root_dir.is_empty() && resolved != ctx.root_dir {
+    let within = if ctx.root_dir == "/" {
+      resolved.has_prefix("/")
+    } else {
+      resolved.has_prefix(ctx.root_dir + "/")
+    }
+    if !within {
+      return None
+    }
   }
   let file_dir = parent_dir(resolved)
   Some((resolved, file_dir))

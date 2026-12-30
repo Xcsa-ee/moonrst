@@ -2,6 +2,11 @@
 
 v0.3.0 指向 a14741b，为 0.3.0 发布基线；分节依据 mooncakes 上的发布版本、提交信息中的版本声明，以及 `0.1.0` 包内实测功能边界（`0.1.0` 的 `table_csv.mbt` 尚无 `:delim:` 支持，即不含 70cdbba）。条目逐条转写自 `git log`，未补写未发生的变更。
 
+## 0.3.2 — 2026-12-30（已发布）
+
+- 修复 Linux/Unix 绝对路径下 `include` / `raw :file:` 路径守卫丢失前导 `/` 的问题：`load.mbt` 的 `normalize_dir` 与 `resolve_guarded` 保留绝对根目录前缀，并新增回归测试 `B1 路径守卫保留 Unix 风格绝对根目录`（单元测试 154 → 155 条）。
+- 包含 2026-12-28 验收前清理：公开 API 收敛为 `parse` / `parse_with` / `render_document` / `to_html` / `to_html_with` / `parse_iso_date` / `DateTime` 与文档树类型；重写 README 并移除过期验收材料；新增 `.moonbit-version`（`1.0.0-rc3+59b6157b9`）固定 CI 工具链；新增 docutils CI job（`tests/cli_test.py`、`tests/engineering_check.py`、`tests/diff.py`）；兼容性表述限定为 39 个 fixture 覆盖范围。
+
 ## 2026-12-28 验收前清理（不改变功能行为）
 
 - 重写 README 为常规项目文档（目标、功能范围、安装、用法、示例、测试、结构、边界、许可证），移除过程性验收材料与过期待办；补充 `moon add Xcsa-ee/moonrst@0.3.1` 依赖安装方式。

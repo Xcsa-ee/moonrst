@@ -35,6 +35,11 @@ jobs:
       - name: moon test
         run: moon test --target wasm-gc
 
+      - name: moon coverage summary
+        run: |
+          moon test --target wasm-gc --enable-coverage
+          moon coverage report -f summary
+
       # 防止本机绝对路径（用户名 / 项目目录）进入仓库
       - name: no local absolute paths
         run: |

@@ -137,6 +137,16 @@ moon run cmd/rst2html --target wasm-gc -- examples/samples/hello.rst --fragment
 <h2>Inline markup</h2>
 <p><em>emphasis</em>, <strong>strong</strong>, <span class="docutils literal">literal</span>，以及外部链接 <a class="reference external" href="https://www.moonbitlang.com">MoonBit</a>。</p>
 </section>
+<section id="lists-and-code">
+<h2>Lists and code</h2>
+<ul class="simple">
+<li><p>first item</p>
+</li>
+<li><p>second item</p>
+</li>
+</ul>
+<pre class="code text literal-block"><code>rst2html in.rst -o out.html</code></pre>
+</section>
 ```
 
 ## 测试
@@ -154,7 +164,8 @@ python tests/diff.py                # 与 docutils 0.23.1 逐 token 对拍
 
 - MoonBit 单元测试位于 `src/rst/*_wbtest.mbt`，覆盖 F1–F6 与 B1–B9 核心路径，共 155 条。
 - `tests/fixtures/*.rst` 共 39 个对拍用例；`tests/diff.py` 需要 `docutils==0.23.1`，当前结果为 `37 passed, 0 failed, 2 skipped, 39 total`。2 个 SKIP（`15-date`、`19-roles-unknown`）为错误路径差异约定，详见 [tests/allowed-differences.md](tests/allowed-differences.md)。
-- CI 配置见 [.github/workflows/ci.yml](.github/workflows/ci.yml)：`wasm-gc`（fmt/check/build/test/路径守卫）、`native`（build/test）与 `docutils`（cli_test/engineering_check/diff）三个 job，均固定使用 `.moonbit-version` 指定的工具链。
+- CI 配置见 [.github/workflows/ci.yml](.github/workflows/ci.yml)：`wasm-gc`（fmt/check/build/test/路径守卫/覆盖率汇总）、`native`（build/test）与 `docutils`（cli_test/engineering_check/diff）三个 job，均固定使用 `.moonbit-version` 指定的工具链。
+- 覆盖率统计（非门槛）：`moon test --target wasm-gc --enable-coverage` 后执行 `moon coverage report -f summary`（CI 同步执行）。当前汇总为 `3737/4833`（约 77%，含未纳入 `wbtest` 的 CLI / 示例入口；`src/rst` 库代码约 79%）。行覆盖率不等同于规范覆盖：39 个对拍 fixture 之外的 RST 构造仍按本文“已知不支持项与边界”处理，不做逐项兼容承诺。
 
 ## 项目结构
 
@@ -179,6 +190,8 @@ docs/                       设计与验证文档
 - [docs/verify-output.txt](docs/verify-output.txt)、[docs/ci-evidence.md](docs/ci-evidence.md)、[docs/publish-evidence.md](docs/publish-evidence.md)：本地验证、CI 与发布记录。
 - [tests/allowed-differences.md](tests/allowed-differences.md)：允许差异与验证覆盖边界。
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：第三方来源与许可证说明。
+
+> `docs/` 中另有按日期归档的验收过程材料（`acceptance-*`、`demo-*`、`reverify-*`、`publish-evidence.md` 等）；其中的版本号、CI run、测试数和演示基线均为当时快照，最新状态以本 README、`CHANGELOG.md` 与 GitHub Actions 页面为准，历史提交与 tag 不作改写。
 
 ## 已知不支持项与边界
 

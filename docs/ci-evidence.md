@@ -4,13 +4,14 @@
 
 ## 2026-12-31：0.3.3 三 job CI（当前版本 0.3.3）
 
-- **master 最新通过 run**：`52946809992`（run_number 72），head_sha `b2e805d9e981d9a3f5939611b23ca52b0771e64f`，分支 `master`，`completed / success`（created_at `2026-12-31T10:18:56Z`，updated_at `2026-12-31T10:19:42Z`），<https://github.com/Xcsa-ee/moonrst/actions/runs/52946809992>。
+- **2026-12-31 收尾内容提交 run（最新已验证）**：`52957374854`（run_number 73），head_sha `af6128672117747278728017b79ba364d10552ad`（`docs: add 2026-12-31 status snapshot, sync audit docs and verification checks`），分支 `master`，`completed / success`（created_at `2026-12-31T11:35:19Z`，updated_at `2026-12-31T11:35:51Z`），<https://github.com/Xcsa-ee/moonrst/actions/runs/52957374854>；三个 job（`check / build / test (wasm-gc)`、`build / test (native)`、`docutils diff / cli / engineering`）全部 success，artifact `moon-version-wasm-gc`（243B）。
+- **master 收尾前基线 run**：`52946809992`（run_number 72），head_sha `b2e805d9e981d9a3f5939611b23ca52b0771e64f`，分支 `master`，`completed / success`（created_at `2026-12-31T10:18:56Z`，updated_at `2026-12-31T10:19:42Z`），<https://github.com/Xcsa-ee/moonrst/actions/runs/52946809992>。
   - Job `check / build / test (wasm-gc)`：completed/success（含 fmt/check/build/test/覆盖率/无本机绝对路径步骤）。
   - Job `build / test (native)`：completed/success。
   - Job `docutils diff / cli / engineering`：completed/success（`tests/cli_test.py`、`tests/engineering_check.py`、`tests/diff.py`）。
   - Artifact：`moon-version-wasm-gc`（`moon-version.txt`，243B）。
 - **v0.3.3 tag run**：`52925806662`（run_number 67），head_sha `389bd60f3ab19b28b9ad78c8423035f7400cccc4`，分支 `v0.3.3`，`completed / success`（created_at `2026-12-31T07:45:18Z`，updated_at `2026-12-31T07:45:55Z`），<https://github.com/Xcsa-ee/moonrst/actions/runs/52925806662>；三个 job 全部 success。
-- 说明：2026-12-31 收尾轮仅改文档与 `tests/engineering_check.py`，不改变 `src/`、`cmd/`、`moon.mod` 与 fixture；最终推送触发的最新 run 由 [docs/status-2026-12-31.md](status-2026-12-31.md) 与 [docs/acceptance-snapshot-2026-12-31.md](acceptance-snapshot-2026-12-31.md) 记录（自指限制：任何写入 run id 的提交都会产生新 run）。
+- 说明：2026-12-31 收尾轮仅改文档与 `tests/engineering_check.py`，不改变 `src/`、`cmd/`、`moon.mod` 与 fixture；run `52957374854` 覆盖收尾内容提交 `af612867`。其后的 status/快照回填提交仅改文档，触发的 docs-only run 同样三 job success 并由匿名 API 在最终验收报告中记录（自指限制：任何写入 run id 的提交都会产生新 run）。
 
 ---
 

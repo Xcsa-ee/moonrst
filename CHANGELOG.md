@@ -2,7 +2,7 @@
 
 v0.3.0 指向 a14741b，为 0.3.0 发布基线；分节依据 mooncakes 上的发布版本、提交信息中的版本声明，以及 `0.1.0` 包内实测功能边界（`0.1.0` 的 `table_csv.mbt` 尚无 `:delim:` 支持，即不含 70cdbba）。条目逐条转写自 `git log`，未补写未发生的变更。
 
-## 0.3.3 — 2026-12-31（已发布）
+## 0.3.3 — 2026-12-31（已打包与打 tag，mooncakes 上传待 Xcsa-ee 登录）
 
 - **修复**：嵌套枚举列表缺少 `simple` 类。`html_detail.mbt` 的 `render_list_open/close` 原先把 `in_simple` 同时用于 `<ol>` 与 `<ul>` 且退出时无条件重置，导致 fixture `41-nested-lists` 的内层 `<ol class="loweralpha simple">` 丢类、同层第二个 `<ul>` 误带 `simple`。现按 docutils 的两套写法分开：`<ol>`/`<dl>` 只要自身 compactable 就恒输出 `simple`（`visit_enumerated_list`），只有 `<ul>` 使用 `compact_simple` 压制并把父级状态压栈 / 退栈恢复（`visit_bullet_list`、`depart_bullet_list`）。`tests/diff.py` 由 `43 passed / 1 failed` 变为 `44 passed, 0 failed, 2 skipped, 46 total`。新增单测 5 条（`list_simple_wbtest.mbt`，`list_simple` / `item_is_simple` 判定 + 渲染回归）与 2 条列表续行边界单测（`block_lists_wbtest.mbt`）。
 - **表格**：网格表分隔线判定抽为 `table.mbt::is_grid_separator`，支持跨行/跨列单元格的局部边框（形如 `|      +------+------+`）与列边界处的 `+`/`|`，`grid_table_error` 只校验列边界字符；新增 fixture `40-table-spans`（行/列合并对拍）。
@@ -13,6 +13,7 @@ v0.3.0 指向 a14741b，为 0.3.0 发布基线；分节依据 mooncakes 上的�
 - **文档**：新增 `docs/feature-audit.md`，把申报书「拟实现的核心功能」逐条映射到源码符号 / 测试名 / README 小节，并登记与申报书 0.2.1 快照的数字差异（申报书文件本身未改动）；README 补齐 `unicode` 替换定义内码位转义与 `date` 宿主时钟说明，更新工具链断言、版本、测试数、fixture 数、对拍结果、覆盖率与 CI badge。
 - **体积清理**：移除四个历史大录屏（`demo-recording-0.3.0.mp4`、`demo-recording-311db21-full.mp4`、`demo-recording.mp4`、`demo-synthetic-not-recording.mp4`，合计 4,307,518 字节 / 约 4.1 MiB），保留三个场景补充录屏（合计 207,023 字节）；`docs/demo-script.md` 记录取回命令，`README` 同步说明。
 - **数字**：单元测试 155 → 184 条；对拍 fixture 39 → 46 个；`tests/diff.py` 为 `44 passed, 0 failed, 2 skipped, 46 total`；`moon coverage report -f summary` 为 `4079/4855`（约 84.0%，`src/rst` 库代码 3610/4302 约 83.9%）。
+- **发布状态**：发布包 `_build/publish/Xcsa-ee-moonrst-0.3.3.zip` 为 937,148 字节（SHA-256 `8B6CD5C3…515237`），`moon publish --dry-run` 的两次 `moon check` 均通过，且与 `git archive v0.3.3` 逐文件比对一致（155/155，换行归一化后 0 差异）；annotated tag `v0.3.3` 已推送，CI run `52925797217` / `52925806662` 三个 job 全 success。**mooncakes 上传未完成**：本机会话账号为 `cp15695540483`，`moon publish` 被注册表以 `403 User mismatch` 拒绝，需以 `Xcsa-ee` 登录后补发，详见 `docs/publish-evidence.md`。
 
 ## 0.3.2 — 2026-12-30（已发布）
 

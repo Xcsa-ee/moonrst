@@ -24,6 +24,13 @@ v0.3.0 指向 a14741b，为 0.3.0 发布基线；分节依据 mooncakes 上的�
 - `tests/engineering_check.py` 增加版本号、单测数静态计数、fixture 数与当前口径文档（README/status/feature-audit/allowed-differences/DESIGN）一致性检查，以及当前文档中的历史过期数字（154/150/39/双 job）扫描；不改变 `src/`、`cmd/`、`moon.mod` 与 fixtures。
 - 脱敏：移除 `CHANGELOG.md` 与 `docs/publish-evidence.md` 中的非项目账号名/备份路径字样。
 
+## 2026-12-31 验收收尾（二：补齐回归覆盖，版本保持 0.3.3）
+
+- 新增 3 个 docutils 对拍 fixture：`47-unicode-subst`（`unicode` 替换定义 `0xA9`/`0x263A`）、`48-unclosed-inline`（未闭合行内标记恢复）、`49-pull-quote-highlights`（`pull-quote` 与 `highlights` 指令）；`tests/diff.py` 由 `44 passed, 0 failed, 2 skipped, 46 total` 变为 **`47 passed, 0 failed, 2 skipped, 49 total`**。
+- 新增单测 `F3.5 pull-quote 与 highlights 指令`（`src/rst/f3_f4_wbtest.mbt`），单测总数 184 → **185**；`docs/feature-audit.md` §9 矩阵中 `unicode`、未闭合行内恢复、`pull-quote`/`highlights` 由“存疑/待验证”关闭为“已确认”，§5.1 全规范声明超出 fixture 覆盖范围的边界说明保留。
+- README/status/DESIGN/allowed-differences/verification-capability/engineering_check 数字同步为 185 单测、49 fixture、47/0/2/49；`tests/engineering_check.py` 静态计数与一致性检查更新为 185/49。
+- 仅新增测试与 fixture，不改变 `src/` 非测试生产代码、`cmd/`、`moon.mod` 与运行时语义；版本保持 0.3.3，不发布 0.3.4、不移动 tag `v0.3.3`；README 说明当前 HEAD 相对 tag 额外包含新增 fixture 47–49 与 `f3_f4_wbtest.mbt` 单测，非测试生产源码一致。
+
 ## 0.3.2 — 2026-12-30（已发布）
 
 - 修复 Linux/Unix 绝对路径下 `include` / `raw :file:` 路径守卫丢失前导 `/` 的问题：`load.mbt` 的 `normalize_dir` 与 `resolve_guarded` 保留绝对根目录前缀，并新增回归测试 `B1 路径守卫保留 Unix 风格绝对根目录`（单元测试 154 → 155 条）。

@@ -9,20 +9,21 @@
 2. `tokens()` 把 HTML 拆成「标签 / 文本」序列，`<pre>` 内文本原样保留，其余文本空白归一化；
 3. 逐 token 严格相等才算 PASS；错误路径与 project-only 用例走各自的专用断言（下文第 4、5 节）。
 
-当前状态（2026-12-31，0.3.3）：在现有 **46 个 fixture** 覆盖范围内，**44 个 PASS、0 个 FAIL、2 个 SKIP**
+当前状态（2026-12-31，0.3.3）：在现有 **49 个 fixture** 覆盖范围内，**47 个 PASS、0 个 FAIL、2 个 SKIP**
 （`15-date`、`19-roles-unknown`），`python tests/diff.py` 输出
-`44 passed, 0 failed, 2 skipped, 46 total`。其中 4 个 error-path 用例（`43`–`46`）与
-2 个 project-only 用例（`38`、`39`）走专用断言，仍计入 fixture 总数与通过数。
-MoonBit 单元测试 **184 条**（`moon test --target wasm-gc`）；覆盖率汇总
+`47 passed, 0 failed, 2 skipped, 49 total`。其中 4 个 error-path 用例（`43`–`46`）与
+2 个 project-only 用例（`38`、`39`）走专用断言，仍计入 fixture 总数与通过数；
+`47`–`49` 覆盖 unicode 替换定义、未闭合行内恢复、pull-quote/highlights。
+MoonBit 单元测试 **185 条**（`moon test --target wasm-gc`）；覆盖率汇总
 `moon coverage report -f summary` 为 `4079/4855`（约 84.0%，`src/rst` 库代码 3610/4302 约 83.9%）。
 
-> 范围说明：本清单与对拍结果仅覆盖已纳入 fixture 的构造；未在 fixture 中出现的 RST 构造尚未逐一验证，可能存在输出差异或尚未实现，不属于本清单的兼容承诺范围。工作区《moonrst-项目申报书.md》§5.1 的“完整兼容 / 规范不兼容项 0 条”是申报书原表述（该文件不在仓库内、本轮未修改，内容仍是 0.2.1 旧快照）；仓库 README 与本文只承诺现有 46 个 fixture 覆盖范围内的对拍结论，二者口径差异见 `docs/feature-audit.md` 第 10 节与 `docs/status-2026-12-31.md`。
+> 范围说明：本清单与对拍结果仅覆盖已纳入 fixture 的构造；未在 fixture 中出现的 RST 构造尚未逐一验证，可能存在输出差异或尚未实现，不属于本清单的兼容承诺范围。工作区《moonrst-项目申报书.md》§5.1 的“完整兼容 / 规范不兼容项 0 条”是申报书原表述（该文件不在仓库内、本轮未修改，内容仍是 0.2.1 旧快照）；仓库 README 与本文只承诺现有 49 个 fixture 覆盖范围内的对拍结论，二者口径差异见 `docs/feature-audit.md` 第 10 节与 `docs/status-2026-12-31.md`。
 
 ## 差异分类
 
 - **A 纯输出形态差异**：合法输入下文档结构与语义等价，仅标签形态、锚点 id 或错误恢复输出不同。可保留，逐条注明。
 - **B 阶段性未完成**：规范/基准中存在、当前版本尚未实现的功能。0.3.0 起 B1–B9 全部实现，当前 0 条。
-- **C 规范不兼容**：合法输入下与规范或 docutils 0.23.1 行为冲突。**现有 46 个 fixture 覆盖范围内未登记（0 条）**；此类条目不允许保留。未覆盖构造不在本清单承诺范围内。
+- **C 规范不兼容**：合法输入下与规范或 docutils 0.23.1 行为冲突。**现有 49 个 fixture 覆盖范围内未登记（0 条）**；此类条目不允许保留。未覆盖构造不在本清单承诺范围内。
 
 ## A. 纯输出形态差异
 

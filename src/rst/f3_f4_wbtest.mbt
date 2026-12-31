@@ -242,3 +242,11 @@ test "F4.13 未闭合标记恢复" {
   assert_true(html.contains("*unclosed text"))
   assert_true(doc.messages.length() > 0)
 }
+
+///|
+test "F3.5 pull-quote 与 highlights 指令" {
+  let pq = frag(".. pull-quote::\n\n   Quoted text.\n")
+  assert_true(pq.contains("<blockquote class=\"pull-quote\">"))
+  let hl = frag(".. highlights::\n\n   Highlighted text.\n")
+  assert_true(hl.contains("<blockquote class=\"highlights\">"))
+}

@@ -1,27 +1,20 @@
 moonrst 2026-12-31 验收快照前本地验证输出
-HEAD (git rev-parse HEAD): b2e805d9e981d9a3f5939611b23ca52b0771e64f
-HEAD short: b2e805d
+HEAD (git rev-parse HEAD): 3072d0113e732b5fafa9b12ce793ee941f6e4264
+HEAD short: 3072d01
 工作树状态（git status --short；执行时为收尾修改未提交状态）:
  M CHANGELOG.md
  M README.md
  M docs/DESIGN.md
- M docs/acceptance-audit-2026-12-25.md
- M docs/acceptance-rectification-2026-12-22.md
- M docs/charter-discrepancies.md
- M docs/ci-evidence.md
- M docs/demo-script.md
  M docs/feature-audit.md
- M docs/proposal-acceptance-baseline.md
- M docs/proposal-revision-diff.md
- M docs/proposal-vs-repo-2026-12-25.md
- M docs/publish-evidence.md
+ M docs/status-2026-12-31.md
  M docs/verification-capability.md
- M docs/verify-output.txt
+ M src/rst/f3_f4_wbtest.mbt
  M tests/allowed-differences.md
  M tests/engineering_check.py
-?? docs/status-2026-12-31.md
-?? docs/verify-2026-12-31.txt
-开始时间: 2026-12-31T19:28:15.843713+08:00
+?? tests/fixtures/47-unicode-subst.rst
+?? tests/fixtures/48-unclosed-inline.rst
+?? tests/fixtures/49-pull-quote-highlights.rst
+开始时间: 2026-12-31T23:14:44.201805+08:00
 环境: Windows；Python 3.14.6, docutils 0.23.1；仓库根目录执行
 说明: 本机 PATH 无 sh，运行 tests/engineering_check.py 时设置 SH_BIN 指向本机 Git for Windows 的 sh.exe（CI Ubuntu 自带 sh，无需此设置）。
 说明: 每条命令单独进程捕获 stdout/stderr，exit 为进程退出码；本机绝对路径已替换为 <repo>/<user-home>，其余输出原文保留。
@@ -52,11 +45,11 @@ Finished. moon: no work to do
 
 ===== 05 $ moon test --target wasm-gc =====
 [exit=0]
-Total tests: 184, passed: 184, failed: 0.
+Total tests: 185, passed: 185, failed: 0.
 
 ===== 06a $ moon test --target wasm-gc --enable-coverage =====
 [exit=0]
-Total tests: 184, passed: 184, failed: 0.
+Total tests: 185, passed: 185, failed: 0.
 
 ===== 06b $ moon coverage report -f summary =====
 [exit=0]
@@ -236,18 +229,18 @@ PASS F7.5 README 给出 docutils 0.23.1 安装命令
 PASS F7.5 README 注明 Python 版本
 PASS F7.5 当前状态文档存在 docs/status-2026-12-31.md
 PASS F7.5 本地验证输出 docs/verify-2026-12-31.txt 存在
-PASS F7.6 单测数静态计数为 184
-PASS F7.6 fixture 数为 46
-PASS F7.6 README.md 记录单测数 184
-PASS F7.6 README.md 记录 fixture 数 46
-PASS F7.6 docs/status-2026-12-31.md 记录单测数 184
-PASS F7.6 docs/status-2026-12-31.md 记录 fixture 数 46
-PASS F7.6 docs/feature-audit.md 记录单测数 184
-PASS F7.6 docs/feature-audit.md 记录 fixture 数 46
-PASS F7.6 tests/allowed-differences.md 记录单测数 184
-PASS F7.6 tests/allowed-differences.md 记录 fixture 数 46
-PASS F7.6 docs/DESIGN.md 记录单测数 184
-PASS F7.6 docs/DESIGN.md 记录 fixture 数 46
+PASS F7.6 单测数静态计数为 185
+PASS F7.6 fixture 数为 49
+PASS F7.6 README.md 记录单测数 185
+PASS F7.6 README.md 记录 fixture 数 49
+PASS F7.6 docs/status-2026-12-31.md 记录单测数 185
+PASS F7.6 docs/status-2026-12-31.md 记录 fixture 数 49
+PASS F7.6 docs/feature-audit.md 记录单测数 185
+PASS F7.6 docs/feature-audit.md 记录 fixture 数 49
+PASS F7.6 tests/allowed-differences.md 记录单测数 185
+PASS F7.6 tests/allowed-differences.md 记录 fixture 数 49
+PASS F7.6 docs/DESIGN.md 记录单测数 185
+PASS F7.6 docs/DESIGN.md 记录 fixture 数 49
 PASS F7.6 README.md 记录当前版本 0.3.3
 PASS F7.6 docs/status-2026-12-31.md 记录当前版本 0.3.3
 PASS F7.6 docs/feature-audit.md 记录当前版本 0.3.3
@@ -257,7 +250,7 @@ PASS F7.6 docs/status-2026-12-31.md 无历史过期数字
 PASS F7.6 tests/allowed-differences.md 无历史过期数字
 PASS F7.6 docs/DESIGN.md 无历史过期数字
 PASS F7.6 status 文档列出三 job
-PASS F7.1 fixture 不少于 46 个
+PASS F7.1 fixture 不少于 49 个
 PASS F7.1 允许差异清单存在
 PASS F7.1 对拍脚本存在
 PASS F7.1 差异清单登记 A3 数学转换
@@ -338,8 +331,11 @@ PASS 43-table-error (error-path)
 PASS 44-simple-table-error (error-path)
 PASS 45-directive-error (error-path)
 PASS 46-inline-error (error-path)
+PASS 47-unicode-subst
+PASS 48-unclosed-inline
+PASS 49-pull-quote-highlights
 
-44 passed, 0 failed, 2 skipped, 46 total
+47 passed, 0 failed, 2 skipped, 49 total
 --- stderr ---
 <repo>\tests\fixtures\43-table-error.rst:4: (ERROR/3) Malformed table.
 Bottom border missing or corrupt.
@@ -362,5 +358,5 @@ After.
 
 <repo>\tests\fixtures\46-inline-error.rst:3: (ERROR/3) Unknown interpreted text role "unknownrole".
 
-结束时间: 2026-12-31T19:28:44.563732+08:00
+结束时间: 2026-12-31T23:15:08.669030+08:00
 Python: Python 3.14.6, docutils 0.23.1

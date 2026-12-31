@@ -253,8 +253,8 @@ def check_current_numbers():
         for path in ROOT.glob(pattern):
             tests_count += len(re.findall(r'(?m)^test\s+"', path.read_text(encoding="utf-8")))
     fixtures_count = len(list((ROOT / "tests/fixtures").glob("*.rst")))
-    check("F7.6 单测数静态计数为 184", tests_count == 184, str(tests_count))
-    check("F7.6 fixture 数为 46", fixtures_count == 46, str(fixtures_count))
+    check("F7.6 单测数静态计数为 185", tests_count == 185, str(tests_count))
+    check("F7.6 fixture 数为 49", fixtures_count == 49, str(fixtures_count))
 
     for name, text in docs.items():
         check(f"F7.6 {name} 记录单测数 {tests_count}",
@@ -284,7 +284,7 @@ def check_fixtures():
     """F7.1 对拍资产：fixture 数量、diff.py 的分类表与实际文件一致、ALLOWED_STRIP 仅 A3。"""
     fixtures = sorted((ROOT / "tests/fixtures").glob("*.rst"))
     names = {p.stem for p in fixtures}
-    check("F7.1 fixture 不少于 46 个", len(fixtures) >= 46, str(len(fixtures)))
+    check("F7.1 fixture 不少于 49 个", len(fixtures) >= 49, str(len(fixtures)))
     check("F7.1 允许差异清单存在", (ROOT / "tests/allowed-differences.md").exists())
     check("F7.1 对拍脚本存在", (ROOT / "tests/diff.py").exists())
 

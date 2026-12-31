@@ -220,6 +220,6 @@ docs/                       设计与验证文档
 - 线上最新发布：`0.3.2`（2026-12-30，`build_status=success`），包页 <https://mooncakes.io/docs/Xcsa-ee/moonrst>。
 - `0.3.3`（本仓库当前版本）：代码、测试、CI 与打包均已完成，tag `v0.3.3`（annotated）已推送，CI run `52925797217`（`master`）与 `52925806662`（`v0.3.3`）三个 job 全部 success；发布包 `_build/publish/Xcsa-ee-moonrst-0.3.3.zip`（937,148 字节，SHA-256 `8B6CD5C3…515237`）已通过 `moon publish --dry-run` 的两次 `moon check`，且与 `git archive v0.3.3` 逐文件比对一致（155/155，换行归一化后 0 差异；zip 按打包规则省略 `.github/`、`.gitignore`、`.moonbit-version`）。**mooncakes 上传尚未完成**：本机 mooncakes 会话为 `cp15695540483`，上传被注册表以 `403 User mismatch` 拒绝，需以 `Xcsa-ee` 登录后 `moon publish`；打包、比对与阻断原因的完整记录见 [docs/publish-evidence.md](docs/publish-evidence.md)。
 - 历史 tag：`v0.3.0`、`v0.3.1`、`v0.3.2`。
-- GitHub 仓库默认分支 `master`，CI 状态见 <https://github.com/Xcsa-ee/moonrst/actions>；最新通过运行：<https://github.com/Xcsa-ee/moonrst/actions/runs/52925797217>，其 `moon-version-wasm-gc` artifact 可下载复核。
+- GitHub 仓库默认分支 `master`，CI 状态见 <https://github.com/Xcsa-ee/moonrst/actions>；0.3.3 的 `master` 与 tag 运行均三个 job（`wasm-gc` / `native` / `docutils`）success，`moon-version-wasm-gc` artifact 可在对应 run 页面下载。
 - 演示与录屏：脚本与命令清单见 [docs/demo-script.md](docs/demo-script.md)。0.3.3 起 `docs/` 只保留三个场景的小体积补充录屏（`demo-recording-3b1b238-scenario-1..3.mp4`，合计约 200 KB）；四个历史大录屏（`demo-recording-0.3.0.mp4`、`demo-recording-311db21-full.mp4`、`demo-recording.mp4`、`demo-synthetic-not-recording.mp4`，合计约 4.1 MiB）已从工作树移除，以减小仓库与发布包体积（发布包由 4,930,617 字节降到 937,148 字节），仍可在 git 历史中取回（见 `docs/demo-script.md` 的取回命令）。
 - 验收过程中的历史记录与设计文档归档在 `docs/` 目录。

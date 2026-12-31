@@ -1,4 +1,6 @@
-# 验收整改记录（2026-12-22）
+# 验收整改记录（2026-12-22，历史快照）
+
+> **历史快照，以 README / CHANGELOG / [docs/status-2026-12-31.md](status-2026-12-31.md) 为准**：文中 150 单测、39 fixture、0.3.0、双 job 等均为当时数字。文中“申报书已同步/更新”的说法对应当时仓库外修订草稿与对齐存档，**当前工作区实际 `moonrst-项目申报书.md` 仍是 0.2.1 旧版（129 单测 / 31 fixture / 20 提交），本轮未修改该文件**，更正见 `docs/proposal-vs-repo-2026-12-25.md` 顶部与 `docs/proposal-acceptance-baseline.md` 顶部说明。
 
 本文件记录按验收意见逐项处理的文档与证据整改，不改 `src/`、`cmd/`、`tests/`。验收基线：本地 HEAD `a14741b`（第 50 条提交）、`moon test` 150/150、`tests/diff.py` 37 passed / 0 failed / 2 skipped / 39 total、mooncakes `Xcsa-ee/moonrst` 0.3.0（`created_at=2026-12-20T15:12:28Z`、`build_status=success`）、CI run `50643402465`（run_number 44，双 job success）。
 

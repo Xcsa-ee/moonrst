@@ -1,4 +1,22 @@
-# CI 证据（最新通过 run 52280506863，HEAD ede7d7e，双 job success；代码/测试基线 run 52278861908（HEAD 311db21）逐 job/step 原文见文首；2026-12-25、2026-12-28 其它文档/录屏提交触发的 run 见文末追记，历史 run 51062734975/50643402465 等保留）
+# CI 证据
+
+> **历史快照提示**：本文件正文保留 2026-12-13 至 2026-12-28 的旧记录（其中 0.3.1、双 job、run `52280506863` / `52278861908` 等为当时口径）；当前唯一口径以 README、CHANGELOG 与 [docs/status-2026-12-31.md](status-2026-12-31.md) 为准。2026-12-31 的 0.3.3 记录见下方小节。
+
+## 2026-12-31：0.3.3 三 job CI（当前版本 0.3.3）
+
+- **master 最新通过 run**：`52946809992`（run_number 72），head_sha `b2e805d9e981d9a3f5939611b23ca52b0771e64f`，分支 `master`，`completed / success`（created_at `2026-12-31T10:18:56Z`，updated_at `2026-12-31T10:19:42Z`），<https://github.com/Xcsa-ee/moonrst/actions/runs/52946809992>。
+  - Job `check / build / test (wasm-gc)`：completed/success（含 fmt/check/build/test/覆盖率/无本机绝对路径步骤）。
+  - Job `build / test (native)`：completed/success。
+  - Job `docutils diff / cli / engineering`：completed/success（`tests/cli_test.py`、`tests/engineering_check.py`、`tests/diff.py`）。
+  - Artifact：`moon-version-wasm-gc`（`moon-version.txt`，243B）。
+- **v0.3.3 tag run**：`52925806662`（run_number 67），head_sha `389bd60f3ab19b28b9ad78c8423035f7400cccc4`，分支 `v0.3.3`，`completed / success`（created_at `2026-12-31T07:45:18Z`，updated_at `2026-12-31T07:45:55Z`），<https://github.com/Xcsa-ee/moonrst/actions/runs/52925806662>；三个 job 全部 success。
+- 说明：2026-12-31 收尾轮仅改文档与 `tests/engineering_check.py`，不改变 `src/`、`cmd/`、`moon.mod` 与 fixture；最终推送触发的最新 run 由 [docs/status-2026-12-31.md](status-2026-12-31.md) 与 [docs/acceptance-snapshot-2026-12-31.md](acceptance-snapshot-2026-12-31.md) 记录（自指限制：任何写入 run id 的提交都会产生新 run）。
+
+---
+
+## 历史记录（2026-12-28 及更早，原文保留；以 README/CHANGELOG 为准）
+
+# CI 证据（2026-12-28 快照：最新通过 run 52280506863，HEAD ede7d7e，双 job success；代码/测试基线 run 52278861908（HEAD 311db21）逐 job/step 原文见文首；2026-12-25、2026-12-28 其它文档/录屏提交触发的 run 见文末追记，历史 run 51062734975/50643402465 等保留）
 
 取证时间：2026-12-13（Asia/Shanghai）；2026-12-14、2026-12-15、2026-12-17、2026-12-18 复核；2026-12-19 通过 GitHub REST API（`gh api`）复核 0.3.0 验证基线；**2026-12-22 通过 GitHub REST API 复核验收基线 a14741b 的 run 50643402465、演示基线 a4913d5 的 run 50638421509、6ed879b 的 run 50639634797，以及最新 run 51062734975（HEAD 0601210，run_number 45，双 job success）**。数据源为 GitHub REST API，仓库 `private: false`、默认分支 `master`：
 

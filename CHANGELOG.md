@@ -13,7 +13,16 @@ v0.3.0 指向 a14741b，为 0.3.0 发布基线；分节依据 mooncakes 上的�
 - **文档**：新增 `docs/feature-audit.md`，把申报书「拟实现的核心功能」逐条映射到源码符号 / 测试名 / README 小节，并登记与申报书 0.2.1 快照的数字差异（申报书文件本身未改动）；README 补齐 `unicode` 替换定义内码位转义与 `date` 宿主时钟说明，更新工具链断言、版本、测试数、fixture 数、对拍结果、覆盖率与 CI badge。
 - **体积清理**：移除四个历史大录屏（`demo-recording-0.3.0.mp4`、`demo-recording-311db21-full.mp4`、`demo-recording.mp4`、`demo-synthetic-not-recording.mp4`，合计 4,307,518 字节 / 约 4.1 MiB），保留三个场景补充录屏（合计 207,023 字节）；`docs/demo-script.md` 记录取回命令，`README` 同步说明。
 - **数字**：单元测试 155 → 184 条；对拍 fixture 39 → 46 个；`tests/diff.py` 为 `44 passed, 0 failed, 2 skipped, 46 total`；`moon coverage report -f summary` 为 `4079/4855`（约 84.0%，`src/rst` 库代码 3610/4302 约 83.9%）。
-- **发布**：`2026-12-31T18:14:30+08:00` 发布到 mooncakes，manifest `build_status=success`、`latest_version=0.3.3`、`checksum=0b913dfc2af6edf008383f84fe7fc812a63556690640e713656e16e5b4a9e812`；包 `_build/publish/Xcsa-ee-moonrst-0.3.3.zip` 为 940,560 字节，SHA-256 与 manifest `checksum` 一致，解包后与 `git archive HEAD` 逐文件比对 155/155 相同（换行归一化；zip 省略 `.github/`、`.gitignore`、`.moonbit-version`）。annotated tag `v0.3.3` 指向 `389bd60`（发布前的版本提交），其后的 3 个提交相对 tag 只改 4 份文档与 `tests/engineering_check.py`（新增本机绝对路径扫描），发布所用 HEAD 为 `41e123d`。首次上传曾被注册表以 `403 User mismatch` 拒绝（本机会话账号为 `cp15695540483`），切换为 `Xcsa-ee` 后成功；完整记录见 `docs/publish-evidence.md`。
+- **发布**：`2026-12-31T18:14:30+08:00` 发布到 mooncakes，manifest `build_status=success`、`latest_version=0.3.3`、`checksum=0b913dfc2af6edf008383f84fe7fc812a63556690640e713656e16e5b4a9e812`；包 `_build/publish/Xcsa-ee-moonrst-0.3.3.zip` 为 940,560 字节，SHA-256 与 manifest `checksum` 一致，解包后与 `git archive HEAD` 逐文件比对 155/155 相同（换行归一化；zip 省略 `.github/`、`.gitignore`、`.moonbit-version`）。annotated tag `v0.3.3` 指向 `389bd60`（发布前的版本提交），其后的 3 个提交相对 tag 只改 4 份文档与 `tests/engineering_check.py`（新增本机绝对路径扫描），发布所用 HEAD 为 `41e123d`。首次上传曾被注册表以 `403 User mismatch` 拒绝（本机会话账号与模块所有者不一致，账号名已脱敏），切换为 `Xcsa-ee` 后成功；完整记录见 `docs/publish-evidence.md`。
+
+## 2026-12-31 验收收尾（仅文档与验证脚本，版本保持 0.3.3）
+
+- 新增 `docs/status-2026-12-31.md`（唯一当前口径：0.3.3、184 单测、46 fixture、三 job CI、最新 run、mooncakes manifest、覆盖率与日期）、`docs/verify-2026-12-31.txt`（本地实跑输出、HEAD、时间与 exit code）与 `docs/acceptance-snapshot-2026-12-31.md`（最终验收快照审计）。
+- README 补充 `python -m pip install docutils==0.23.1` 与 Python 版本说明，确认 0.3.3 / 184 / 46 / 三 job 数字，并说明 `v0.3.3` tag 与当前 HEAD 仅差文档和 `tests/engineering_check.py`，生产代码一致；版本保持 0.3.3，不发布 0.3.4、不移动 tag。
+- 更新 `docs/feature-audit.md`：184/46/0.3.3 基线、申报书 §4 → 源码 → 测试/fixture/CI → 状态（已确认/存疑/待验证）矩阵，以及“§5.1 完整兼容声明目前仅由 46 fixture 支撑”的边界说明；工作区旧版申报书（0.2.1 快照）未修改。
+- 处理过期文档口径：`docs/DESIGN.md` 同步 46/184/三 job；`tests/allowed-differences.md` §C 由 39 改为 46；`docs/ci-evidence.md`、`docs/verify-output.txt`、`docs/verification-capability.md`、`docs/proposal-acceptance-baseline.md`、`docs/proposal-vs-repo-2026-12-25.md`、`docs/acceptance-audit-2026-12-25.md`、`docs/acceptance-rectification-2026-12-22.md`、`docs/charter-discrepancies.md`、`docs/proposal-revision-diff.md`、`docs/demo-script.md`、`docs/publish-evidence.md` 增加历史快照提示或同步当前口径；`docs/proposal-acceptance-baseline.md` 明确为仓库内脱敏对齐存档、不是提交版申报书；`docs/proposal-vs-repo-2026-12-25.md` 更正“申报书已同步”与工作区实际旧版不符之处。
+- `tests/engineering_check.py` 增加版本号、单测数静态计数、fixture 数与当前口径文档（README/status/feature-audit/allowed-differences/DESIGN）一致性检查，以及当前文档中的历史过期数字（154/150/39/双 job）扫描；不改变 `src/`、`cmd/`、`moon.mod` 与 fixtures。
+- 脱敏：移除 `CHANGELOG.md` 与 `docs/publish-evidence.md` 中的非项目账号名/备份路径字样。
 
 ## 0.3.2 — 2026-12-30（已发布）
 

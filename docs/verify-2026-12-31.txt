@@ -1,0 +1,366 @@
+moonrst 2026-12-31 验收快照前本地验证输出
+HEAD (git rev-parse HEAD): b2e805d9e981d9a3f5939611b23ca52b0771e64f
+HEAD short: b2e805d
+工作树状态（git status --short；执行时为收尾修改未提交状态）:
+ M CHANGELOG.md
+ M README.md
+ M docs/DESIGN.md
+ M docs/acceptance-audit-2026-12-25.md
+ M docs/acceptance-rectification-2026-12-22.md
+ M docs/charter-discrepancies.md
+ M docs/ci-evidence.md
+ M docs/demo-script.md
+ M docs/feature-audit.md
+ M docs/proposal-acceptance-baseline.md
+ M docs/proposal-revision-diff.md
+ M docs/proposal-vs-repo-2026-12-25.md
+ M docs/publish-evidence.md
+ M docs/verification-capability.md
+ M docs/verify-output.txt
+ M tests/allowed-differences.md
+ M tests/engineering_check.py
+?? docs/status-2026-12-31.md
+?? docs/verify-2026-12-31.txt
+开始时间: 2026-12-31T19:28:15.843713+08:00
+环境: Windows；Python 3.14.6, docutils 0.23.1；仓库根目录执行
+说明: 本机 PATH 无 sh，运行 tests/engineering_check.py 时设置 SH_BIN 指向本机 Git for Windows 的 sh.exe（CI Ubuntu 自带 sh，无需此设置）。
+说明: 每条命令单独进程捕获 stdout/stderr，exit 为进程退出码；本机绝对路径已替换为 <repo>/<user-home>，其余输出原文保留。
+
+===== 01 $ moon version --all =====
+[exit=0]
+moon 0.1.20261218 (6ec65ea 2026-12-18) ~\.moon\bin\moon.exe
+moonc v1.0.0-rc3+59b6157b9 (2026-12-22) ~\.moon\bin\moonc.exe
+moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~\.moon\bin\moonrun.exe
+
+===== 02 $ moon fmt --check =====
+[exit=0]
+Finished. moon: no work to do
+
+===== 03 $ moon check --target wasm-gc --deny-warn =====
+[exit=0]
+Finished. moon: ran 13 tasks, now up to date
+
+===== 04 $ moon build --target wasm-gc =====
+[exit=0]
+Artifacts:
+  Xcsa-ee/moonrst/cmd/rst2html           wasm-gc  <repo>\_build\wasm-gc\debug\build\cmd\rst2html\rst2html.wasm
+  Xcsa-ee/moonrst/examples/diagnostics   wasm-gc  <repo>\_build\wasm-gc\debug\build\examples\diagnostics\diagnostics.wasm
+  Xcsa-ee/moonrst/examples/fragment_api  wasm-gc  <repo>\_build\wasm-gc\debug\build\examples\fragment_api\fragment_api.wasm
+  Xcsa-ee/moonrst/examples/scenario_3    wasm-gc  <repo>\_build\wasm-gc\debug\build\examples\scenario_3\scenario_3.wasm
+--- stderr ---
+Finished. moon: no work to do
+
+===== 05 $ moon test --target wasm-gc =====
+[exit=0]
+Total tests: 184, passed: 184, failed: 0.
+
+===== 06a $ moon test --target wasm-gc --enable-coverage =====
+[exit=0]
+Total tests: 184, passed: 184, failed: 0.
+
+===== 06b $ moon coverage report -f summary =====
+[exit=0]
+src\rst\id.mbt: 32/38
+src\rst\api.mbt: 174/182
+src\rst\html.mbt: 302/379
+src\rst\load.mbt: 141/185
+src\rst\meta.mbt: 82/100
+src\rst\util.mbt: 52/68
+src\rst\block.mbt: 196/215
+src\rst\table.mbt: 207/238
+src\rst\inline.mbt: 133/153
+src\rst\markup.mbt: 164/236
+src\rst\docinfo.mbt: 77/117
+src\rst\include.mbt: 103/157
+src\rst\explicit.mbt: 189/222
+cmd\rst2html\main.mbt: 0/9
+src\rst\table_csv.mbt: 159/180
+src\rst\transform.mbt: 180/206
+src\rst\directives.mbt: 246/268
+src\rst\html_table.mbt: 54/59
+src\rst\block_lists.mbt: 187/200
+src\rst\html_detail.mbt: 204/271
+src\rst\html_escape.mbt: 27/31
+src\rst\inline_roles.mbt: 190/232
+src\rst\markup_block.mbt: 119/135
+src\rst\transform_foot.mbt: 86/98
+src\rst\directives_code.mbt: 22/26
+src\rst\transform_notes.mbt: 132/134
+examples\scenario_3\main.mbt: 0/32
+examples\diagnostics\main.mbt: 0/32
+examples\fragment_api\main.mbt: 0/11
+src\rst\directives_options.mbt: 152/172
+Total: 4079/4855
+
+===== 07 $ moon run examples/fragment_api --target wasm-gc =====
+[exit=0]
+standalone=false output:
+<p><em>emphasis</em> and <strong>strong</strong>.</p>
+
+fragment is body-only: true
+standalone starts with <!DOCTYPE html>: true
+
+===== 08 $ moon run examples/diagnostics --target wasm-gc =====
+[exit=0]
+input: examples/diagnostics/bad.rst
+Document.messages: 3
+  [1] Error in "csv-table" directive:
+invalid option value: (option: "delim"; value: 'ab')
+'ab' invalid; must be a single character or a Unicode code.
+  [2] Error in "include" directive: cannot read "nope.rst".
+  [3] Malformed table. Bottom border missing or corrupt.
+system-message nodes in body: 3
+body contains <table>: false
+
+===== 09 $ moon run cmd/rst2html --target wasm-gc -- examples/samples/hello.rst --fragment =====
+[exit=0]
+<p>A minimal sample used by <span class="docutils literal">examples/single.ps1</span> and <span class="docutils literal">examples/batch.ps1</span>.</p>
+<section id="inline-markup">
+<h2>Inline markup</h2>
+<p><em>emphasis</em>, <strong>strong</strong>, <span class="docutils literal">literal</span>，以及外部链接 <a class="reference external" href="https://www.moonbitlang.com">MoonBit</a>。</p>
+</section>
+<section id="lists-and-code">
+<h2>Lists and code</h2>
+<ul class="simple">
+<li><p>first item</p>
+</li>
+<li><p>second item</p>
+</li>
+</ul>
+<pre class="code text literal-block"><code>rst2html in.rst -o out.html</code></pre>
+</section>
+
+
+===== 10 $ python -X utf8 tests/cli_test.py =====
+[exit=0]
+PASS F6.7 文件到 stdout
+PASS F6.7 -o 输出文件
+PASS F6.7 --fragment
+PASS F6.7 读失败报错
+PASS F6.7 无参数打印 usage 且非零退出
+PASS P0-2 未知选项非零退出
+PASS P0-2 写失败非零退出
+PASS P0-2 多余参数非零退出
+
+CLI 检查全部通过
+
+===== 11 $ python -X utf8 tests/engineering_check.py =====
+[exit=0]
+PASS F7.3 找到 moon 可执行文件
+PASS F7.3 找到 sh 可执行文件
+PASS F7.3 single.sh 单文件转换 退出码 0
+PASS F7.3 single.sh 报告 OK
+PASS F7.3 single.sh 产物存在且非空
+PASS F7.3 single.sh 含 '<!DOCTYPE html>'
+PASS F7.3 single.sh 含 '<section id='
+PASS F7.3 single.sh 含 'A minimal sample'
+PASS F7.3 batch.sh 目录批量 退出码 0
+PASS F7.3 batch.sh 报告 2 个文件失败 0
+PASS F7.3 batch.sh hello 产物存在且非空
+PASS F7.3 batch.sh hello 含 '<!DOCTYPE html>'
+PASS F7.3 batch.sh hello 含 '<p>'
+PASS F7.3 batch.sh nested/tables 产物存在且非空
+PASS F7.3 batch.sh nested/tables 含 '<!DOCTYPE html>'
+PASS F7.3 batch.sh nested/tables 含 '<table'
+PASS F7.3 batch_fragment.sh 片段批量 退出码 0
+PASS F7.3 batch_fragment.sh 报告 2 个文件失败 0
+PASS F7.3 batch_fragment.sh hello 产物存在且非空
+PASS F7.3 batch_fragment.sh hello 含 '<section'
+PASS F7.3 batch_fragment.sh hello 含 '<ul class="simple">'
+PASS F7.3 batch_fragment.sh hello 不含 '<!DOCTYPE html>'
+PASS F7.3 batch_fragment.sh nested/tables 产物存在且非空
+PASS F7.3 batch_fragment.sh nested/tables 含 '<table'
+PASS F7.3 batch_fragment.sh nested/tables 不含 '<!DOCTYPE html>'
+PASS F7.3 scenario_1 静态文档站 退出码 0
+PASS F7.3 scenario_1 报告 2 个片段失败 0
+PASS F7.3 scenario_1 hello 产物存在且非空
+PASS F7.3 scenario_1 hello 含 '<section'
+PASS F7.3 scenario_1 hello 不含 '<!DOCTYPE html>'
+PASS F7.3 scenario_2 流水线批量 退出码 0
+PASS F7.3 scenario_2 报告 batch OK
+PASS F7.3 scenario_2 读失败非零退出
+PASS F7.3 scenario_2 写失败非零退出
+PASS F7.3 scenario_2 hello-single 产物存在且非空
+PASS F7.3 scenario_2 hello-single 含 '<!DOCTYPE html>'
+PASS F7.3 scenario_2 hello-single 含 'A minimal sample'
+PASS F7.3 scenario_3 应用内渲染 退出码 0
+PASS F7.3 scenario_3 输出 'PASS: standalone=false returned a body-only HTML5 fragment'
+PASS F7.3 scenario_3 输出 'PASS: valid document has 0 diagnostics'
+PASS F7.3 scenario_3 输出 'PASS: parse() exposes diagnostics and render_document() renders them'
+PASS F7.3 diagnostics 诊断样例 退出码 0
+PASS F7.3 diagnostics 输出 'Document.messages: 3'
+PASS F7.3 diagnostics 输出 'system-message nodes in body: 3'
+PASS F7.3 diagnostics 输出 'body contains <table>: false'
+PASS F7.3 fragment_api 库 API 样例 退出码 0
+PASS F7.3 fragment_api 输出 '<em>emphasis</em> and <strong>strong</strong>.'
+PASS F7.3 fragment_api 输出 'fragment is body-only: true'
+PASS F7.3 fragment_api 输出 'standalone starts with <!DOCTYPE html>: true'
+PASS F7.3 示例存在 examples/single.ps1
+PASS F7.3 示例存在 examples/batch.ps1
+PASS F7.3 示例存在 examples/single.sh
+PASS F7.3 示例存在 examples/batch.sh
+PASS F7.3 示例存在 examples/batch_fragment.sh
+PASS F7.3 示例存在 examples/samples/hello.rst
+PASS F7.3 示例存在 examples/scenario_1/run.sh
+PASS F7.3 示例存在 examples/scenario_2/run.sh
+PASS F7.3 示例存在 examples/scenario_3/run.sh
+PASS F7.4 CI 含 moon fmt --check
+PASS F7.4 CI 含 moon check --deny-warn
+PASS F7.4 CI 含 moon test
+PASS F7.4 CI 含 moon build --target native
+PASS F7.4 CI 含 python tests/cli_test.py
+PASS F7.4 CI 含 python tests/engineering_check.py
+PASS F7.4 CI 含 python tests/diff.py
+PASS F7.4 CI 含 moon version --all | tee moon-version.txt
+PASS F7.4 CI 含 actions/upload-artifact@v4
+PASS F7.4 CI 含 name: assert moonc >= 1.0.0-rc3
+PASS F7.4 CI 上传 moon-version.txt
+PASS F7.4 CI job 为 wasm-gc/native/docutils
+PASS F7.4 wasm-gc 上传 artifact
+PASS F7.5 README 含「目标」
+PASS F7.5 README 含「安装」
+PASS F7.5 README 含「用法」
+PASS F7.5 README 含「示例」
+PASS F7.5 README 含「已知不支持」
+PASS F7.5 README 覆盖「unicode」
+PASS F7.5 README 覆盖「moonc」
+PASS F7.5 README 覆盖「fixture」
+PASS F7.5 README 链接功能审计表
+PASS F7.6 LICENSE 为 Apache-2.0
+PASS F7.6 moon.mod license=Apache-2.0
+PASS F7.6 README 注明参考实现范围
+PASS F7.6 moon.mod 有 version
+PASS F7.6 CHANGELOG 有 0.3.3 节
+PASS F7.6 README 安装示例用 0.3.3
+PASS F7.5 README 给出 docutils 0.23.1 安装命令
+PASS F7.5 README 注明 Python 版本
+PASS F7.5 当前状态文档存在 docs/status-2026-12-31.md
+PASS F7.5 本地验证输出 docs/verify-2026-12-31.txt 存在
+PASS F7.6 单测数静态计数为 184
+PASS F7.6 fixture 数为 46
+PASS F7.6 README.md 记录单测数 184
+PASS F7.6 README.md 记录 fixture 数 46
+PASS F7.6 docs/status-2026-12-31.md 记录单测数 184
+PASS F7.6 docs/status-2026-12-31.md 记录 fixture 数 46
+PASS F7.6 docs/feature-audit.md 记录单测数 184
+PASS F7.6 docs/feature-audit.md 记录 fixture 数 46
+PASS F7.6 tests/allowed-differences.md 记录单测数 184
+PASS F7.6 tests/allowed-differences.md 记录 fixture 数 46
+PASS F7.6 docs/DESIGN.md 记录单测数 184
+PASS F7.6 docs/DESIGN.md 记录 fixture 数 46
+PASS F7.6 README.md 记录当前版本 0.3.3
+PASS F7.6 docs/status-2026-12-31.md 记录当前版本 0.3.3
+PASS F7.6 docs/feature-audit.md 记录当前版本 0.3.3
+PASS F7.6 tests/allowed-differences.md 记录当前版本 0.3.3
+PASS F7.6 README.md 无历史过期数字
+PASS F7.6 docs/status-2026-12-31.md 无历史过期数字
+PASS F7.6 tests/allowed-differences.md 无历史过期数字
+PASS F7.6 docs/DESIGN.md 无历史过期数字
+PASS F7.6 status 文档列出三 job
+PASS F7.1 fixture 不少于 46 个
+PASS F7.1 允许差异清单存在
+PASS F7.1 对拍脚本存在
+PASS F7.1 差异清单登记 A3 数学转换
+PASS F7.1 差异清单记录 fixture 数量
+PASS F7.1 SKIP 登记项都有对应 fixture
+PASS F7.1 PROJECT_ONLY 登记项都有对应 fixture
+PASS F7.1 ERROR_FIXTURES 登记项都有对应 fixture
+PASS F7.1 STANDALONE_FIXTURES 登记项都有对应 fixture
+PASS F7.1 META_FIXTURES 登记项都有对应 fixture
+PASS F7.1 SKIP 与 PROJECT_ONLY 不重叠
+PASS F7.1 SKIP 与 ERROR_FIXTURES 不重叠
+PASS F7.1 SKIP 与 STANDALONE_FIXTURES 不重叠
+PASS F7.1 SKIP 与 META_FIXTURES 不重叠
+PASS F7.1 PROJECT_ONLY 与 ERROR_FIXTURES 不重叠
+PASS F7.1 PROJECT_ONLY 与 STANDALONE_FIXTURES 不重叠
+PASS F7.1 PROJECT_ONLY 与 META_FIXTURES 不重叠
+PASS F7.1 ERROR_FIXTURES 与 STANDALONE_FIXTURES 不重叠
+PASS F7.1 ERROR_FIXTURES 与 META_FIXTURES 不重叠
+PASS F7.1 STANDALONE_FIXTURES 与 META_FIXTURES 不重叠
+PASS F7.1 ALLOWED_STRIP 仅两条 A3 数学规则
+PASS F7.1 ALLOWED_STRIP 覆盖 tt/span.math
+PASS F7.1 ALLOWED_STRIP 覆盖 pre/div.math
+PASS F7.1 README 记录的 fixture 数与仓库一致
+PASS F7.5 功能审计表存在
+PASS F7.5 审计表对应申报书核心功能
+PASS F7.5 文档存在 docs/DESIGN.md
+PASS F7.5 文档存在 docs/publish-evidence.md
+PASS F7.5 文档存在 docs/demo-script.md
+PASS F7.4 仓库内无本机绝对路径
+
+工程项自检全部通过
+
+===== 12 $ python -X utf8 tests/diff.py =====
+[exit=0]
+PASS 01-sections
+PASS 02-lists
+PASS 03-deflist-fieldlist
+PASS 04-inline
+PASS 05-blocks
+PASS 06-tables
+PASS 07-admonitions-images
+PASS 08-toc
+PASS 09-optionlist-literal
+PASS 10-target-notes
+PASS 11-raw
+PASS 12-class
+PASS 13-header-footer
+PASS 14-title
+SKIP 15-date: 错误路径：docutils 在 report_level=5 下不输出 system-message
+PASS 16-subtitle
+PASS 17-indirect-target
+PASS 18-replace-multiline
+SKIP 19-roles-unknown: 错误路径：未注册角色，docutils 静默文本 / 本项目 problematic span
+PASS 20-line-block
+PASS 21-default-role
+PASS 22-role
+PASS 23-contents-depth
+PASS 24-anonymous-ref
+PASS 25-title-after-target
+PASS 26-csv-delim
+PASS 27-directive-options
+PASS 28-table-options
+PASS 29-contents-sectnum
+PASS 30-meta
+PASS 31-inline-nesting
+PASS 32-include
+PASS 33-raw-file
+PASS 34-class-options
+PASS 35-contents-backlinks
+PASS 36-docinfo
+PASS 37-date-subst
+PASS 38-raw-url (project-only)
+PASS 39-contents-local-container (project-only)
+PASS 40-table-spans
+PASS 41-nested-lists
+PASS 42-math
+PASS 43-table-error (error-path)
+PASS 44-simple-table-error (error-path)
+PASS 45-directive-error (error-path)
+PASS 46-inline-error (error-path)
+
+44 passed, 0 failed, 2 skipped, 46 total
+--- stderr ---
+<repo>\tests\fixtures\43-table-error.rst:4: (ERROR/3) Malformed table.
+Bottom border missing or corrupt.
+
++---+---+
+| a | b
+<repo>\tests\fixtures\44-simple-table-error.rst:3: (ERROR/3) Malformed table.
+No bottom table border found.
+
+===  ===
+col  col2
+a    b
+
+After.
+<repo>\tests\fixtures\45-directive-error.rst:3: (ERROR/3) Unknown directive type "nosuch".
+
+.. nosuch:: arg
+
+   keep me
+
+<repo>\tests\fixtures\46-inline-error.rst:3: (ERROR/3) Unknown interpreted text role "unknownrole".
+
+结束时间: 2026-12-31T19:28:44.563732+08:00
+Python: Python 3.14.6, docutils 0.23.1

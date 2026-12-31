@@ -4,7 +4,7 @@
 
 - 申报书原文不在本仓库内（工作区文件 `moonrst-项目申报书.md`），本轮**未修改任何申报书文件**；本表只做只增不改的对齐登记。
 - 测试名指 `src/rst/*_wbtest.mbt` 里的 `test "..."` 名称，可 `grep` 定位；fixture 指 `tests/fixtures/*.rst`，由 `python tests/diff.py` 与 docutils 0.23.1 逐 token 对拍。
-- 当前基线：184 条 MoonBit 单测、46 个对拍 fixture、`diff.py` 为 `44 passed, 0 failed, 2 skipped, 46 total`。
+- 当前基线（2026-12-31，版本 0.3.3）：**184 条 MoonBit 单测**（`src/rst/*_wbtest.mbt` 176 条 + `cmd/rst2html/cli_wbtest.mbt` 8 条）、**46 个对拍 fixture**、`tests/diff.py` 为 `44 passed, 0 failed, 2 skipped, 46 total`、覆盖率 `4079/4855`（约 84.0%）、CI 三个 job（`wasm-gc` / `native` / `docutils`）均 success；统一口径见 `docs/status-2026-12-31.md`。
 
 ## 1. L1 行预处理
 
@@ -115,7 +115,7 @@
 | fixture | `tests/fixtures/*.rst`（当前 46 个） | `python tests/diff.py` |
 | CLI 端到端 | `cmd/rst2html/`、`tests/cli_test.py` | `python tests/cli_test.py` |
 | 工程自检 | `tests/engineering_check.py`（0.3.3 起实际运行示例并校验输出，见 §8） | `python tests/engineering_check.py` |
-| 双 job CI | `.github/workflows/ci.yml`（`wasm-gc` / `native` / `docutils`） | GitHub Actions |
+| CI（申报书原写“双 job”；现为三 job） | `.github/workflows/ci.yml`（`wasm-gc` / `native` / `docutils`） | GitHub Actions（最新 master run `52946809992` 三 job success） |
 | 示例 | `examples/*.sh`、`examples/*.ps1`、`examples/scenario_*/` | `tests/engineering_check.py` 实跑 |
 | Apache-2.0 | `LICENSE`、`moon.mod`、`THIRD_PARTY_NOTICES.md` | `tests/engineering_check.py` |
 
@@ -137,3 +137,57 @@ README 缺口补正记录：
 
 - `unicode` 指令（替换定义内码位转义）此前只体现在 `src/rst/explicit.mbt` 与 `缺陷3 unicode 替换定义可用` 测试里，README「功能范围」未列出；0.3.3 已在 L2 显式与指令行补上 `unicode` 及 `date` 的宿主时钟说明。
 - 本轮修复 `41-nested-lists`：`<ol>` 的 `simple` 类此前被 `<ul>` 的父级状态错误压制，嵌套枚举列表缺 `simple`（详见 `CHANGELOG.md` 0.3.3 节）。
+
+## 9. 验收矩阵：申报书 §4 → 源码 → 测试 / fixture / CI 证据 → 状态（2026-12-31）
+
+> 状态口径：**已确认** = 源码符号可定位 + 至少一条真实计算单测 + 有 fixture 对拍或专用断言（error-path / project-only）+ CI 三 job 通过；**存疑** = 源码与单测存在，但缺少固定 fixture 回归或仅有临时对拍；**待验证** = 只有指令分派/选项入口，未找到对应单测或 fixture。
+>
+> CI 证据统一为：`wasm-gc` job 运行全部 MoonBit 单测（184/184）、fmt/check/build/覆盖率与无本机绝对路径扫描；`docutils` job 运行 `tests/cli_test.py`、`tests/engineering_check.py` 与 `tests/diff.py`（44 passed / 0 failed / 2 skipped / 46 total）；`native` job 运行 native build/test。最新已确认基线 run `52946809992`（head `b2e805d`）三 job 全部 success；tag `v0.3.3` run `52925806662` 三 job 全部 success。
+
+| 申报书 §4 条目 | 源码 | 测试 / fixture / CI 证据 | 状态 |
+|---|---|---|---|
+| **L1**：行切分、CRLF/CR 归一、BOM 剥离、制表符 8 列展开、公共缩进剥离 | `src/rst/preprocess.mbt` `normalize_lines` / `preprocess` / `expand_tabs` / `dedent_lines` | 单测 `F1.1`–`F1.6`；fixture 01/02/05 等；CI：wasm-gc 单测 + docutils 对拍 | 已确认 |
+| **L2 块级**：节与标题、段落 | `markup_block.mbt` `try_section`/`peek_section_level`；`block.mbt` `parse_sequence`/`parse_paragraph_into` | 单测 `F2.1`–`F2.3`；fixture 01/08/14/16/25/29/35；CI：wasm-gc + docutils | 已确认 |
+| **L2 块级**：项目符号/枚举/定义/字段/选项列表 | `block_lists.mbt` `parse_bullet_list`/`parse_enum_list`/`parse_def_list`/`parse_field_list`/`parse_option_list`、`list_simple` | 单测 `F2.4`–`F2.8`、`F2.5 list_simple` 组；fixture 02/03/09/41；CI：wasm-gc + docutils | 已确认 |
+| **L2 块级**：块引用、行块、字面块、doctest、过渡线 | `block.mbt` `take_indented_run`/`literal_block_after`；`markup_block.mbt` `parse_line_block`/`parse_doctest`/`starts_new_block` | 单测 `F2.9`–`F2.14`；fixture 05（Quote/Line block/Literal/Doctest 等）、01、20；CI：wasm-gc + docutils | 已确认 |
+| **L2 块级**：网格表、简单表 | `table.mbt` `parse_grid_table`/`parse_simple_table`/`is_grid_separator`；`html_table.mbt` | 单测 `F2.15`/`F2.16`、`table_errors_wbtest.mbt`；fixture 06/40/43/44；CI：wasm-gc + docutils（43/44 为 error-path 专用断言） | 已确认 |
+| **L2 显式**：注释、链接目标（含间接）、脚注引文、替换定义、指令分派 | `explicit.mbt`、`transform.mbt` `deref_uri`、`directives.mbt` | 单测 `F2.17`–`F2.20`、`P0-1`、`F4.4`–`F4.6`、`F5.2`/`F5.3`；fixture 04/10/17/18/24/25/31/37/45/46；CI：wasm-gc + docutils（45/46 为 error-path） | 已确认 |
+| **L2 指令**：9 种提示块及 `admonition` | `directives.mbt` 提示块分支；`html_detail.mbt` `admonition_classes` | 单测 `F3.4`、`F3.4 九种标准提示块全部可解析`；fixture 07；CI：wasm-gc + docutils | 已确认 |
+| **L2 指令**：`image` / `figure` | `directives.mbt`、`directives_options.mbt` `image_from_opts`/`parse_figure` | 单测 `F3.6`、`缺陷2 figure figwidth 生效`、`B7`；fixture 07/27/34；CI：wasm-gc + docutils | 已确认 |
+| **L2 指令**：`code` / `code-block` | `directives_code.mbt` `parse_code_directive` | 单测 `F3.7`、`缺陷2 code number-lines`；fixture 05/27/34；CI：wasm-gc + docutils | 已确认 |
+| **L2 指令**：`table` / `csv-table` / `list-table` | `directives_options.mbt`、`table_csv.mbt` `parse_csv_table`/`parse_list_table` | 单测 `F3.3`、`缺陷1`/`缺陷2`、`P1`、`F2.17`；fixture 06/26/27/28/34/40；CI：wasm-gc + docutils | 已确认 |
+| **L2 指令**：`contents` / `sectnum` | `directives.mbt`、`toc.mbt` `build_contents`/`number_sections`/`apply_backlinks` | 单测 `F5.4`/`F5.5`、`B2`/`B6`、`P2`；fixture 08/23/29/35/39（39 为 project-only）；CI：wasm-gc + docutils | 已确认 |
+| **L2 指令**：`class` / `header` / `footer` / `title` / `line-block` / `default-role` / `role` | `directives.mbt`、`directives_options.mbt`、`api.mbt` `promote_title`、`roles_state.mbt`、`inline_roles.mbt`、`markup_block.mbt` | 单测 `P2-5`、`B7`/`B9`、`P1-4`；fixture 12/13/14/20/21/22/25/34；CI：wasm-gc + docutils | 已确认 |
+| **L2 指令**：`raw`（html） | `include.mbt` `parse_raw_directive`/`wrap_raw_class` | 单测 `F3.7 raw` 组；fixture 11；CI：wasm-gc + docutils | 已确认 |
+| **L2 指令**：`target-notes` | `transform_notes.mbt` `apply_target_notes`/`mark_ref` | 单测 `F5.6` 组、`notes_wbtest.mbt`、`COV transform_notes`；fixture 10/34；CI：wasm-gc + docutils | 已确认 |
+| **L2 指令**：`unicode`（替换定义内码位转义） | `explicit.mbt` `parse_substitution_def` → `unicode_escape` | 单测 `缺陷3 unicode 替换定义可用`；**无固定 fixture**；2026-12-31 临时 docutils 对拍（`0xA9`/`0x263A`）token-equal PASS，但未固化为 CI fixture | 存疑 |
+| **L2 指令**：`meta` | `directives.mbt` `parse_meta`；`api.mbt` `render_meta` | 单测 `meta standalone 与 fragment`、`meta 续行...`、`meta_order_wbtest.mbt`；fixture 30；CI：wasm-gc + docutils | 已确认 |
+| **L2 指令**：`replace` 替换定义 | `explicit.mbt`、`directives.mbt`、`transform.mbt` | 单测 `F3.9`、`F4.6`、`P1-3 多行 replace`、`F5.1`；fixture 04/18；CI：wasm-gc + docutils | 已确认 |
+| **L2 指令**：其余版式指令（`parsed-literal` / `math` / `rubric` / `topic` / `sidebar` / `epigraph` / `container` / `compound`） | `directives.mbt`、`directives_options.mbt` | 单测 `F3.5`、`F3.7`、`B7`；fixture 05/09/34/42；CI：wasm-gc + docutils | 已确认 |
+| **L2 指令**：`pull-quote` / `highlights`（README 列出，§4 未单列） | `directives.mbt` 分派、`directives_options.mbt` 白名单 | 代码有分派分支；**未找到对应单测或 fixture**；2026-12-31 临时 `pull-quote` docutils 对拍 token-equal PASS（未固化） | 待验证 |
+| **L2 行内**：强调/加粗、行内字面、解释文本与角色、引用、脚注引文引用、替换引用、上下标、缩写、数学/代码/原文、转义、行内不嵌套 | `inline.mbt`、`inline_roles.mbt`、`roles_state.mbt` | 单测 `F4.1`–`F4.12`、`P3-6`、`inline 不嵌套`；fixture 04/10/17/19/21/22/24/31/42/46；CI：wasm-gc + docutils（19 SKIP 为错误路径，46 error-path） | 已确认 |
+| **L2 行内**：未闭合标记恢复 | `inline.mbt` `find_pat`/`left_ok`/`right_ok` | 单测 `F4.13 未闭合标记恢复`；**无固定 fixture**；2026-12-31 临时 docutils 对拍 token-equal PASS（未固化） | 存疑 |
+| **L3**：替换展开（深度 8）、引用解析、脚注编号与符号序列、目录、节编号、target-notes、docinfo 提升 | `transform.mbt`、`transform_foot.mbt`、`transform_notes.mbt`、`toc.mbt`、`docinfo.mbt` | 单测 `F5.1`–`F5.7`、`F5.1 替换循环终止`、`F5.3 符号脚注`、`B2`/`B5`/`B6`/`B8`、`P0-1`；fixture 08/10/14/16/17/18/23/24/29/35/36/37/39；CI：wasm-gc + docutils | 已确认 |
+| **L4**：标签与类名映射、`& < >` 转义、standalone/fragment、class/id、colspan/rowspan、诊断渲染、`meta` 写入 head | `html.mbt`、`html_detail.mbt`、`html_table.mbt`、`html_colgroup.mbt`、`html_escape.mbt`、`api.mbt` | 单测 `F6.1`–`F6.6`、`P3 name`、`F1.6`；fixture 04/06/07/12/13/14/16/30/34/40/43–46；CI：wasm-gc + docutils | 已确认 |
+| **工程**：单测、fixture、CLI、工程自检、CI、示例、Apache-2.0 | `src/rst/*`、`tests/cli_test.py`、`tests/engineering_check.py`、`.github/workflows/ci.yml`、`examples/`、`LICENSE` | 184 单测；46 fixture；`cli_test.py`；`engineering_check.py`（实跑 8 组示例）；三 job（wasm-gc/native/docutils）；Apache-2.0；CI：run 52946809992 三 job success | 已确认 |
+| **§5.1 完整兼容声明**：对 RST 规范完整兼容、规范不兼容项 0 条 | 无单一源码符号（是范围声明） | 仅由 46 个 fixture 的对拍结果（44 passed / 0 failed / 2 skipped）与 A 类 15 条差异清单支撑；未覆盖构造未逐一验证 | 存疑（范围大于证据） |
+
+## 10. 边界说明：§5.1 “完整兼容声明”目前仅由 46 个 fixture 支撑
+
+1. 工作区 `moonrst-项目申报书.md`（仓库外只读文件，本轮未修改）§5.1 写有“对 reStructuredText Markup Specification 完整兼容，**规范不兼容项 0 条**”，允许保留差异仅限 `tests/allowed-differences.md` 的 A 类 15 条；同文件 §4/§8 的数字仍是 0.2.1 旧快照（129 单测、31 fixture、20 提交、双 job），与当前仓库（0.3.3、184 单测、46 fixture、三 job）不同。
+2. 仓库 README、`tests/allowed-differences.md` 与 `docs/status-2026-12-31.md` 当前**只承诺 46 个 fixture 覆盖范围**内的 docutils 0.23.1 对拍结果：44 passed、0 failed、2 skipped（`15-date`、`19-roles-unknown` 为错误路径约定），另有 4 个 error-path（43–46）与 2 个 project-only（38–39）专用断言；对未纳入 fixture 的 RST 构造明确“不做逐项兼容承诺”。
+3. 因此：`tests/allowed-differences.md` 中“46 个 fixture 覆盖范围内规范不兼容项 0 条”是**范围受限的登记结论**，不等于对全部 RST 规范构造的逐项证明；本文件 §9 矩阵中把没有固定 fixture 的条目（`unicode`、未闭合行内恢复、`pull-quote`/`highlights` 等）列为“存疑”或“待验证”，并明确 2026-12-31 临时对拍 PASS 不能替代 CI 固定回归。
+4. `docs/proposal-acceptance-baseline.md` 是**仓库内脱敏对齐存档，不是提交版申报书**；`docs/proposal-vs-repo-2026-12-25.md` 顶部已更正其“申报书已同步”与工作区实际旧版不符之处。工作区实际申报书保持原样，仓库内不保存个人信息。
+5. 验收风险登记：若验收以申报书 §5.1 的“完整兼容 / 0 条”作为全规范承诺，则现有证据只覆盖 46 个 fixture，不能证明未覆盖构造的兼容性；推荐口径是以 README/本文的范围声明为准，或将 §5.1 表述收窄为“46 fixture 覆盖范围内对拍通过”（需申报书作者在仓库外修改，仓库无权改申报书）。
+
+## 11. 2026-12-31 临时 docutils 高价值对拍（3 例，未新增 fixture，不计入 46）
+
+在仓库根目录用本机 Python 3.14.6 + docutils 0.23.1 对下列 3 个未纳入 fixture 的输入做与 `tests/diff.py` 相同的 token 归一化比较（`docutils_body` vs CLI `--fragment`），结果均为 **PASS token-equal**：
+
+| 用例 | 输入要点 | docutils 0.23.1 与本项目输出 | 结果 |
+|---|---|---|---|
+| unicode 替换定义 | 替换定义 `u` 为 `unicode:: 0xA9`、`s` 为 `unicode:: 0x263A`，正文引用 | `<p>Use © and ☺ here.</p>`（一致） | PASS token-equal |
+| 未闭合行内标记 | 未闭合 `*emphasis` 与双反引号 literal | `<p>This *emphasis is not closed and ``literal is not closed.</p><p>After paragraph.</p>`（一致） | PASS token-equal |
+| `pull-quote` 指令 | `.. pull-quote::` + 引用段落 | `<blockquote class="pull-quote"><p>Quoted text.</p></blockquote>`（一致） | PASS token-equal |
+
+说明：这 3 例只作为 2026-12-31 的补充证据，未加入 `tests/fixtures/`（保持 46 fixture 与 CI 对拍数字不变）；若后续要关闭对应“存疑/待验证”状态，应把它们固化为带断言的单测或 fixture 并重新跑三 job CI。

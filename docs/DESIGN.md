@@ -1,12 +1,14 @@
 # DESIGN — moonrst 设计说明
 
+> 2026-12-31 复核：本文已同步当前数字（0.3.3、184 条单测、46 个 fixture、三个 CI job）；最新状态统一以 [status-2026-12-31.md](status-2026-12-31.md) 与 README/CHANGELOG 为准。
+
 本文面向评审与后续维护者，说明 moonrst 的关键选型、MoonBit 的运用方式、技术难点的解决路径，以及如何从源码复述一次完整实现流程。文中路径均相对仓库根目录。
 
 ## 1. 目标与边界
 
 - 输入：UTF-8 的 reStructuredText（下称 RST）字符串。
 - 输出：以 docutils 0.23.1 `html5` writer 为行为对齐基准的 HTML5（standalone 或 body 片段）。
-- 行为基准：`reStructuredText Markup Specification`，具体行为以 docutils 0.23.1 实测输出为准；当前在 39 个对拍 fixture 覆盖范围内逐 token 验证，允许差异与覆盖边界登记在 `tests/allowed-differences.md`（未覆盖构造可能存在差异）。
+- 行为基准：`reStructuredText Markup Specification`，具体行为以 docutils 0.23.1 实测输出为准；当前在 46 个对拍 fixture 覆盖范围内逐 token 验证（`44 passed, 0 failed, 2 skipped, 46 total`），允许差异与覆盖边界登记在 `tests/allowed-differences.md`（未覆盖构造可能存在差异；申报书 §5.1 的“完整兼容”声明边界见 `docs/feature-audit.md` 第 10 节）。
 - 运行边界：实现与唯一第三方依赖都是 MoonBit（`moonbitlang/x@0.5.7` 仅用于受控文件读写）；运行时不调用 Python、不启动子进程、不默认联网。`tests/*.py` 与 `examples/*.sh` 是开发/验收期的边界脚本，不随库 API 运行。
 
 ## 2. 总体数据流（L1→L4）
@@ -35,7 +37,7 @@
 | 选型 | 选择 | 理由与代价 |
 |---|---|---|
 | 语言与运行时 | 纯 MoonBit；`preferred_target = "wasm-gc"`，CI 另跑 native | 满足零外部运行时的目标；wasm-gc 无 C 工具链依赖，native 由 CI 的 Ubuntu job 验证 |
-| 正确性基准 | docutils 0.23.1 实测输出 + 39 个 fixture 逐 token 对拍 | 避免“凭直觉仿写”；差异必须显式登记，不允许静默吞掉 |
+| 正确性基准 | docutils 0.23.1 实测输出 + 46 个 fixture 逐 token 对拍 | 避免“凭直觉仿写”；差异必须显式登记，不允许静默吞掉 |
 | 文档模型 | 不可变 ADT（`RstBlock`、`Inline` 等枚举） | 模式匹配穷举检查、变换返回新节点、测试可直接断言节点/HTML；代价是复制数组，但文档规模下可接受 |
 | 解析方式 | 行数组 + 显式游标的三态机（Body/Explicit/Text） | 能处理跨行块、嵌套列表、指令选项与缩进；比逐行正则流式解析可收敛 |
 | 变换阶段 | 解析完成后统一做替换展开、引用解析、脚注编号、目录/节编号、target-notes、docinfo | 引用与替换可前向引用；避免解析时回填造成顺序耦合 |
@@ -56,7 +58,7 @@
 | L3 | `transform.mbt`、`transform_foot.mbt`、`transform_notes.mbt`、`toc.mbt`、`docinfo.mbt` | 替换展开（上限 8 层）、引用解析（命名/匿名 FIFO/内联）、脚注/引文编号、目录/回链/局部目录、节编号、target-notes、docinfo 提升 |
 | L4 | `html.mbt`、`html_detail.mbt`、`html_table.mbt`、`html_nav.mbt`、`html_code.mbt`、`html_colgroup.mbt`、`html_escape.mbt` | 元素→标签/class/id 映射、转义、表格 thead/tbody/colspan/rowspan、诊断渲染、standalone 外壳、meta 写入 head |
 | 公共模型/工具 | `node.mbt`、`parser.mbt`、`id.mbt`、`util.mbt`、`api.mbt` | 节点类型、解析器状态、id 归一化、字符串工具、对外 API |
-| CLI | `cmd/rst2html/main.mbt` | `rst2html <in.rst> [-o out.html] [--fragment]`，错误读取/写入非零退出，`MOONRST_TODAY` 时钟钩子 |
+| CLI | `cmd/rst2html/main.mbt`、`cmd/rst2html/cli.mbt` | `rst2html <in.rst> [-o out.html] [--fragment]`，错误读取/写入非零退出，`MOONRST_TODAY` 时钟钩子；`cli_wbtest.mbt` 覆盖参数与 IO 分支 |
 
 ## 5. MoonBit 运用方式
 
@@ -67,8 +69,8 @@
 - **函数值**：`clock : (() -> DateTime)?`、`url_fetcher : ((String) -> String?)?` 把外部世界注入点做成可选闭包，测试可注入固定时钟/假 fetcher，生产默认关闭。
 - **错误作为效果但诊断作为数据**：解析/渲染不在正常路径抛异常；无法恢复的单个构造变成 `SystemMessage` + `Document.messages`，这正是 docutils 的恢复式行为。
 - **包划分**：`src/rst` 单库包（扁平命名空间，文件按职责拆分）、`cmd/rst2html`、`examples/*` 可执行包；文件拆分只为可读性，不改变可见性。
-- **测试**：`src/rst/*_wbtest.mbt` 共 155 条 `test "..."` 块；另有 `tests/diff.py`（docutils 对拍）、`tests/cli_test.py`、`tests/engineering_check.py` 作为外部验证边界。
-- **工具链**：`moon fmt`/`moon check --deny-warn`/`moon test` 是主门禁；CI 在 wasm-gc 与 native 两个 job 上分别跑 build/test，并用脚本检查仓库内不含本机绝对路径。
+- **测试**：`src/rst/*_wbtest.mbt` 与 `cmd/rst2html/cli_wbtest.mbt` 共 184 条 `test "..."` 块；另有 `tests/diff.py`（docutils 对拍，44 passed / 0 failed / 2 skipped / 46 total）、`tests/cli_test.py`、`tests/engineering_check.py` 作为外部验证边界；2026-12-31 覆盖率汇总为 `4079/4855`（约 84.0%）。
+- **工具链**：`moon fmt`/`moon check --deny-warn`/`moon test` 是主门禁；CI 在 wasm-gc、native 与 docutils 三个 job 上分别跑 build/test、docutils 对拍与工程自检，并用脚本检查仓库内不含本机绝对路径。
 
 ## 6. 技术难点与解决路径
 

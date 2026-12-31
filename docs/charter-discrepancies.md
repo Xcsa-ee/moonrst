@@ -1,5 +1,7 @@
 # 章程与官网口径差异登记（以章程原文为准）
 
+> **历史快照提示**：本文记录章程/官网口径与发布历史；其中 0.3.1/0.3.2、旧 CI run 等为历史记录，当前版本与口径以 README / CHANGELOG / [docs/status-2026-12-31.md](status-2026-12-31.md) 为准（0.3.3 已于 2026-12-31 发布）。
+
 核对时间：2026-12-15（Asia/Shanghai）初登；2026-12-19 复核；**2026-12-25 按参赛者提供的本地存档《MoonBit 黑客松大赛章程 .md》（611 行）逐条复核**。
 
 依据文件：参赛者提供的本地存档《MoonBit 黑客松大赛章程 .md》（仓库外文件，不纳入 Git）。以下引用逐字取自该存档并标注行号；如与官网或任何转述不一致，以章程原文为准，并保留差异待赛事组确认，不自行选择适用口径。
@@ -45,3 +47,4 @@
 - 发布后回填精确发布时间/CI run 的文档行与发布 zip 内 README 快照相异（仅文档证据行），无功能/API/安装/使用/支持范围差异；tag `v0.3.1` 指向 `3b1b238f0adbc3a5aaf34b7903e80d6e146102f8`（2026-12-25 发布后 HEAD）。2026-12-28 为当前 HEAD 重录五命令主演示与三个场景视频并追加 `12bed80`、`d7fa443`、`31da1a1`、`311db21`、`3ebc483`、`522acde`、`363e846`、`ede7d7e` 等仅含 docs/录屏的提交（当前 HEAD `ede7d7e`），tag 未移动；两者差异仅 `CHANGELOG.md`、`README.md`、`docs/` 下若干文档与三个视频，`src/`、`cmd/`、`tests/`、`moon.mod` 未变，0.3.1 包内生产代码/测试/场景与当前 HEAD 一致。
 
 - **0.3.2 已于 2026-12-30T02:35:42Z 发布成功**（`latest_version=0.3.2`、`build_status=success`、`checksum=e6307c6e9e87ecac8562b51862be5ed05da80da6154aaaf7e51987a6c01261cf`）：`moon.mod` 已升为 `version = "0.3.2"`；CI run `52663406746` 三个 job 全部 success（`moonc v1.0.0-rc3+59b6157b9`）；包页 README 快照为 0.3.2 版；详见 `docs/publish-evidence.md`。
+- **0.3.3 已于 2026-12-31T18:14:30+08:00 发布成功**（`latest_version=0.3.3`、`build_status=success`、`checksum=0b913dfc2af6edf008383f84fe7fc812a63556690640e713656e16e5b4a9e812`）：`moon.mod` 为 `version = "0.3.3"`，tag `v0.3.3` 指向 `389bd60`；CI 三 job 在 master run `52946809992`（head `b2e805d`）与 tag run `52925806662`（head `389bd60`）均 success；详见 `docs/publish-evidence.md`、`docs/status-2026-12-31.md`。

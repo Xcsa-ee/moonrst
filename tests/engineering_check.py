@@ -226,6 +226,52 @@ def check_static():
         check(f"F7.6 README 安装示例用 {ver.group(1)}",
               f"moon add Xcsa-ee/moonrst@{ver.group(1)}" in readme)
 
+    check("F7.5 README 给出 docutils 0.23.1 安装命令",
+          "python -m pip install docutils==0.23.1" in readme)
+    check("F7.5 README 注明 Python 版本", "Python 3.12" in readme and "3.14.6" in readme)
+
+
+def check_current_numbers():
+    """2026-12-31 收尾：版本 / 单测数 / fixture 数与当前口径文档一致性、历史过期数字扫描。"""
+    docs = {
+        "README.md": read("README.md"),
+        "docs/status-2026-12-31.md": read("docs/status-2026-12-31.md"),
+        "docs/feature-audit.md": read("docs/feature-audit.md"),
+        "tests/allowed-differences.md": read("tests/allowed-differences.md"),
+        "docs/DESIGN.md": read("docs/DESIGN.md"),
+    }
+    check("F7.5 当前状态文档存在 docs/status-2026-12-31.md",
+          bool(docs["docs/status-2026-12-31.md"]))
+    check("F7.5 本地验证输出 docs/verify-2026-12-31.txt 存在",
+          (ROOT / "docs/verify-2026-12-31.txt").exists())
+
+    mod = read("moon.mod")
+    ver = re.search(r'version = "([^"]+)"', mod)
+    version = ver.group(1) if ver else ""
+    tests_count = 0
+    for pattern in ("src/**/*_wbtest.mbt", "cmd/**/*_wbtest.mbt"):
+        for path in ROOT.glob(pattern):
+            tests_count += len(re.findall(r'(?m)^test\s+"', path.read_text(encoding="utf-8")))
+    fixtures_count = len(list((ROOT / "tests/fixtures").glob("*.rst")))
+    check("F7.6 单测数静态计数为 184", tests_count == 184, str(tests_count))
+    check("F7.6 fixture 数为 46", fixtures_count == 46, str(fixtures_count))
+
+    for name, text in docs.items():
+        check(f"F7.6 {name} 记录单测数 {tests_count}",
+              re.search(rf"(?<!\d){tests_count}(?!\d)", text) is not None)
+        check(f"F7.6 {name} 记录 fixture 数 {fixtures_count}",
+              re.search(rf"(?<!\d){fixtures_count}\s*个", text) is not None)
+    for name in ["README.md", "docs/status-2026-12-31.md", "docs/feature-audit.md", "tests/allowed-differences.md"]:
+        check(f"F7.6 {name} 记录当前版本 {version}", bool(version) and version in docs[name])
+
+    stale_tokens = ["154/154", "150/150", "现有 39", "39 个 fixture", "双 job"]
+    for name in ["README.md", "docs/status-2026-12-31.md", "tests/allowed-differences.md", "docs/DESIGN.md"]:
+        hits = [token for token in stale_tokens if token in docs[name]]
+        check(f"F7.6 {name} 无历史过期数字", not hits, ",".join(hits))
+    status = docs["docs/status-2026-12-31.md"]
+    check("F7.6 status 文档列出三 job",
+          all(k in status for k in ("wasm-gc", "native", "docutils")))
+
 
 def load_diff_harness():
     spec = importlib.util.spec_from_file_location("moonrst_diff", ROOT / "tests/diff.py")
@@ -310,6 +356,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="moonrst-eng-") as tmp:
         check_examples(Path(tmp))
     check_static()
+    check_current_numbers()
     check_fixtures()
     check_docs()
     check_no_local_paths()

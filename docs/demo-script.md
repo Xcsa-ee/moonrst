@@ -1,5 +1,7 @@
 # 演示脚本、证据范围与时间点
 
+> **口径提示（2026-12-31）**：本文为演示与历史证据说明，文中 150/154 单测、39 fixture、旧 run 等均为录制当时快照；当前数字与 CI 口径以 README / CHANGELOG / [docs/status-2026-12-31.md](status-2026-12-31.md) 为准。
+
 > **2026-12-28 状态：五条命令真实窗口录屏主演示已完成（代码基线 `311db21`）。** 主视频 `docs/demo-recording-311db21-full.mp4`（录制于 2026-12-28 18:50:51–18:51:32 +08:00，首帧显示 `git rev-parse HEAD` 输出 `311db21700e838c19217887ece87d03b2be39e5e`，同一窗口依次执行 `moon test`、`sh examples/single.sh`、`sh examples/batch.sh`、`moon run examples/diagnostics`、`python tests/diff.py` 并显示每条 `[exit=0]`；PrintWindow 0.30 秒间隔逐帧真实采集，3.33 fps，未剪辑未合成，未跳命令）。三个场景演示视频（`docs/demo-recording-3b1b238-scenario-1..3.mp4`，代码基线 `3b1b238`）为补充；历史 `docs/demo-recording-0.3.0.mp4` 仅作历史存档保留。**2026-12-31（0.3.3）起主视频与三个历史录屏已移出工作树以减小仓库/发布包体积，见下方「历史证据文件」一节的取回命令。**
 
 ## 主演示：五条命令真实窗口录屏（2026-12-28，代码基线 `311db21`）

@@ -159,11 +159,14 @@ moon check --target wasm-gc --deny-warn
 moon build --target wasm-gc
 moon test --target wasm-gc
 
+python --version                    # 需要 Python 3；CI 使用 Python 3.12，本机实测 3.14.6
+python -m pip install docutils==0.23.1
 python tests/cli_test.py            # CLI 端到端
 python tests/engineering_check.py   # 示例实跑 + CI/README/许可证/对拍登记自检
 python tests/diff.py                # 与 docutils 0.23.1 逐 token 对拍
 ```
 
+- Python 对拍与验证脚本需要 Python 3 及 `docutils==0.23.1`。CI 的 `docutils` job 使用 Python 3.12 并执行 `python -m pip install "docutils==0.23.1"`；2026-12-31 本机验收使用 Python 3.14.6 实测。
 - MoonBit 单元测试位于 `src/rst/*_wbtest.mbt`，覆盖 F1–F6 与 B1–B9 核心路径，共 184 条。
 - `tests/fixtures/*.rst` 共 46 个对拍用例；`tests/diff.py` 需要 `docutils==0.23.1`，当前结果为 `44 passed, 0 failed, 2 skipped, 46 total`。2 个 SKIP（`15-date`、`19-roles-unknown`）为错误路径差异约定，`43`–`46` 为 error-path 用例（比对诊断文本与恢复内容），`38`/`39` 为 project-only 用例，详见 [tests/allowed-differences.md](tests/allowed-differences.md)。
 - `tests/engineering_check.py` 不再只做文本存在性检查：它在系统临时目录里实跑 `single.sh`、`batch.sh`、`batch_fragment.sh`、`scenario_1/run.sh`、`scenario_2/run.sh`、`scenario_3/run.sh`、`moon run examples/diagnostics` 与 `moon run examples/fragment_api`，逐条断言退出码、生成文件、关键 HTML 片段、诊断计数与脚本报告行。
@@ -189,13 +192,15 @@ docs/                       设计与验证文档
 
 更多文档：
 
+- [docs/status-2026-12-31.md](docs/status-2026-12-31.md)：2026-12-31 验收快照前的**唯一当前口径**（HEAD、184 单测、46 fixture、3 job CI、最新 run、mooncakes manifest、覆盖率与日期）。
 - [docs/DESIGN.md](docs/DESIGN.md)：关键选型、模块职责、技术难点与扩展点。
-- [docs/feature-audit.md](docs/feature-audit.md)：申报书“拟实现的核心功能”逐条映射到源码符号 / 测试名 / README 小节（含与申报书快照的数字差异）。
-- [docs/verify-output.txt](docs/verify-output.txt)、[docs/ci-evidence.md](docs/ci-evidence.md)、[docs/publish-evidence.md](docs/publish-evidence.md)：本地验证、CI 与发布记录。
+- [docs/feature-audit.md](docs/feature-audit.md)：申报书“拟实现的核心功能”逐条映射到源码符号 / 测试名 / README 小节（含 §4 → 源码 → 测试/fixture/CI → 状态矩阵、§5.1 声明边界与快照数字差异）。
+- [docs/verify-2026-12-31.txt](docs/verify-2026-12-31.txt)、[docs/verify-output.txt](docs/verify-output.txt)、[docs/ci-evidence.md](docs/ci-evidence.md)、[docs/publish-evidence.md](docs/publish-evidence.md)：2026-12-31 本地实跑输出、历史验证输出、CI 与发布记录。
+- [docs/acceptance-snapshot-2026-12-31.md](docs/acceptance-snapshot-2026-12-31.md)：验收快照审计（git 状态/远端、匿名 API、无个人路径、数字一致性与最终 CI run 记录）。
 - [tests/allowed-differences.md](tests/allowed-differences.md)：允许差异与验证覆盖边界。
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：第三方来源与许可证说明。
 
-> `docs/` 中另有按日期归档的验收过程材料（`acceptance-*`、`demo-*`、`reverify-*`、`publish-evidence.md` 等）；其中的版本号、CI run、测试数和演示基线均为当时快照，最新状态以本 README、`CHANGELOG.md` 与 GitHub Actions 页面为准，历史提交与 tag 不作改写。
+> `docs/` 中另有按日期归档的验收过程材料（`acceptance-*`、`demo-*`、`reverify-*`、`publish-evidence.md` 等）；其中的版本号、CI run、测试数和演示基线均为当时快照，**最新状态统一以 [docs/status-2026-12-31.md](docs/status-2026-12-31.md) 为唯一当前口径**，并与本 README、`CHANGELOG.md`、GitHub Actions 页面保持一致；历史提交与 tag 不作改写。已加注“历史快照”横幅的文档不再代表当前数字（如 `docs/DESIGN.md` 已同步当前数字，`docs/ci-evidence.md`、`docs/verify-output.txt`、`docs/verification-capability.md`、`docs/proposal-*`、`tests/allowed-differences.md` 等已按此处理）。
 
 ## 已知不支持项与边界
 
@@ -207,6 +212,7 @@ docs/                       设计与验证文档
 - MathML 不输出，数学内容保留 TeX 原文。
 - 角色表（`.. role::` / `.. default-role::`）为解析器级状态，每次 `parse()` 入口重置。
 - 当前在 46 个对拍 fixture 覆盖范围内验证；未覆盖的 RST 构造可能存在输出差异或尚未实现，已登记的差异与行为边界见 [tests/allowed-differences.md](tests/allowed-differences.md)。
+- **与申报书 §5.1 的口径差异**：工作区《moonrst-项目申报书.md》（未纳入 Git、本轮未修改，内容仍是 0.2.1 旧快照：129 单测 / 31 fixture / 20 提交 / 2 个 CI job）§5.1 写有“完整兼容、规范不兼容项 0 条”；本仓库 README 只承诺**现有 46 个对拍 fixture 覆盖范围**内与 docutils 0.23.1 的差异结果（44 pass / 0 fail / 2 skip，另有 4 个 error-path 与 2 个 project-only 专用断言），对未覆盖构造不做逐项兼容承诺。二者不是同一口径，详细边界见 [docs/feature-audit.md](docs/feature-audit.md) 第 9–10 节与 [docs/status-2026-12-31.md](docs/status-2026-12-31.md)。
 
 ## 参考实现与许可证
 
@@ -218,8 +224,8 @@ docs/                       设计与验证文档
 ## 发布与状态
 
 - mooncakes 最新发布：`0.3.3`（发布 `2026-12-31T18:14:30+08:00`，manifest `build_status=success`，包 `checksum=0b913dfc2af6edf008383f84fe7fc812a63556690640e713656e16e5b4a9e812`），包页 <https://mooncakes.io/docs/Xcsa-ee/moonrst>；本仓库当前版本同为 `0.3.3`。
-- 发布包 `_build/publish/Xcsa-ee-moonrst-0.3.3.zip` 为 940,560 字节，其 SHA-256 与 manifest `checksum` 逐字节一致；解包后与 `git archive HEAD` 逐文件比对为 155/155 一致（换行归一化后 0 差异），zip 按打包规则省略 `.github/`、`.gitignore`、`.moonbit-version`。tag `v0.3.3`（annotated）指向 `389bd60`，其后 3 个提交相对 tag 只差 5 个文件（4 份文档 + `tests/engineering_check.py` 新增的本机绝对路径扫描），`src`、`cmd`、`moon.mod`、fixtures、`tests/diff.py` 与 `tests/cli_test.py` 完全相同，因此发布包与 tag 树的差异仅在这 5 个文件上。
+- 发布包 `_build/publish/Xcsa-ee-moonrst-0.3.3.zip` 为 940,560 字节，其 SHA-256 与 manifest `checksum` 逐字节一致；解包后与发布时 `git archive HEAD` 逐文件比对为 155/155 一致（换行归一化后 0 差异），zip 按打包规则省略 `.github/`、`.gitignore`、`.moonbit-version`。tag `v0.3.3`（annotated）指向 `389bd60`；2026-12-31 验收收尾提交后，当前 HEAD 相对 tag 只差文档（`README.md`、`CHANGELOG.md`、`docs/`）与验证脚本 `tests/engineering_check.py`，`src/`、`cmd/`、`moon.mod`、`tests/fixtures/`、`tests/diff.py` 与 `tests/cli_test.py` 完全相同，**生产代码与发布包一致**；版本保持 `0.3.3`，不发布 `0.3.4`，也不移动 `v0.3.3`。
 - 干净消费方实测：仓库外 `moon new consumer` → `moon add Xcsa-ee/moonrst@0.3.3`（日志含 `Downloading Xcsa-ee/moonrst@0.3.3`）→ `cmd/main/moon.pkg` 导入 `Xcsa-ee/moonrst/src/rst` → `moon build --target wasm-gc` 与 `moon run cmd/main --target wasm-gc` 退出码均为 0，`@rst.parse` 得到 `title_promoted=true`、0 条诊断，`@rst.to_html(..., standalone=false/true)` 分别给出 body-only 片段与带 `<!DOCTYPE html>` 的完整文档，`<em>`/`<ul class="simple">` 等结构正确。
-- GitHub 仓库默认分支 `master`，CI 状态见 <https://github.com/Xcsa-ee/moonrst/actions>；0.3.3 的 `master` 与 tag 运行均三个 job（`wasm-gc` / `native` / `docutils`）success，`moon-version-wasm-gc` artifact 可在对应 run 页面下载。
+- GitHub 仓库默认分支 `master`，CI 状态见 <https://github.com/Xcsa-ee/moonrst/actions>；0.3.3 的 `master` 与 tag 运行均三个 job（`wasm-gc` / `native` / `docutils`）success，`moon-version-wasm-gc` artifact 可在对应 run 页面下载。最新 run id、head SHA 与 artifact 记录见 [docs/status-2026-12-31.md](docs/status-2026-12-31.md)。
 - 演示与录屏：脚本与命令清单见 [docs/demo-script.md](docs/demo-script.md)。0.3.3 起 `docs/` 只保留三个场景的小体积补充录屏（`demo-recording-3b1b238-scenario-1..3.mp4`，合计约 200 KB）；四个历史大录屏（`demo-recording-0.3.0.mp4`、`demo-recording-311db21-full.mp4`、`demo-recording.mp4`、`demo-synthetic-not-recording.mp4`，合计约 4.1 MiB）已从工作树移除，以减小仓库与发布包体积（发布包由 4,930,617 字节降到 937,148 字节），仍可在 git 历史中取回（见 `docs/demo-script.md` 的取回命令）。
 - 验收过程中的历史记录与设计文档归档在 `docs/` 目录。

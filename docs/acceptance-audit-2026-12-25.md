@@ -1,4 +1,6 @@
-# 验收逐项证据（2026-12-25）
+# 验收逐项证据（2026-12-25，历史快照）
+
+> **历史快照，以 README / CHANGELOG / [docs/status-2026-12-31.md](status-2026-12-31.md) 为准**：文中 154 单测、39 fixture、0.3.1、双 job 等均为 2026-12-25/2026-12-28 当时数字；当前为 0.3.3、184 单测、46 fixture、三 job CI（详见 status 与 README）。
 
 本文件按 19 项验收要求逐条列出“已执行/证据路径”与“待执行”，不把未做事项写成已通过。执行环境：MoonBit 工具链 `moon 0.1.20261104 (940aa18 2026-11-04)`；仓库 `Xcsa-ee/moonrst`，当前分支 `master`；本轮新增测试/场景提交 `fcbc97d`（作者 `Xcsa-ee <Xcsa-ee@users.noreply.github.com>`）；文档与证据提交在其后。
 

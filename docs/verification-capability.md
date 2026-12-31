@@ -1,8 +1,10 @@
 # 开发与验证能力证据（按《MoonBit 黑客松大赛章程》4.3 第 4 项）
 
-> 2026-12-28 复核：当前 `moon test --target wasm-gc` 为 154/154（新增 `src/rst/acceptance_audit_wbtest.mbt` 4 条）；最新通过 CI run `52280506863`（head `ede7d7e`）；代码/测试基线 `311db21` 对应 run `52278861908` 同为 completed/success，其后仅 docs/录屏提交。本文第 2/3 节中 2026-12-22 的 150/150、run `50643402465` 等为历史记录，保留供追溯；第 1 节已按“不做自评加分”重写。
+> **2026-12-31 当前口径**（唯一当前口径见 [status-2026-12-31.md](status-2026-12-31.md)）：`moon test --target wasm-gc` 为 **184/184**（`src/rst/*_wbtest.mbt` 176 条 + `cmd/rst2html/cli_wbtest.mbt` 8 条）；`tests/diff.py` 为 **44 passed, 0 failed, 2 skipped, 46 total**；覆盖率 `4079/4855`（约 84.0%）；mooncakes 最新发布 `0.3.3`（`build_status=success`，`checksum=0b913dfc…a9e812`）；CI 三个 job（`wasm-gc` / `native` / `docutils`），master run `52946809992`（head `b2e805d`）与 tag `v0.3.3` run `52925806662`（head `389bd60`）全部 success。
+>
+> **历史快照提示**：下文 2026-12-22 / 2026-12-28 记录中的 150/154 单测、39 fixture、0.3.0/0.3.1、双 job、run `52280506863`/`50643402465` 等均为当时数字，保留供追溯；以 README / CHANGELOG / `docs/status-2026-12-31.md` 为准。第 1 节已按“不做自评加分”重写。
 
-整理时间：2026-12-22（Asia/Shanghai）。验收基线：HEAD `a14741b`（第 50 条提交）、`moon test` 150/150、`tests/diff.py` 37 passed / 0 failed / 2 skipped / 39 total、mooncakes `Xcsa-ee/moonrst` 0.3.0（`created_at=2026-12-20T15:12:28Z`、`build_status=success`）、CI run `50643402465` 双 job success；2026-12-22 文档整改后复跑结果见第 3 节与 `docs/reverify-2026-12-22.txt`。
+整理时间：2026-12-22（Asia/Shanghai，历史快照）。当时验收基线：HEAD `a14741b`（第 50 条提交）、`moon test` 150/150、`tests/diff.py` 37 passed / 0 failed / 2 skipped / 39 total、mooncakes `Xcsa-ee/moonrst` 0.3.0（`created_at=2026-12-20T15:12:28Z`、`build_status=success`）、CI run `50643402465` 双 job success；2026-12-22 文档整改后复跑结果见第 3 节与 `docs/reverify-2026-12-22.txt`。
 
 ## 1. 章程 4.3 第 4 项原文（逐字照抄）与证据（不做自评加分）
 
@@ -20,9 +22,9 @@
 
 | 原文档位 | 原文（逐字） | 仓库对应证据（可点开核对） | 证据缺口（如实列出） |
 |---|---|---|---|
-| 一般 | （一般）开发过程随意，主要依赖未经校验的 AI 结果 | `moon fmt --check`、`moon check --target wasm-gc --deny-warn`、`moon test --target wasm-gc`（154/154）、CI `.github/workflows/ci.yml`（最新通过 run `52280506863`，head `ede7d7e`；代码/测试基线 `311db21` 的 run `52278861908` 同为成功）；`docs/verification-capability.md` 第 2 节缺陷“发现—修复—防回归”表；`docs/acceptance-audit-2026-12-25.md` 与 `tests/*.py` 的实际命令输出 | 是否存在“未经校验的 AI 结果”属评审判断；仓库不自行下结论 |
-| 良好 | （良好）代码规范，合理使用 MoonBit 工具链、测试和调试手段，能够验证核心结果并沉淀部分回归检查 | `moon fmt --check`、`moon check --target wasm-gc --deny-warn`（CI 与本地均 exit 0）；154 条 MoonBit 单测（`src/rst/*_wbtest.mbt`）+ 39 fixture 对拍（`tests/diff.py`：37 passed / 0 failed / 2 skipped / 39 total）；CLI 端到端（`tests/cli_test.py`）；工程自检（`tests/engineering_check.py`）；缺陷表见本文第 2 节；干净环境复跑记录见 `docs/clean-clone-output.txt` | 无（以上均有对应文件/命令与输出） |
-| 优秀 | （优秀）形成稳定、可重复的任务拆解和验证闭环，综合使用 Harness、回归、基准、自动化及 AI 校验，并能展示其实际发现和防止错误的效果 | 有回归测试、CI 自动门禁（`.github/workflows/ci.yml` 的 wasm-gc/native 双 job）、缺陷回归案例（第 2 节）、逐项验收证据台账（`docs/acceptance-audit-2026-12-25.md`）；AI 校验实际发现/阻断的不实陈述记录见第 3 节 | **基准/性能数据未采集**（未新增 `tests/bench.py` 或性能门槛）；**AI 校验未形成每次变更固定自动化流水线**（目前是人工/会话复核记录）；**Harness 尚未工程化为可重复运行的固定脚本** |
+| 一般 | （一般）开发过程随意，主要依赖未经校验的 AI 结果 | `moon fmt --check`、`moon check --target wasm-gc --deny-warn`、`moon test --target wasm-gc`（184/184）、CI `.github/workflows/ci.yml`（三 job：`wasm-gc` / `native` / `docutils`；master 最新通过 run `52946809992`，head `b2e805d`；tag `v0.3.3` run `52925806662`，head `389bd60`）；`docs/verification-capability.md` 第 2 节缺陷“发现—修复—防回归”表；`docs/acceptance-audit-2026-12-25.md` 与 `tests/*.py` 的实际命令输出 | 是否存在“未经校验的 AI 结果”属评审判断；仓库不自行下结论 |
+| 良好 | （良好）代码规范，合理使用 MoonBit 工具链、测试和调试手段，能够验证核心结果并沉淀部分回归检查 | `moon fmt --check`、`moon check --target wasm-gc --deny-warn`（CI 与本地均 exit 0）；184 条 MoonBit 单测（`src/rst/*_wbtest.mbt` 176 条 + `cmd/rst2html/cli_wbtest.mbt` 8 条）+ 46 fixture 对拍（`tests/diff.py`：44 passed / 0 failed / 2 skipped / 46 total）；CLI 端到端（`tests/cli_test.py`）；工程自检（`tests/engineering_check.py`）；缺陷表见本文第 2 节；2026-12-31 本地实跑记录见 `docs/verify-2026-12-31.txt` | 无（以上均有对应文件/命令与输出） |
+| 优秀 | （优秀）形成稳定、可重复的任务拆解和验证闭环，综合使用 Harness、回归、基准、自动化及 AI 校验，并能展示其实际发现和防止错误的效果 | 有回归测试、CI 自动门禁（`.github/workflows/ci.yml` 的 wasm-gc/native/docutils 三 job）、缺陷回归案例（第 2 节）、逐项验收证据台账（`docs/acceptance-audit-2026-12-25.md`）；AI 校验实际发现/阻断的不实陈述记录见第 3 节 | **基准/性能数据未采集**（未新增 `tests/bench.py` 或性能门槛）；**AI 校验未形成每次变更固定自动化流水线**（目前是人工/会话复核记录）；**Harness 尚未工程化为可重复运行的固定脚本** |
 
 > 本节不做自评档位、不做自评加分；此前材料中的自评表述均已由本表取代。
 
@@ -42,7 +44,9 @@
 | 8 | 早期验收问题批次：间接目标、多行 replace、副标题、`.. title::` 产生 h1、class/header/footer、替换定义 date 回显格式串、`contents` id/auto-toc、前置目标阻断标题提升 | `a22d150`、`c87683b`、`9668171`、`928c978`（2026-12-06）；`3f97f86`（`.. title::`/meta，2026-12-08） | `src/rst/fix_wbtest.mbt` 对应用例；`tests/fixtures/14-title.rst`、`16-subtitle.rst`、`17-indirect-target.rst`、`18-replace-multiline.rst`、`25-title-after-target.rst` |
 | 9 | `include` 落入未知指令 / B1–B9 阶段性缺口（后由专用诊断显式化并实现） | `3e01b40`（显式化缺口，2026-12-12）；`ac367b9`（B1–B9 实现，2026-12-19）；`50fcccc`（fixture 与单测，2026-12-19） | `src/rst/b_features_wbtest.mbt` 15 条；`tests/fixtures/32-include*` 至 `39-contents-local-container.rst`；`src/rst/table_errors_wbtest.mbt` include 缺失诊断 |
 
-## 3. AI 校验环节记录（2026-12-22 验收复核）
+## 3. AI 校验环节记录（2026-12-22 验收复核，历史快照）
+
+> 本节为 2026-12-22 历史记录（150 单测 / 39 fixture 等为当时数字）；2026-12-31 当前实跑见 `docs/verify-2026-12-31.txt`，口径见 `docs/status-2026-12-31.md`。
 
 以下为本轮验收复核实际执行并由 AI 助手汇总的检查；未执行的命令不写成已执行：
 

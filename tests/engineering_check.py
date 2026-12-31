@@ -284,12 +284,35 @@ def check_docs():
         check(f"F7.5 文档存在 {key}", (ROOT / key).exists())
 
 
+LOCAL_PATH = re.compile(r"(Users[\\/][A-Za-z0-9_.-]+)|(/home/[a-z0-9_]+/)")
+SCANNED = {".mbt", ".md", ".py", ".mod", ".yml", ".sh"}
+SKIP_DIRS = {"_build", ".git", ".mooncakes"}
+
+
+def check_no_local_paths():
+    hits = []
+    for path in ROOT.rglob("*"):
+        if not path.is_file() or path.suffix not in SCANNED:
+            continue
+        if SKIP_DIRS & set(path.relative_to(ROOT).parts):
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        for lineno, line in enumerate(text.splitlines(), 1):
+            if LOCAL_PATH.search(line):
+                hits.append(f"{path.relative_to(ROOT)}:{lineno}")
+    check("F7.4 仓库内无本机绝对路径", not hits, " ".join(hits[:8]))
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory(prefix="moonrst-eng-") as tmp:
         check_examples(Path(tmp))
     check_static()
     check_fixtures()
     check_docs()
+    check_no_local_paths()
 
     print()
     if FAILS:

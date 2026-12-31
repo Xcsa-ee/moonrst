@@ -5,7 +5,7 @@
 moonrst 将 reStructuredText（RST）文本解析为文档树，并渲染为 HTML5（完整文档或 body 片段）。解析、变换与渲染逻辑全部用 MoonBit 编写，运行时不依赖 Python/docutils，也不启动外部进程。
 
 - 仓库：<https://github.com/Xcsa-ee/moonrst>
-- mooncakes：<https://mooncakes.io/docs/Xcsa-ee/moonrst>（线上最新 `0.3.2`；本仓库当前 `0.3.3`，见“发布与状态”）
+- mooncakes：<https://mooncakes.io/docs/Xcsa-ee/moonrst>（最新发布 `0.3.3`）
 - 许可证：Apache-2.0（见 [LICENSE](LICENSE)）
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
 
@@ -217,9 +217,9 @@ docs/                       设计与验证文档
 
 ## 发布与状态
 
-- 线上最新发布：`0.3.2`（2026-12-30，`build_status=success`），包页 <https://mooncakes.io/docs/Xcsa-ee/moonrst>。
-- `0.3.3`（本仓库当前版本）：代码、测试、CI 与打包均已完成，tag `v0.3.3`（annotated）已推送，CI run `52925797217`（`master`）与 `52925806662`（`v0.3.3`）三个 job 全部 success；发布包 `_build/publish/Xcsa-ee-moonrst-0.3.3.zip`（937,148 字节，SHA-256 `8B6CD5C3…515237`）已通过 `moon publish --dry-run` 的两次 `moon check`，且与 `git archive v0.3.3` 逐文件比对一致（155/155，换行归一化后 0 差异；zip 按打包规则省略 `.github/`、`.gitignore`、`.moonbit-version`）。**mooncakes 上传尚未完成**：本机 mooncakes 会话为 `cp15695540483`，上传被注册表以 `403 User mismatch` 拒绝，需以 `Xcsa-ee` 登录后 `moon publish`；打包、比对与阻断原因的完整记录见 [docs/publish-evidence.md](docs/publish-evidence.md)。
-- 历史 tag：`v0.3.0`、`v0.3.1`、`v0.3.2`。
+- mooncakes 最新发布：`0.3.3`（发布 `2026-12-31T18:14:30+08:00`，manifest `build_status=success`，包 `checksum=0b913dfc2af6edf008383f84fe7fc812a63556690640e713656e16e5b4a9e812`），包页 <https://mooncakes.io/docs/Xcsa-ee/moonrst>；本仓库当前版本同为 `0.3.3`。
+- 发布包 `_build/publish/Xcsa-ee-moonrst-0.3.3.zip` 为 940,560 字节，其 SHA-256 与 manifest `checksum` 逐字节一致；解包后与 `git archive HEAD` 逐文件比对为 155/155 一致（换行归一化后 0 差异），zip 按打包规则省略 `.github/`、`.gitignore`、`.moonbit-version`。tag `v0.3.3`（annotated）指向 `389bd60`，其后 3 个提交相对 tag 只差 5 个文件（4 份文档 + `tests/engineering_check.py` 新增的本机绝对路径扫描），`src`、`cmd`、`moon.mod`、fixtures、`tests/diff.py` 与 `tests/cli_test.py` 完全相同，因此发布包与 tag 树的差异仅在这 5 个文件上。
+- 干净消费方实测：仓库外 `moon new consumer` → `moon add Xcsa-ee/moonrst@0.3.3`（日志含 `Downloading Xcsa-ee/moonrst@0.3.3`）→ `cmd/main/moon.pkg` 导入 `Xcsa-ee/moonrst/src/rst` → `moon build --target wasm-gc` 与 `moon run cmd/main --target wasm-gc` 退出码均为 0，`@rst.parse` 得到 `title_promoted=true`、0 条诊断，`@rst.to_html(..., standalone=false/true)` 分别给出 body-only 片段与带 `<!DOCTYPE html>` 的完整文档，`<em>`/`<ul class="simple">` 等结构正确。
 - GitHub 仓库默认分支 `master`，CI 状态见 <https://github.com/Xcsa-ee/moonrst/actions>；0.3.3 的 `master` 与 tag 运行均三个 job（`wasm-gc` / `native` / `docutils`）success，`moon-version-wasm-gc` artifact 可在对应 run 页面下载。
 - 演示与录屏：脚本与命令清单见 [docs/demo-script.md](docs/demo-script.md)。0.3.3 起 `docs/` 只保留三个场景的小体积补充录屏（`demo-recording-3b1b238-scenario-1..3.mp4`，合计约 200 KB）；四个历史大录屏（`demo-recording-0.3.0.mp4`、`demo-recording-311db21-full.mp4`、`demo-recording.mp4`、`demo-synthetic-not-recording.mp4`，合计约 4.1 MiB）已从工作树移除，以减小仓库与发布包体积（发布包由 4,930,617 字节降到 937,148 字节），仍可在 git 历史中取回（见 `docs/demo-script.md` 的取回命令）。
 - 验收过程中的历史记录与设计文档归档在 `docs/` 目录。

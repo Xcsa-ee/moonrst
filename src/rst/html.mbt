@@ -4,11 +4,13 @@ priv struct HtmlWriter {
   buf : StringBuilder
   heading_offset : Int32
   mut in_simple : Bool
+  // `<ul>` 进入/退出时保存与恢复父级 simple 状态（对齐 docutils 的 context 栈）
+  simple_stack : Array[Bool]
 }
 
 ///|
 fn HtmlWriter::new(heading_offset : Int32) -> HtmlWriter {
-  { buf: StringBuilder(), heading_offset, in_simple: false, }
+  { buf: StringBuilder(), heading_offset, in_simple: false, simple_stack: [], }
 }
 
 ///|
@@ -156,13 +158,13 @@ fn HtmlWriter::render_block(self : HtmlWriter, b : RstBlock) -> Unit {
       self.w("</p>\n")
     }
     Classed(classes, BulletList(items, simple)) => {
-      self.render_list_open("ul", "", simple, classes~)
+      self.render_list_open("ul", "", simple, classes~, bullet=true)
       for item in items {
         self.w("<li>")
         self.render_blocks(item)
         self.w("</li>\n")
       }
-      self.render_list_close("ul")
+      self.render_list_close("ul", bullet=true)
     }
     Classed(classes, Topic(title, kids)) => {
       self.w(
@@ -273,13 +275,13 @@ fn HtmlWriter::render_block(self : HtmlWriter, b : RstBlock) -> Unit {
       self.render_block(inner)
     }
     BulletList(items, simple) => {
-      self.render_list_open("ul", "", simple)
+      self.render_list_open("ul", "", simple, bullet=true)
       for item in items {
         self.w("<li>")
         self.render_blocks(item)
         self.w("</li>\n")
       }
-      self.render_list_close("ul")
+      self.render_list_close("ul", bullet=true)
     }
     EnumList(items, kind, simple) => {
       self.render_list_open("ol", kind, simple)

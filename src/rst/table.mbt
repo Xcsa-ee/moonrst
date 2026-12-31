@@ -67,7 +67,7 @@ fn parse_grid_table(p : Parser) -> TableResult {
   let seps : Array[String] = []
   let mut cur : Array[String] = []
   for line in raw {
-    if line.has_prefix("+") {
+    if is_grid_separator(line) {
       if cur.length() > 0 {
         row_lines.push(cur)
         cur = []
@@ -178,21 +178,15 @@ fn grid_table_error(raw : Array[String]) -> String? {
       return Some("Malformed table. Right border not aligned or missing.")
     }
   }
-  // 每个顶边框交点在同一列的分隔线上必须仍是 '+'；内容行两侧必须是 '|'
+  // 分隔线（含跨行单元格的局部边框）：列边界只能是 '+' 或 '|'（跨列单元格内部可为空格）；
+  // 内容行两侧必须是 '|'。
   for line in raw {
-    if line.has_prefix("+") {
+    if is_grid_separator(line) {
       for pos in cols {
-        if char_at(line, pos) != 43 {
+        let c = char_at(line, pos)
+        if c != 43 && c != 124 && c != 32 {
           return Some("Malformed table. Right border not aligned or missing.")
         }
-      }
-      let mut i = 0
-      while i < line.length() {
-        let c = line.at(i).to_int()
-        if c != 43 && c != 45 && c != 61 && c != 32 {
-          return Some("Malformed table. Right border not aligned or missing.")
-        }
-        i = i + 1
       }
     } else if char_at(line, cols[0]) != 124 ||
       char_at(line, cols[cols.length() - 1]) != 124 {
@@ -200,6 +194,27 @@ fn grid_table_error(raw : Array[String]) -> String? {
     }
   }
   None
+}
+
+///|
+/// 网格表分隔线判定：只由边框字符/空格组成，且同时含水平线字符与交叉点。
+/// 跨行单元格的局部边框形如 `|      +------+------+`，也属于分隔线。
+fn is_grid_separator(line : String) -> Bool {
+  let mut has_rule = false
+  let mut has_plus = false
+  let mut i = 0
+  while i < line.length() {
+    let c = line.at(i).to_int()
+    if c == 45 || c == 61 {
+      has_rule = true
+    } else if c == 43 {
+      has_plus = true
+    } else if c != 124 && c != 32 {
+      return false
+    }
+    i = i + 1
+  }
+  has_rule && has_plus
 }
 
 ///|

@@ -79,13 +79,18 @@ fn HtmlWriter::render_line_items(
 }
 
 ///|
-/// 列表开标签：simple 类仅在父级非 simple 时输出（docutils compact_simple 语义）
+/// 列表开标签。simple 类的输出规则对齐 docutils 的两套写法：
+/// - `<ol>`（visit_enumerated_list）：只要自身 compactable 就恒输出 `simple`，不看父级；
+/// - `<ul>`（visit_bullet_list）：仅当父级不是 simple 列表时输出 `simple`，
+///   并把自身 simple 状态压栈传给子级（docutils 的 compact_simple）；
+/// - `<dl>` 同 `<ol>`，不使用 compact_simple 状态。
 fn HtmlWriter::render_list_open(
   self : HtmlWriter,
   tag : String,
   kind : String,
   simple : Bool,
   classes~ : Array[String] = [],
+  bullet~ : Bool = false,
 ) -> Unit {
   let mut cls = kind
   // P2-5：class:: 加的类排在最前，simple 在后（对齐 docutils 的 class 顺序）
@@ -96,7 +101,7 @@ fn HtmlWriter::render_list_open(
       join_classes(classes) + " " + cls
     }
   }
-  if simple && !self.in_simple {
+  if simple && (!bullet || !self.in_simple) {
     cls = if cls.is_empty() { "simple" } else { cls + " simple" }
   }
   if cls.is_empty() {
@@ -104,14 +109,25 @@ fn HtmlWriter::render_list_open(
   } else {
     self.w("<" + tag + " class=\"" + cls + "\">\n")
   }
-  if simple {
-    self.in_simple = true
+  if bullet {
+    self.simple_stack.push(self.in_simple)
+    self.in_simple = simple
   }
 }
 
 ///|
-fn HtmlWriter::render_list_close(self : HtmlWriter, tag : String) -> Unit {
-  self.in_simple = false
+/// 列表闭标签：`<ul>` 退出时恢复父级 compact_simple 状态（docutils depart_bullet_list）。
+fn HtmlWriter::render_list_close(
+  self : HtmlWriter,
+  tag : String,
+  bullet~ : Bool = false,
+) -> Unit {
+  if bullet {
+    self.in_simple = match self.simple_stack.pop() {
+      Some(prev) => prev
+      None => false
+    }
+  }
   self.w("</" + tag + ">\n")
 }
 
@@ -319,8 +335,14 @@ fn HtmlWriter::render_inline(self : HtmlWriter, it : Inline) -> Unit {
     SubstRef(name) => self.w(esc("|" + name + "|"))
     FootRef(label, _, _) => self.w(esc("[" + label + "]_"))
     SectNum(t) => self.w("<span class=\"sectnum\">" + esc(t) + "</span>")
-    Problematic(text, _) =>
-      self.w("<span class=\"problematic\">" + esc(text) + "</span>")
+    Problematic(text, msg) =>
+      self.w(
+        "<span class=\"problematic\" title=\"" +
+        esc_attr(msg) +
+        "\">" +
+        esc(text) +
+        "</span>",
+      )
     TocBackref(href, kids) => {
       self.w(
         "<a class=\"toc-backref\" href=\"" +

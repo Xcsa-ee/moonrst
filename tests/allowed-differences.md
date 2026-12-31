@@ -5,14 +5,16 @@
 
 对拍口径：
 
-1. 两侧都按 `strip_allowed()` 抹掉本清单 A 类中列出的锚点差异；
+1. 两侧都按 `strip_allowed()` 执行 `ALLOWED_STRIP`，当前**只剩 A3 两条数学转换规则**（`<tt class="math">`→`<span class="math">`、`<pre class="math …">`→`<div class="math …"><pre class="math literal-block">`）；A1/A9/A13 已对齐，两侧都不再删除任何 id/class/内容；
 2. `tokens()` 把 HTML 拆成「标签 / 文本」序列，`<pre>` 内文本原样保留，其余文本空白归一化；
-3. 逐 token 严格相等才算 PASS。
+3. 逐 token 严格相等才算 PASS；错误路径与 project-only 用例走各自的专用断言（下文第 4、5 节）。
 
-当前状态（2026-12-28）：在现有 39 个 fixture 覆盖范围内，37 个 PASS、2 个 SKIP（`15-date`、`19-roles-unknown`），
-`python tests/diff.py` 输出 `37 passed, 0 failed, 2 skipped, 39 total`。其中 `38-raw-url`、
-`39-contents-local-container` 为 project-only 用例（原因见下文与脚本 `PROJECT_ONLY` 表），
-仍计入 fixture 总数与通过数。MoonBit 单元测试 155 条（`moon test --target wasm-gc`）。
+当前状态（2026-12-31，0.3.3）：在现有 **46 个 fixture** 覆盖范围内，**44 个 PASS、0 个 FAIL、2 个 SKIP**
+（`15-date`、`19-roles-unknown`），`python tests/diff.py` 输出
+`44 passed, 0 failed, 2 skipped, 46 total`。其中 4 个 error-path 用例（`43`–`46`）与
+2 个 project-only 用例（`38`、`39`）走专用断言，仍计入 fixture 总数与通过数。
+MoonBit 单元测试 **184 条**（`moon test --target wasm-gc`）；覆盖率汇总
+`moon coverage report -f summary` 为 `4079/4855`（约 84.0%，`src/rst` 库代码 3610/4302 约 83.9%）。
 
 > 范围说明：本清单与对拍结果仅覆盖已纳入 fixture 的构造；未在 fixture 中出现的 RST 构造尚未逐一验证，可能存在输出差异或尚未实现，不属于本清单的兼容承诺范围。
 
@@ -28,7 +30,7 @@
 |---|---|---|---|---|
 | A1 | 目录条目 id 与回链 | `<a ... id="toc-entry-N">` 与节标题 `<a class="toc-backref">` | **已对齐（0.3.0，B2）**：同样输出 `toc-entry-N` 与 `toc-backref`（top/entry/none 按选项） | 保留编号仅作历史记录，不再构成差异；`strip_allowed()` 仍兼容旧规则 |
 | A2 | 脚注/引文引用 id | `id="footnote-reference-1"` / `id="citation-reference-1"` | 有，但编号可能不同 | 本项目按引用出现顺序编号，docutils 用文档级计数器；href 与定义一致，锚点差异 |
-| A3 | MathML | `<math xmlns="...">…</math>` | 块级 `<div class="math …"><pre class="math literal-block">TeX</pre></div>`，行内 `<span class="math">TeX</span>` | 内容保留 TeX 文本，不引入 MathML；仅形态差异。块级 math 未纳入 docutils 对拍 fixture（`math` 的 class 由 B7 单测覆盖） |
+| A3 | MathML | `<math xmlns="...">…</math>` | 块级 `<div class="math …"><pre class="math literal-block">TeX</pre></div>`，行内 `<span class="math">TeX</span>` | 内容保留 TeX 文本，不引入 MathML；仅形态差异。这是 `ALLOWED_STRIP` 中**唯一**保留的规则（两条正则），对应 fixture `42-math`；TeX 明文必须完全一致 |
 | A4 | `system_message` 结构 | `<aside class="system-message">` 内含 `ERROR/3 (<string>, line N)` 与原文 `<pre>` | `<div class="system-message">` + 兄弟 `<pre class="literal-block">`，标题不含行号 | 错误信息文本一致，DOM 形态不同；未知指令同此 |
 | A5 | 目标 id 挂载 | 挂到 section/table 等元素自身 | 无 URI 内部目标挂到紧随段落；其余（含指令 `:name:`）渲染为元素前 `<span id="…">` | 锚点位置差异，引用可解析 |
 | A6 | 符号脚注 id | `footnote-N` 只统计自动生成 id 的脚注 | 按同类脚注顺序计数 | 极端混合场景编号可能不同，锚点差异 |
@@ -58,9 +60,34 @@
 
 ## C. 规范不兼容项
 
-在现有 39 组 fixture 覆盖范围内**未登记规范不兼容项（0 条）**。未纳入 fixture 的构造尚未逐一验证，不在本清单的兼容承诺范围内。
+在现有 46 组 fixture 覆盖范围内**未登记规范不兼容项（0 条）**。未纳入 fixture 的构造尚未逐一验证，不在本清单的兼容承诺范围内。
 
 原第 16 条（嵌套行内标记）已在 0.2.0 修复：行内标记从起始串到闭合串之间不再识别新的起始串，内层按字面文本处理；`**bold *emph* bold**` 现输出 `<strong>bold *emph* bold</strong>`，与 docutils 0.23.1 一致，由 `tests/fixtures/31-inline-nesting.rst` 固化。
+
+## 4. 错误路径用例（`ERROR_FIXTURES`，43–46）
+
+docutils 在 `report_level=2` 下会把诊断渲染成 `system-message` 节点，结构与本项目的
+`<div class="system-message">` 不同（A4/A12），因此这 4 个用例不做 token 全等，改为
+「两侧都必须出现相同的诊断文本 + 恢复后的正文」——`compare_error()` 把 HTML 去标签、反转义、
+压空白后逐条比对必需文本：
+
+| fixture | 必需文本（docutils 侧与本项目侧都必须命中） |
+|---|---|
+| `43-table-error` | `Before.`、`Malformed table. Bottom border missing or corrupt.`、`After.` |
+| `44-simple-table-error` | `Before.`、`Malformed table. No bottom table border found.`、`After.` |
+| `45-directive-error` | `Before.`、`Unknown directive type "nosuch".`、`keep me`、`After.` |
+| `46-inline-error` | `Before.`、`Unknown interpreted text role "unknownrole".`、`text`、`After.` |
+
+这 4 条同时有单测兜底：`src/rst/table_errors_wbtest.mbt`（网格表/简单表缺底边框）与
+`src/rst/defects_wbtest.mbt`、`src/rst/fix_wbtest.mbt`（未知指令/未知角色诊断文本）。
+0.3.3 为 `Inline::Problematic` 带上完整诊断文本，`problematic` span 与 `messages` 不再出现两套措辞。
+
+## 5. 项目扩展用例（`PROJECT_ONLY`，38–39）
+
+| fixture | 为什么不与 docutils 对比 | 断言语义 |
+|---|---|---|
+| `38-raw-url` | `raw :url:` 需要宿主注入 fetcher，docutils 直接联网读取 | CLI 默认无网络：输出 `cannot fetch URL` 且带 `system-message`（受控拒绝，不静默联网） |
+| `39-contents-local-container` | docutils 禁止 `compound` 内的 `contents :local:` | 输出 `<nav class="contents local">`，仅含复合容器内的 `#alpha`/`#beta`，不含容器外的 `#outside` |
 
 ## 复跑方式
 
@@ -68,10 +95,10 @@
 
 ```powershell
 $env:MOON_CLI="moon run cmd/rst2html --target wasm-gc --"
-python tests/diff.py            # 全部用例（39）
+python tests/diff.py            # 全部用例（46）
 python tests/diff.py 06-tables  # 单用例
 python tests/diff.py -v         # 打印上下文
 ```
 
 `tests/diff.py` 需要可导入 `docutils` 的 Python（0.23.1 实测通过）；脚本内固定 `MOONRST_TODAY=2026-12-19` 并在 docutils 侧固定 `time.strftime` 时钟，使 `37-date-subst.rst` 可复现。
-`SKIP` 表保留 2 条错误路径（`15-date`：docutils 在 `report_level=5` 下不输出 system-message；`19-roles-unknown`：未注册角色在 docutils 静默为文本而本项目输出 problematic span），均有对应单元测试覆盖。`PROJECT_ONLY` 表 2 条：`38-raw-url`（CLI 默认无网络读取，校验受控拒绝诊断）与 `39-contents-local-container`（docutils 禁止 compound 内 contents，按项目预期校验局部目录）。
+`SKIP` 表保留 2 条错误路径（`15-date`：docutils 在 `report_level=5` 下不输出 system-message；`19-roles-unknown`：未注册角色在 docutils 静默为文本而本项目输出 problematic span），均有对应单元测试覆盖。`PROJECT_ONLY` 表 2 条见第 5 节；`ERROR_FIXTURES` 表 4 条见第 4 节。

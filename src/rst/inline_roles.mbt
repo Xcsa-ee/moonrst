@@ -100,8 +100,9 @@ fn apply_builtin_role(
       }
     "raw" => Raw(content)
     _ => {
-      msgs.push("Unknown interpreted text role \"" + role + "\".")
-      Problematic(raw, "Unknown interpreted text role")
+      let msg = "Unknown interpreted text role \"" + role + "\"."
+      msgs.push(msg)
+      Problematic(raw, msg)
     }
   }
 }

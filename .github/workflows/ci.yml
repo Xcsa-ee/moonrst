@@ -23,6 +23,68 @@ jobs:
       - name: moon update
         run: moon update
 
+      - name: record moon toolchain versions
+        run: |
+          moon version --all | tee moon-version.txt
+          echo "pinned: $(cat .moonbit-version)"
+
+      # 验收硬门槛：moonc 至少 1.0.0-rc3。语义比较：先比主版本三元组，
+      # 核心版本相同时再比预发布标记（1.0.0 正式版 > 1.0.0-rcN，rc4 > rc3）。
+      - name: assert moonc >= 1.0.0-rc3
+        run: |
+          set -euo pipefail
+          line=$(grep -E '^moonc ' moon-version.txt | head -n 1 || true)
+          if [ -z "$line" ]; then
+            echo "::error::moon-version.txt 中没有 moonc 行"
+            exit 1
+          fi
+          raw=$(printf '%s' "$line" | awk '{print $2}')
+          v=${raw#v}
+          v=${v%%+*}
+          core=${v%%-*}
+          pre=""
+          case "$v" in
+            *-*) pre=${v#*-} ;;
+          esac
+          IFS=. read -r maj min pat <<< "$core"
+          if [ "$maj" -gt 1 ]; then
+            ok=1
+          elif [ "$maj" -lt 1 ]; then
+            ok=0
+          elif [ "$min" -gt 0 ]; then
+            ok=1
+          elif [ "$pat" -gt 0 ]; then
+            ok=1
+          elif [ -z "$pre" ]; then
+            # 1.0.0 正式版：高于任何 1.0.0 预发布
+            ok=1
+          else
+            case "$pre" in
+              rc*)
+                n=${pre#rc}
+                n=${n%%[!0-9]*}
+                if [ -n "$n" ] && [ "$n" -ge 3 ]; then ok=1; else ok=0; fi
+                ;;
+              *)
+                # alpha/beta 等区分度低于 rc 的预发布
+                ok=0
+                ;;
+            esac
+          fi
+          if [ "$ok" -ne 1 ]; then
+            echo "::error::moonc $v 低于验收要求的 1.0.0-rc3"
+            exit 1
+          fi
+          echo "moonc $v 满足 >= 1.0.0-rc3"
+
+      - name: upload moon version artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: moon-version-wasm-gc
+          path: moon-version.txt
+          if-no-files-found: error
+
       - name: moon fmt --check
         run: moon fmt --check
 

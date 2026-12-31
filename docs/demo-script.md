@@ -1,6 +1,6 @@
 # 演示脚本、证据范围与时间点
 
-> **2026-12-28 状态：五条命令真实窗口录屏主演示已完成（代码基线 `311db21`）。** 主视频 `docs/demo-recording-311db21-full.mp4`（录制于 2026-12-28 18:50:51–18:51:32 +08:00，首帧显示 `git rev-parse HEAD` 输出 `311db21700e838c19217887ece87d03b2be39e5e`，同一窗口依次执行 `moon test`、`sh examples/single.sh`、`sh examples/batch.sh`、`moon run examples/diagnostics`、`python tests/diff.py` 并显示每条 `[exit=0]`；PrintWindow 0.30 秒间隔逐帧真实采集，3.33 fps，未剪辑未合成，未跳命令）。三个场景演示视频（`docs/demo-recording-3b1b238-scenario-1..3.mp4`，代码基线 `3b1b238`）为补充；历史 `docs/demo-recording-0.3.0.mp4` 仅作历史存档保留。
+> **2026-12-28 状态：五条命令真实窗口录屏主演示已完成（代码基线 `311db21`）。** 主视频 `docs/demo-recording-311db21-full.mp4`（录制于 2026-12-28 18:50:51–18:51:32 +08:00，首帧显示 `git rev-parse HEAD` 输出 `311db21700e838c19217887ece87d03b2be39e5e`，同一窗口依次执行 `moon test`、`sh examples/single.sh`、`sh examples/batch.sh`、`moon run examples/diagnostics`、`python tests/diff.py` 并显示每条 `[exit=0]`；PrintWindow 0.30 秒间隔逐帧真实采集，3.33 fps，未剪辑未合成，未跳命令）。三个场景演示视频（`docs/demo-recording-3b1b238-scenario-1..3.mp4`，代码基线 `3b1b238`）为补充；历史 `docs/demo-recording-0.3.0.mp4` 仅作历史存档保留。**2026-12-31（0.3.3）起主视频与三个历史录屏已移出工作树以减小仓库/发布包体积，见下方「历史证据文件」一节的取回命令。**
 
 ## 主演示：五条命令真实窗口录屏（2026-12-28，代码基线 `311db21`）
 
@@ -40,6 +40,17 @@
 
 ## 历史证据文件（2026-12-20 重录/重拍；演示/录屏基线 `a4913d5`（第 47 条），当时 HEAD `0601210`（第 62 条），其间提交仅 docs/README/CHANGELOG、不改 `src/`、`cmd/`、`tests/`）
 
+> **2026-12-31（0.3.3）：下列历史大录屏已从工作树移除**（仓库与发布包体积从约 4.1 MiB 起算的文档资产中剔除），只保留三个场景的小体积补充录屏。取回方式（任一历史提交都在，未改写历史）：
+>
+> ```bash
+> git show v0.3.2:docs/demo-recording-311db21-full.mp4 > demo-recording-311db21-full.mp4
+> git show v0.3.2:docs/demo-recording-0.3.0.mp4 > demo-recording-0.3.0.mp4
+> git show v0.3.2:docs/demo-recording.mp4 > demo-recording.mp4
+> git show v0.3.2:docs/demo-synthetic-not-recording.mp4 > demo-synthetic-not-recording.mp4
+> ```
+>
+> 下表中的时间、分辨率、内容描述与实测输出仍为当时快照，未改动。
+
 | 文件 | 时间 / 录制方式 | 实际内容 / 证据范围 |
 |---|---|---|
 | `docs/demo-recording-0.3.0.mp4` | 2026-12-20 22:48 +08:00；991×518，70 帧 × 1 fps，PrintWindow 逐帧采集，无剪辑、无声 | **演示/录屏基线 `a4913d5bcdbe7d0719515853a659816e38b76f53`（第 47 条）；当前 HEAD `0601210`（第 62 条），其间提交仅 docs/README/CHANGELOG、不改 `src/`、`cmd/`、`tests/`**。首帧标题显示 `git rev-parse HEAD` 输出；随后依次执行并显示：`moon test --target wasm-gc`（`Total tests: 150, passed: 150, failed: 0.`）、`sh examples/single.sh`（`OK: examples/output/hello.html`）、`sh examples/batch.sh`（2 文件、失败 0）、`sh examples/batch_fragment.sh`（2 文件、失败 0）、`moon run examples/diagnostics`（`Document.messages: 3`、3 条诊断、`system-message nodes in body: 3`）、`python tests/diff.py`（`37 passed, 0 failed, 2 skipped, 39 total`，含 2 条 SKIP 原因显示）、`moon run examples/fragment_api --target wasm-gc`。覆盖：终端命令 1–8；不含浏览器与 CI 页面。 |
@@ -47,7 +58,7 @@
 | `docs/demo-ci-run-0.3.0.png` | 2026-12-20（Edge 打开 GitHub Actions 页面截图，1256×808） | 演示基线 `a4913d5` 的 run `50638421509` / head `a4913d5`，页面显示 **Success**、`check / build / test (wasm-gc)` 与 `build / test (native)` 两个 job 均绿色通过；当前 HEAD `0601210` 的 run `51062734975` 双 job success，历史 `a14741b` 的 run `50643402465` 亦通过，逐 job/step 文本见 `docs/ci-evidence.md`。 |
 | `docs/demo-official-must-read.jpg` / `-2.jpg` | 2026-12-17 静态截图（519×835） | 官网 OSC2026“参赛必读/重要信息清单”栏目上下段；用于章程/官网口径对照，见 `docs/charter-discrepancies.md`。 |
 
-**历史材料（仅存档，不作当前证据）**：`docs/demo-recording.mp4`（2026-12-13，基线 `6a3817b`，135 测试、31 fixture，旧终端第 1–6 行）；`docs/demo-browser-hello.jpg`、`docs/demo-ci-run.jpg`（2026-12-17，基线 `2c4b41b`）；`docs/demo-synthetic-not-recording.mp4`（旧合成视频，**合成、非录制**，已移出 README 与验收证据引用，未获删除确认故暂留）。
+**历史材料（仅存档，不作当前证据；2026-12-31 已全部移出工作树，可用上方取回命令恢复）**：`docs/demo-recording.mp4`（2026-12-13，基线 `6a3817b`，135 测试、31 fixture，旧终端第 1–6 行）；`docs/demo-browser-hello.jpg`、`docs/demo-ci-run.jpg`（2026-12-17，基线 `2c4b41b`）；`docs/demo-synthetic-not-recording.mp4`（旧合成视频，**合成、非录制**，早已移出 README 与验收证据引用；0.3.3 随同批历史大录屏一并移出工作树）。
 
 ## 历史演示/录屏基线 `a4913d5` 操作路径（按录屏时间顺序）
 

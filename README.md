@@ -1,9 +1,11 @@
 # moonrst — 纯 MoonBit 的 reStructuredText 解析器 + HTML5 渲染器
 
+[![ci](https://github.com/Xcsa-ee/moonrst/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Xcsa-ee/moonrst/actions/workflows/ci.yml)
+
 moonrst 将 reStructuredText（RST）文本解析为文档树，并渲染为 HTML5（完整文档或 body 片段）。解析、变换与渲染逻辑全部用 MoonBit 编写，运行时不依赖 Python/docutils，也不启动外部进程。
 
 - 仓库：<https://github.com/Xcsa-ee/moonrst>
-- mooncakes：<https://mooncakes.io/docs/Xcsa-ee/moonrst>（最新发布 `0.3.2`）
+- mooncakes：<https://mooncakes.io/docs/Xcsa-ee/moonrst>（最新发布 `0.3.3`）
 - 许可证：Apache-2.0（见 [LICENSE](LICENSE)）
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
 
@@ -27,21 +29,21 @@ moonrst 将 reStructuredText（RST）文本解析为文档树，并渲染为 HTM
 |---|---|
 | L1 | 行切分、尾随空白、制表符 8 列展开、`\r\n`/`\r` 归一、BOM、公共缩进剥离、空行归一 |
 | L2 块级 | 节与标题（含上下装饰线、层级冲突检测）、段落、项目符号/枚举/定义/字段/选项列表、块引用、行块、字面块、doctest、过渡线、网格表、简单表 |
-| L2 显式与指令 | 注释、超链接目标、脚注与引文、替换定义、指令分派；提示块、`admonition`、`image`、`figure`、`code`/`code-block`、`parsed-literal`、`math`、`rubric`、`topic`、`sidebar`、`epigraph`/`pull-quote`/`highlights`、`container`、`compound`、`contents`（含 `:backlinks:`/`:local:`）、`sectnum`、`table`、`csv-table`、`list-table`、`replace`、`target-notes`、`raw`（html 格式；`:file:` 受控读取、`:url:` 由宿主注入 fetcher）、`include`（受控只读）、`class`、`header`、`footer`、`title`、`line-block`、`default-role`、`role`、`date`（宿主注入时钟）、`meta` |
+| L2 显式与指令 | 注释、超链接目标、脚注与引文、替换定义（含 `unicode` 码位转义、`date` 宿主时钟）、指令分派；提示块、`admonition`、`image`、`figure`、`code`/`code-block`、`parsed-literal`、`math`、`rubric`、`topic`、`sidebar`、`epigraph`/`pull-quote`/`highlights`、`container`、`compound`、`contents`（含 `:backlinks:`/`:local:`）、`sectnum`、`table`、`csv-table`、`list-table`、`replace`、`target-notes`、`raw`（html 格式；`:file:` 受控读取、`:url:` 由宿主注入 fetcher）、`include`（受控只读）、`class`、`header`、`footer`、`title`、`line-block`、`default-role`、`role`、`date`（宿主注入时钟）、`meta` |
 | L2 行内 | 强调/加粗、行内字面、解释文本与角色词序、命名/匿名/内联引用、脚注与引文引用、替换引用、上下标、缩写、行内数学/代码/原文、转义、未闭合恢复；行内标记不可嵌套 |
 | L3 | 替换展开（深度上限 8）、引用解析（命名 / 匿名 FIFO / 内联）、脚注编号与符号序列、目录与回链、节编号、`target-notes`、docinfo 提升 |
 | L4 | 元素→标签映射、转义、standalone/fragment、class/id、表格 `thead/tbody`/`colspan`/`rowspan`、诊断渲染、`meta` 写入 `<head>` |
 
-仓库当前包含 39 个对拍 fixture 与 155 条 MoonBit 单元测试；`tests/diff.py` 结果为 `37 passed, 0 failed, 2 skipped, 39 total`（2 个 skip 为错误路径约定，原因见 `tests/allowed-differences.md`）。未纳入 fixture 的 RST 构造尚未逐一验证，不做逐项兼容承诺。
+仓库当前包含 46 个对拍 fixture 与 184 条 MoonBit 单元测试；`tests/diff.py` 结果为 `44 passed, 0 failed, 2 skipped, 46 total`（2 个 skip 为错误路径约定，4 个 error-path 与 2 个 project-only 用例走专用断言，原因见 `tests/allowed-differences.md`）。未纳入 fixture 的 RST 构造尚未逐一验证，不做逐项兼容承诺。
 
 ## 安装
 
-要求 MoonBit 工具链。CI 通过仓库根目录的 [`.moonbit-version`](.moonbit-version) 固定工具链为 `1.0.0-rc3+59b6157b9`（`moon 0.1.20261218`，`moonc v1.0.0-rc3+59b6157b9`，满足验收要求的 moonc ≥ 1.0.0-rc3）。
+要求 MoonBit 工具链，最低 `moonc 1.0.0-rc3`。CI 通过仓库根目录的 [`.moonbit-version`](.moonbit-version) 固定工具链为 `1.0.0-rc3+59b6157b9`，并在 `wasm-gc` job 里显式断言 `moon version --all` 报出的 `moonc` 版本满足 `>= 1.0.0-rc3`（主版本/次版本/补丁语义比较，`1.0.0` 正式版与更高的 `rcN` 同样通过），同时把 `moon version --all` 的输出存成 `moon-version.txt` 作为构建 artifact（`actions/upload-artifact@v4`）供复核。
 
 作为依赖使用（mooncakes）：
 
 ```bash
-moon add Xcsa-ee/moonrst@0.3.2
+moon add Xcsa-ee/moonrst@0.3.3
 ```
 
 从源码构建与测试：
@@ -158,14 +160,15 @@ moon build --target wasm-gc
 moon test --target wasm-gc
 
 python tests/cli_test.py            # CLI 端到端
-python tests/engineering_check.py   # 示例 / CI / README / 许可证自检
+python tests/engineering_check.py   # 示例实跑 + CI/README/许可证/对拍登记自检
 python tests/diff.py                # 与 docutils 0.23.1 逐 token 对拍
 ```
 
-- MoonBit 单元测试位于 `src/rst/*_wbtest.mbt`，覆盖 F1–F6 与 B1–B9 核心路径，共 155 条。
-- `tests/fixtures/*.rst` 共 39 个对拍用例；`tests/diff.py` 需要 `docutils==0.23.1`，当前结果为 `37 passed, 0 failed, 2 skipped, 39 total`。2 个 SKIP（`15-date`、`19-roles-unknown`）为错误路径差异约定，详见 [tests/allowed-differences.md](tests/allowed-differences.md)。
-- CI 配置见 [.github/workflows/ci.yml](.github/workflows/ci.yml)：`wasm-gc`（fmt/check/build/test/路径守卫/覆盖率汇总）、`native`（build/test）与 `docutils`（cli_test/engineering_check/diff）三个 job，均固定使用 `.moonbit-version` 指定的工具链。
-- 覆盖率统计（非门槛）：`moon test --target wasm-gc --enable-coverage` 后执行 `moon coverage report -f summary`（CI 同步执行）。当前汇总为 `3737/4833`（约 77%，含未纳入 `wbtest` 的 CLI / 示例入口；`src/rst` 库代码约 79%）。行覆盖率不等同于规范覆盖：39 个对拍 fixture 之外的 RST 构造仍按本文“已知不支持项与边界”处理，不做逐项兼容承诺。
+- MoonBit 单元测试位于 `src/rst/*_wbtest.mbt`，覆盖 F1–F6 与 B1–B9 核心路径，共 184 条。
+- `tests/fixtures/*.rst` 共 46 个对拍用例；`tests/diff.py` 需要 `docutils==0.23.1`，当前结果为 `44 passed, 0 failed, 2 skipped, 46 total`。2 个 SKIP（`15-date`、`19-roles-unknown`）为错误路径差异约定，`43`–`46` 为 error-path 用例（比对诊断文本与恢复内容），`38`/`39` 为 project-only 用例，详见 [tests/allowed-differences.md](tests/allowed-differences.md)。
+- `tests/engineering_check.py` 不再只做文本存在性检查：它在系统临时目录里实跑 `single.sh`、`batch.sh`、`batch_fragment.sh`、`scenario_1/run.sh`、`scenario_2/run.sh`、`scenario_3/run.sh`、`moon run examples/diagnostics` 与 `moon run examples/fragment_api`，逐条断言退出码、生成文件、关键 HTML 片段、诊断计数与脚本报告行。
+- CI 配置见 [.github/workflows/ci.yml](.github/workflows/ci.yml)：`wasm-gc`（版本记录/断言 + fmt/check/build/test/路径守卫/覆盖率汇总）、`native`（build/test）与 `docutils`（cli_test/engineering_check/diff）三个 job，均固定使用 `.moonbit-version` 指定的工具链。
+- 覆盖率统计（非门槛）：`moon test --target wasm-gc --enable-coverage` 后执行 `moon coverage report -f summary`（CI 同步执行）。当前汇总为 `4079/4855`（约 84.0%；`src/rst` 库代码 3610/4302 约 83.9%，含未纳入 `wbtest` 的 CLI / 示例入口）。行覆盖率不等同于规范覆盖：46 个对拍 fixture 之外的 RST 构造仍按本文“已知不支持项与边界”处理，不做逐项兼容承诺。
 
 ## 项目结构
 
@@ -187,6 +190,7 @@ docs/                       设计与验证文档
 更多文档：
 
 - [docs/DESIGN.md](docs/DESIGN.md)：关键选型、模块职责、技术难点与扩展点。
+- [docs/feature-audit.md](docs/feature-audit.md)：申报书“拟实现的核心功能”逐条映射到源码符号 / 测试名 / README 小节（含与申报书快照的数字差异）。
 - [docs/verify-output.txt](docs/verify-output.txt)、[docs/ci-evidence.md](docs/ci-evidence.md)、[docs/publish-evidence.md](docs/publish-evidence.md)：本地验证、CI 与发布记录。
 - [tests/allowed-differences.md](tests/allowed-differences.md)：允许差异与验证覆盖边界。
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：第三方来源与许可证说明。
@@ -202,7 +206,7 @@ docs/                       设计与验证文档
 - `raw` 指令只支持 `html` 格式；其它格式在 HTML 输出中丢弃。
 - MathML 不输出，数学内容保留 TeX 原文。
 - 角色表（`.. role::` / `.. default-role::`）为解析器级状态，每次 `parse()` 入口重置。
-- 当前在 39 个对拍 fixture 覆盖范围内验证；未覆盖的 RST 构造可能存在输出差异或尚未实现，已登记的差异与行为边界见 [tests/allowed-differences.md](tests/allowed-differences.md)。
+- 当前在 46 个对拍 fixture 覆盖范围内验证；未覆盖的 RST 构造可能存在输出差异或尚未实现，已登记的差异与行为边界见 [tests/allowed-differences.md](tests/allowed-differences.md)。
 
 ## 参考实现与许可证
 
@@ -213,6 +217,7 @@ docs/                       设计与验证文档
 
 ## 发布与状态
 
-- mooncakes 最新发布：`0.3.2`（2026-12-30，`build_status=success`），包页 <https://mooncakes.io/docs/Xcsa-ee/moonrst>；tag `v0.3.2`（历史 tag：`v0.3.0`、`v0.3.1`）。
-- GitHub 仓库默认分支 `master`，CI 状态见 <https://github.com/Xcsa-ee/moonrst/actions>。
+- mooncakes 最新发布：`0.3.3`（2026-12-31，`build_status=success`），包页 <https://mooncakes.io/docs/Xcsa-ee/moonrst>；tag `v0.3.3`（annotated；历史 tag：`v0.3.0`、`v0.3.1`、`v0.3.2`）。发布时间、manifest 原文与发布 zip 的 SHA-256 见 [docs/publish-evidence.md](docs/publish-evidence.md)。
+- GitHub 仓库默认分支 `master`，CI 状态见 <https://github.com/Xcsa-ee/moonrst/actions>；最新一次 `master` 运行的 `wasm-gc` / `native` / `docutils` 三个 job 均为 success，`moon-version-wasm-gc` artifact 可在该 run 页面下载。
+- 演示与录屏：脚本与命令清单见 [docs/demo-script.md](docs/demo-script.md)。0.3.3 起 `docs/` 只保留三个场景的小体积补充录屏（`demo-recording-3b1b238-scenario-1..3.mp4`，合计约 200 KB）；四个历史大录屏（`demo-recording-0.3.0.mp4`、`demo-recording-311db21-full.mp4`、`demo-recording.mp4`、`demo-synthetic-not-recording.mp4`，合计约 4.1 MiB）已从工作树移除，以减小仓库与发布包体积，仍可在 git 历史中取回（见 `docs/demo-script.md` 的取回命令）。
 - 验收过程中的历史记录与设计文档归档在 `docs/` 目录。

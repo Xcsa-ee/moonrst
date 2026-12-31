@@ -4,7 +4,7 @@
 
 - 申报书原文不在本仓库内（工作区文件 `moonrst-项目申报书.md`），本轮**未修改任何申报书文件**；本表只做只增不改的对齐登记。
 - 测试名指 `src/rst/*_wbtest.mbt` 里的 `test "..."` 名称，可 `grep` 定位；fixture 指 `tests/fixtures/*.rst`，由 `python tests/diff.py` 与 docutils 0.23.1 逐 token 对拍。
-- 当前基线：182 条 MoonBit 单测、46 个对拍 fixture、`diff.py` 为 `44 passed, 0 failed, 2 skipped, 46 total`。
+- 当前基线：184 条 MoonBit 单测、46 个对拍 fixture、`diff.py` 为 `44 passed, 0 failed, 2 skipped, 46 total`。
 
 ## 1. L1 行预处理
 
@@ -111,7 +111,7 @@
 
 | 申报书条目 | 落地位置 | 验证方式 |
 |---|---|---|
-| 单测 | `src/rst/*_wbtest.mbt`（当前 182 条） | `moon test --target wasm-gc` |
+| 单测 | `src/rst/*_wbtest.mbt`（当前 184 条） | `moon test --target wasm-gc` |
 | fixture | `tests/fixtures/*.rst`（当前 46 个） | `python tests/diff.py` |
 | CLI 端到端 | `cmd/rst2html/`、`tests/cli_test.py` | `python tests/cli_test.py` |
 | 工程自检 | `tests/engineering_check.py`（0.3.3 起实际运行示例并校验输出，见 §8） | `python tests/engineering_check.py` |
@@ -125,7 +125,7 @@
 
 | 项 | 申报书快照 | 当前实测 |
 |---|---|---|
-| MoonBit 单测 | 129 | 182 |
+| MoonBit 单测 | 129 | 184 |
 | 对拍 fixture | 31 | 46 |
 | `tests/diff.py` | 29 PASS + 2 SKIP / 31 | 44 passed, 0 failed, 2 skipped / 46 |
 | 发布版本 | 0.2.1 | 0.3.3 |
